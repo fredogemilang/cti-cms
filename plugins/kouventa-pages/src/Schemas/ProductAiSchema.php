@@ -28,6 +28,276 @@ class ProductAiSchema
     {
         $isId = ($locale === 'id');
 
+        if ($isId) {
+            return [
+                'hero' => [
+                    'subnav' => [
+                        'label' => 'Produk',
+                        'ai_label' => 'Artificial Intelligence',
+                        'ce_label' => 'Customer Engagement',
+                    ],
+                    'title' => [
+                        'prefix' => 'Semua Kebutuhan AI',
+                        'main' => 'dalam Satu Platform',
+                    ],
+                    'subtitle' => 'Bangun agen AI dengan mudah untuk menangani berbagai kebutuhan bisnis, dengan kendali dan penggunaan yang tetap terukur.',
+                    'primary_cta' => [
+                        'text' => 'Jadwalkan Demo',
+                        'url' => '/book-demo',
+                    ],
+                    'secondary_cta' => [
+                        'text' => 'Jelajahi Produk',
+                        'url' => '#ai-products',
+                    ],
+                ],
+                'challenges' => [
+                    'title' => [
+                        'prefix' => 'Makin Banyak AI,',
+                        'main' => 'Makin Sulit Dikelola',
+                    ],
+                    'cards' => [
+                        [
+                            'id' => 'scattered',
+                            'title' => 'Tools AI Tersebar di Berbagai Tim',
+                            'desc' => 'Setiap tim menggunakan tools AI yang berbeda, membuat penggunaan AI tersebar dan sulit dikelola secara terpusat.',
+                        ],
+                        [
+                            'id' => 'control',
+                            'title' => 'Penggunaan AI di Luar Kendali',
+                            'desc' => 'Tanpa pengelolaan terpusat, perusahaan kesulitan mengawasi bagaimana AI digunakan dan memastikan keamanan data perusahaan.',
+                        ],
+                        [
+                            'id' => 'billing',
+                            'title' => 'Biaya AI Makin Sulit Dikontrol',
+                            'desc' => 'Langganan AI yang beragam membuat perusahaan kesulitan untuk memantau pemakaian AI dari tiap tim, mengelola langganan AI, dan mengendalikan pengeluaran.',
+                        ],
+                    ],
+                ],
+                'journey' => [
+                    'title' => [
+                        'prefix' => 'Satu AI,',
+                        'main' => 'dari Analisis hingga Eksekusi',
+                    ],
+                    'subtitle' => 'Kouventa AI membantu bisnis memaksimalkan potensi AI, mulai dari menjawab pertanyaan, menggali insight, hingga menjalankan proses bisnis secara otomatis di berbagai sistem yang terhubung.',
+                    'stages' => [
+                        [
+                            'id' => 'answer',
+                            'number' => '01',
+                            'name' => 'Jawab',
+                            'headline' => 'Jawaban Cepat & Tepat dari Informasi Perusahaan',
+                            'sub' => 'Kouventa AI mengubah dokumen dan informasi perusahaan menjadi asisten AI yang memberikan jawaban cepat dan akurat bagi pelanggan maupun karyawan, tanpa perlu menelusuri dokumen atau menunggu bantuan tim lain.',
+                            'cta' => [
+                                'text' => 'Lihat Produk untuk Menjawab',
+                                'default_product' => 'wiki',
+                            ],
+                        ],
+                        [
+                            'id' => 'analyze',
+                            'number' => '02',
+                            'name' => 'Analisis',
+                            'headline' => 'Ubah Data Jadi Insight untuk Keputusan Lebih Tepat',
+                            'sub' => 'Tak hanya menjawab pertanyaan, Kouventa AI juga menganalisis data bisnis dan percakapan untuk menemukan pola, mengidentifikasi risiko dan peluang, serta merekomendasikan langkah berikutnya.',
+                            'cta' => [
+                                'text' => 'Lihat Produk untuk Analisis',
+                                'default_product' => 'taskforce',
+                            ],
+                        ],
+                        [
+                            'id' => 'execute',
+                            'number' => '03',
+                            'name' => 'Eksekusi',
+                            'headline' => 'AI Siap Bertindak, Persetujuan Tetap di Tangan Anda',
+                            'sub' => 'Setelah rekomendasi disetujui, agen Kouventa AI dapat menyusun langkah dan menjalankan tugas di berbagai sistem yang terhubung, sehingga hasil analisis dapat langsung ditindaklanjuti.',
+                            'cta' => [
+                                'text' => 'Lihat Produk untuk Eksekusi',
+                                'default_product' => 'taskforce',
+                            ],
+                        ],
+                    ],
+                ],
+                'products' => [
+                    'title' => 'Maksimalkan AI, Pertahankan Kendali Anda',
+                    'items' => [
+                        'wiki' => [
+                            'name' => 'AI Company Wikipedia',
+                            'tag' => 'Asisten Pengetahuan',
+                            'headline' => 'Chatbot AI yang memahami konteks pertanyaan dan memberikan jawaban cepat serta akurat dalam hitungan detik, berdasarkan informasi perusahaan, situs web, database, dan berbagai sumber data yang terhubung.',
+                            'features' => [
+                                [
+                                    'title' => 'Jawaban Cepat & Akurat',
+                                    'desc' => 'Ajukan pertanyaan dan dapatkan informasi yang tepat dan cepat.',
+                                ],
+                                [
+                                    'title' => 'Referensi yang Jelas',
+                                    'desc' => 'Setiap jawaban dilengkapi referensi sumber agar informasinya mudah diverifikasi.',
+                                ],
+                                [
+                                    'title' => '19+ Format Sumber Data',
+                                    'desc' => 'Telusuri informasi dari berbagai sumber data seperti dokumen, database, situs web, hingga sistem bisnis.',
+                                ],
+                                [
+                                    'title' => 'Pengalihan Percakapan yang Mudah ke Tim Anda',
+                                    'desc' => 'Teruskan percakapan kepada agen manusia saat diperlukan, tanpa mengganggu alur layanan.',
+                                ],
+                            ],
+                        ],
+                        'taskforce' => [
+                            'name' => 'AI Task Force',
+                            'tag' => 'Solusi Agentic AI',
+                            'headline' => 'Solusi Agentic AI yang dapat memahami tujuan bisnis Anda dan dapat menjalankan workflow di berbagai sistem yang terhubung. Agen AI mampu menganalisis tugas, menentukan langkah yang tepat, dan meminta persetujuan Anda sebelum melakukan tugas yang penting.',
+                            'features' => [
+                                [
+                                    'title' => 'Otomatisasi Proses secara Keseluruhan',
+                                    'desc' => 'Otomatiskan berbagai proses bisnis di beberapa sistem sekaligus.',
+                                ],
+                                [
+                                    'title' => 'Analisis Sesuai Konteks',
+                                    'desc' => 'Analisis data dan konteks untuk menentukan langkah yang paling tepat.',
+                                ],
+                                [
+                                    'title' => 'Agen AI yang Saling Bekerja Sama',
+                                    'desc' => 'Berbagai agen AI dengan keahlian khusus dapat bekerja sama menyelesaikan tugas kompleks.',
+                                ],
+                                [
+                                    'title' => 'Konektor MCP',
+                                    'desc' => 'Jalankan berbagai tindakan langsung melalui sistem ERP, CRM, OMS, HRIS, dan lainnya.',
+                                ],
+                                [
+                                    'title' => 'Persetujuan Sebelum Eksekusi',
+                                    'desc' => 'Tinjau dan setujui tindakan penting sebelum agen AI menjalankannya.',
+                                ],
+                            ],
+                        ],
+                        'playground' => [
+                            'name' => 'Chat Playground',
+                            'tag' => 'Dapat digunakan bersama AI Company Wikipedia dan AI Task Force',
+                            'headline' => 'Chat Playground adalah workspace yang dapat dikontrol untuk chat dengan AI Company Wikipedia, serta menjalankan dan memantau agen AI Task Force secara aman, efisien, dan sesuai dengan kebijakan serta batasan yang ditetapkan perusahaan.',
+                            'features' => [
+                                [
+                                    'title' => 'Jalankan Alur Kerja Agen AI',
+                                    'desc' => 'Analisis informasi, jalankan tindakan, dan dapatkan hasil melalui tools yang sudah digunakan, seperti email, Slack, dashboard, dan lainnya.',
+                                ],
+                                [
+                                    'title' => 'Runner & Agen AI Tetap dalam Kendali',
+                                    'desc' => 'Gunakan runner dan agen AI yang telah mendapat persetujuan administrator.',
+                                ],
+                                [
+                                    'title' => 'Akses Sesuai Peran & Struktur Organisasi',
+                                    'desc' => 'Atur akses pengguna berdasarkan peran, hierarki, dan departemen agar setiap orang mendapatkan hak akses yang tepat.',
+                                ],
+                                [
+                                    'title' => 'Pantau Penggunaan & Anggaran',
+                                    'desc' => 'Pantau penggunaan dan biaya secara real-time, lengkap dengan anggaran per pengguna, batas pemakaian, dan peringatan saat penggunaan melebihi batas.',
+                                ],
+                            ],
+                        ],
+                        'workflow' => [
+                            'name' => 'TaskO',
+                            'tag' => 'Bagian dari AI Task Force',
+                            'badge' => 'SEGERA HADIR',
+                            'headline' => 'TaskO (Task Automation) memudahkan perusahaan merancang dan mengotomatiskan proses bisnis dengan menghubungkan tugas, agen AI, sistem, dan data tanpa perlu coding yang rumit.',
+                            'features' => [
+                                [
+                                    'title' => 'Rancang Alur Kerja Secara Visual',
+                                    'desc' => 'Susun alur kerja dengan mudah melalui fitur drag-and-drop, menggunakan blok dan konektor yang siap digunakan.',
+                                ],
+                                [
+                                    'title' => 'Bangun Agen AI Tanpa Coding',
+                                    'desc' => 'Atur peran, cara kerja, dan batasan agen AI, lalu uji kemampuannya melalui berbagai skenario.',
+                                ],
+                                [
+                                    'title' => 'Hubungkan Sistem & Data',
+                                    'desc' => 'Integrasikan database, API, aplikasi SaaS, dan berbagai sistem perusahaan dalam satu alur kerja.',
+                                ],
+                                [
+                                    'title' => 'Guardrails & Persetujuan',
+                                    'desc' => 'Tambahkan validasi, persetujuan manusia, dan kebijakan untuk memastikan setiap proses berjalan aman dan sesuai ketentuan.',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                'governance' => [
+                    'title' => 'Kendalikan Penggunaan AI di Perusahaan Anda',
+                    'cards' => [
+                        [
+                            'id' => 'guardrails',
+                            'title' => 'AI Guardrails',
+                            'desc' => 'Tetapkan batasan mengenai informasi yang dapat diakses dan diproses, respons yang diberikan, serta tindakan yang boleh dijalankan AI, termasuk penyamaran data pribadi sensitif (PII Masking).',
+                        ],
+                        [
+                            'id' => 'rbac',
+                            'title' => 'Akses AI Berdasarkan Peran',
+                            'desc' => 'Atur akses terhadap fitur dan sumber daya AI berdasarkan peran pengguna, struktur organisasi, dan hak akses yang ditetapkan.',
+                        ],
+                        [
+                            'id' => 'analytics',
+                            'title' => 'Analitik Penggunaan AI',
+                            'desc' => 'Pantau aktivitas dan penggunaan AI untuk memahami tingkat adopsi, pola penggunaan, serta konsumsi sumber daya.',
+                        ],
+                        [
+                            'id' => 'learning',
+                            'title' => 'Peningkatan Kualitas AI',
+                            'desc' => 'Manfaatkan masukan dan koreksi untuk terus meningkatkan kualitas respons dan kinerja AI.',
+                        ],
+                        [
+                            'id' => 'audit',
+                            'title' => 'Pencatatan Log Audit',
+                            'desc' => 'Catat aktivitas pengguna, akses, tindakan, dan hasil eksekusi agar setiap proses mudah ditelusuri dan diawasi.',
+                        ],
+                        [
+                            'id' => 'change_mgmt',
+                            'title' => 'Pengelolaan Sumber Pengetahuan AI',
+                            'desc' => 'Pastikan setiap perubahan pada sumber pengetahuan AI melalui proses peninjauan dan persetujuan sebelum diterapkan.',
+                        ],
+                    ],
+                ],
+                'why' => [
+                    'title' => [
+                        'prefix' => 'Atasi Tantangan dalam',
+                        'main' => 'Mengadopsi AI',
+                    ],
+                    'cards' => [
+                        [
+                            'id' => 'multi_model',
+                            'title' => 'AI Multi-Model',
+                            'desc' => 'Akses berbagai model AI dan pilih yang paling sesuai untuk setiap kebutuhan bisnis, semuanya melalui satu platform.',
+                            'badge' => 'Mengatasi tools AI yang tersebar',
+                        ],
+                        [
+                            'id' => 'controlled',
+                            'title' => 'AI yang Terkontrol',
+                            'desc' => 'Kendalikan cara AI bekerja dalam berbagai proses bisnis melalui pengaturan hak akses, alur kerja, dan aturan eksekusi yang jelas.',
+                            'badge' => 'Mengatasi keterbatasan kendali',
+                        ],
+                        [
+                            'id' => 'secure',
+                            'title' => 'AI yang Aman',
+                            'desc' => 'Lindungi pemrosesan dan implementasi AI dengan fitur keamanan seperti penyamaran data pribadi (PII), sehingga informasi sensitif perusahaan tetap dalam kendali Anda.',
+                            'badge' => 'Mengatasi keterbatasan kendali',
+                        ],
+                        [
+                            'id' => 'budget',
+                            'title' => 'Pengaturan Budget',
+                            'desc' => 'Pantau dan kendalikan penggunaan serta biaya AI melalui pengaturan anggaran per pengguna, batas pemakaian, dan notifikasi saat penggunaan melebihi batas.',
+                            'badge' => 'Mengatasi kesulitan pengelolaan biaya',
+                        ],
+                    ],
+                ],
+                'cta' => [
+                    'title' => 'Satu Platform untuk Berbagai Kebutuhan AI Organisasi Anda',
+                    'primary_cta' => [
+                        'text' => 'Jadwalkan Demo',
+                        'url' => '/book-demo',
+                    ],
+                    'secondary_cta' => [
+                        'text' => 'Lihat Harga',
+                        'url' => '/pricing/ai',
+                    ],
+                ],
+            ];
+        }
+
         return [
             'hero' => [
                 'subnav' => [

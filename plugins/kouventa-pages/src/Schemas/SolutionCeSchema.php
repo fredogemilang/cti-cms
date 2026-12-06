@@ -27,233 +27,183 @@ class SolutionCeSchema
         $isId = ($locale === 'id');
 
         if ($isId) {
-            return array (
-  'hero' => 
-  array (
-    'subnav' => 
-    array (
-      'label' => 'Solusi',
-      'ai_label' => 'Artificial Intelligence',
-      'ce_label' => 'Customer Engagement',
-    ),
-    'title' => 
-    array (
-      'prefix' => 'Pengalaman pelanggan',
-      'main' => 'omnichannel yang mulus.',
-    ),
-    'subtitle' => 'Dari kampanye marketing dan customer support hingga update operasional, Kouventa membantu bisnis terhubung, merespons, dan berkomunikasi dengan lebih efektif.',
-    'primary_cta' => 
-    array (
-      'text' => 'Minta Demo',
-      'url' => '/book-demo',
-    ),
-    'secondary_btn' => 
-    array (
-      'text' => 'Lihat Cara Kerjanya',
-    ),
-  ),
-  'roles' => 
-  array (
-    'sales_marketing' => 
-    array (
-      'id' => 'sales_marketing',
-      'badge' => 'S&M',
-      'name' => 'Sales & Marketing',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Jangkauan dan personalisasi kampanye terbatas',
-        ),
-        1 => 
-        array (
-          'text' => 'Risiko kehilangan leads karena respons yang lambat',
-        ),
-        2 => 
-        array (
-          'text' => 'Percakapan pelanggan tersebar di banyak channel',
-        ),
-        3 => 
-        array (
-          'text' => 'Pelanggan butuh cara verifikasi identitas yang cepat dan aman tanpa mengganggu pengalaman mereka',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'WhatsApp Broadcast',
-          'desc' => 'Kirim kampanye promo, peluncuran produk, dan penawaran musiman ke pelanggan dalam skala besar.',
-        ),
-        1 => 
-        array (
-          'title' => 'Chatbot',
-          'desc' => 'Jawab pertanyaan produk dan layanan dengan chatbot predefined atau AI, atau eskalasi ke agent manusia untuk permintaan yang lebih kompleks.',
-        ),
-        2 => 
-        array (
-          'title' => 'Omnichannel',
-          'desc' => 'Kelola percakapan pelanggan dan balas komentar dari WhatsApp, Instagram, Facebook, dan Live Chat dalam satu platform.',
-        ),
-        3 => 
-        array (
-          'title' => 'Authentication',
-          'desc' => 'Amankan login dan transaksi pelanggan dengan verifikasi OTP WhatsApp yang cepat dan mulus.',
-        ),
-        4 => 
-        array (
-          'title' => 'WhatsApp Flows',
-          'desc' => 'Permudah pengumpulan data pelanggan untuk pembelian, registrasi program loyalitas, pendaftaran member, dan lainnya.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Jangkau lebih banyak pelanggan, lebih efektif',
-          'desc' => '',
-        ),
-        1 => 
-        array (
-          'title' => 'Minimalkan leads yang hilang dan tingkatkan pengalaman pelanggan',
-          'desc' => '',
-        ),
-        2 => 
-        array (
-          'title' => 'Operasional sales dan marketing lebih efisien',
-          'desc' => '',
-        ),
-        3 => 
-        array (
-          'title' => 'Tingkatkan engagement pelanggan di semua channel',
-          'desc' => '',
-        ),
-      ),
-    ),
-    'customer_service' => 
-    array (
-      'id' => 'customer_service',
-      'badge' => 'CS',
-      'name' => 'Customer Service',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Pelanggan ingin keluhannya ditangani dengan cepat, sementara tim customer service harus menangani banyak masalah dan permintaan sekaligus',
-        ),
-        1 => 
-        array (
-          'text' => 'Tim customer service menghabiskan banyak waktu untuk pertanyaan yang berulang, sehingga sulit fokus pada masalah yang butuh penanganan manusia',
-        ),
-        2 => 
-        array (
-          'text' => 'Membuat dan mencatat tiket secara manual bisa menyebabkan kesalahan, informasi yang tidak lengkap, dan miskomunikasi saat menangani masalah',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Omnichannel',
-          'desc' => 'Pusatkan keluhan pelanggan dari WhatsApp, Instagram, Facebook, dan Live Chat dalam satu platform, sehingga lebih mudah memantau dan merespons setiap masalah.',
-        ),
-        1 => 
-        array (
-          'title' => 'Chatbot',
-          'desc' => 'Tangani keluhan umum secara instan dengan chatbot predefined atau AI, dan eskalasi masalah yang kompleks ke agent manusia saat dibutuhkan.',
-        ),
-        2 => 
-        array (
-          'title' => 'Pembuatan Tiket',
-          'desc' => 'Buat tiket support dari keluhan pelanggan, mengurangi pekerjaan manual serta meminimalkan kesalahan dan miskomunikasi saat menangani masalah.',
-        ),
-        3 => 
-        array (
-          'title' => 'CSAT Survey',
-          'desc' => 'Kumpulkan feedback pelanggan secara otomatis setelah keluhan selesai untuk mengukur kepuasan dan menemukan peluang meningkatkan kualitas layanan.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Penyelesaian Keluhan Lebih Cepat',
-          'desc' => 'Respons instan dan eskalasi mulus ke agent manusia untuk masalah yang lebih kompleks.',
-        ),
-        1 => 
-        array (
-          'title' => 'Operasional Customer Service Lebih Efisien',
-          'desc' => 'Otomasi pertanyaan berulang dan kurangi pembuatan tiket manual, agar tim bisa fokus pada masalah yang lebih kompleks.',
-        ),
-        2 => 
-        array (
-          'title' => 'Pengalaman Pelanggan Lebih Baik',
-          'desc' => 'Dukungan yang lebih konsisten dan responsif, serta feedback pelanggan untuk terus meningkatkan kualitas layanan.',
-        ),
-      ),
-    ),
-    'operations' => 
-    array (
-      'id' => 'operations',
-      'badge' => 'OPS',
-      'name' => 'Operasional',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Mengirim update pesanan, pengiriman, pembayaran, dan janji temu secara manual memakan waktu dan bisa menyebabkan keterlambatan, kesalahan, atau notifikasi yang terlewat',
-        ),
-        1 => 
-        array (
-          'text' => 'Seiring bertambahnya volume transaksi, mengirim notifikasi rutin secara manual makin sulit dilakukan secara konsisten dan tepat waktu',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Cross Platform Integrations',
-          'desc' => 'Kirim pesan WhatsApp otomatis dari sistem bisnis berdasarkan event operasional, seperti konfirmasi pesanan, update pengiriman, pengingat pembayaran, dan notifikasi janji temu.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Pelanggan Selalu Ter-update di Setiap Langkah',
-          'desc' => 'Notifikasi tepat waktu yang dipicu oleh event bisnis.',
-        ),
-        1 => 
-        array (
-          'title' => 'Pengalaman Pelanggan yang Lebih Konsisten',
-          'desc' => 'Update yang jelas dan seragam di setiap proses.',
-        ),
-      ),
-    ),
-  ),
-  'cta' => 
-  array (
-    'title' => 'Siap meningkatkan kualitas percakapan dengan pelanggan?',
-    'subtitle' => 'Ceritakan kebutuhan tim Anda, dan kami tunjukkan bagaimana Kouventa bisa membantu.',
-    'primary_btn' => 
-    array (
-      'text' => 'Minta Demo',
-      'url' => '/book-demo',
-    ),
-    'secondary_btn' => 
-    array (
-      'text' => 'Hubungi sales',
-      'url' => '#whatsapp',
-    ),
-  ),
-  'seo' => 
-  array (
-    'meta_title' => 'Customer Engagement Solutions by Industry & Use Case',
-    'meta_description' => 'Deliver automated marketing campaigns, rapid support resolution, and transactional messaging with Kouventa omnichannel solutions.',
-    'keywords' => 'customer engagement solutions, WhatsApp marketing, omnichannel support, automated notifications',
-    'canonical_url' => '',
-  ),
-);
+            return [
+                'hero' => [
+                    'subnav' => [
+                        'label' => 'Solusi',
+                        'ai_label' => 'Artificial Intelligence',
+                        'ce_label' => 'Customer Engagement',
+                    ],
+                    'title' => [
+                        'prefix' => 'Jangkau Lebih Luas,',
+                        'main' => 'Layani Lebih Cepat.',
+                    ],
+                    'subtitle' => 'Dari kampanye pemasaran dan layanan pelanggan hingga update operasional, Kouventa membantu bisnis menjangkau, merespons, dan melayani pelanggan dengan lebih mudah.',
+                    'primary_cta' => [
+                        'text' => 'Jadwalkan Demo',
+                        'url' => '/book-demo',
+                    ],
+                    'secondary_btn' => [
+                        'text' => 'Lihat Cara Kerjanya',
+                    ],
+                ],
+                'roles' => [
+                    'sales_marketing' => [
+                        'id' => 'sales_marketing',
+                        'badge' => 'S&M',
+                        'name' => 'Penjualan & Pemasaran',
+                        'challenges' => [
+                            [
+                                'text' => 'Jangkauan kampanye dan personalisasi pesan masih terbatas.',
+                            ],
+                            [
+                                'text' => 'Respons yang lambat membuat prospek berisiko hilang.',
+                            ],
+                            [
+                                'text' => 'Percakapan pelanggan tersebar di berbagai kanal komunikasi.',
+                            ],
+                            [
+                                'text' => 'Pelanggan membutuhkan verifikasi identitas yang cepat dan aman, tanpa menghambat pengalaman mereka.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'WhatsApp Broadcast',
+                                'desc' => 'Kirim kampanye promosi, informasi terkait produk terbaru, serta berbagai diskon dan penawaran kepada lebih banyak pelanggan.',
+                            ],
+                            [
+                                'title' => 'Chatbot',
+                                'desc' => 'Jawab pertanyaan produk dan layanan melalui chatbot berbasis aturan maupun AI, serta alihkan pertanyaan kompleks ke agen manusia saat diperlukan.',
+                            ],
+                            [
+                                'title' => 'Omnichannel',
+                                'desc' => 'Kelola percakapan dan tanggapi komentar pelanggan dari WhatsApp, Instagram, Facebook, dan Live Chat dalam satu platform.',
+                            ],
+                            [
+                                'title' => 'Authentication',
+                                'desc' => 'Amankan proses login dan transaksi pelanggan melalui verifikasi OTP WhatsApp yang cepat dan praktis.',
+                            ],
+                            [
+                                'title' => 'WhatsApp Flows',
+                                'desc' => 'Permudah pengumpulan data pelanggan untuk pembelian, registrasi membership, dan kebutuhan lainnya.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'title' => 'Jangkau Lebih Banyak Pelanggan secara Efektif',
+                                'desc' => '',
+                            ],
+                            [
+                                'title' => 'Kurangi Risiko Kehilangan Prospek, Tingkatkan Pengalaman Pelanggan',
+                                'desc' => '',
+                            ],
+                            [
+                                'title' => 'Tingkatkan Efisiensi Penjualan & Pemasaran',
+                                'desc' => '',
+                            ],
+                            [
+                                'title' => 'Bangun Interaksi Pelanggan di Berbagai Kanal',
+                                'desc' => '',
+                            ],
+                        ],
+                    ],
+                    'customer_service' => [
+                        'id' => 'customer_service',
+                        'badge' => 'CS',
+                        'name' => 'Layanan Pelanggan',
+                        'challenges' => [
+                            [
+                                'text' => 'Pelanggan ingin keluhannya ditangani dengan cepat, sementara tim customer service harus menangani berbagai permasalahan dan permintaan sekaligus.',
+                            ],
+                            [
+                                'text' => 'Tim customer service menghabiskan banyak waktu untuk pertanyaan yang berulang sehingga sulit untuk fokus pada masalah yang cukup kompleks.',
+                            ],
+                            [
+                                'text' => 'Pembuatan dan pencatatan tiket secara manual berisiko adanya human error, informasi yang tidak lengkap, hingga miskomunikasi dalam menangani masalah.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Omnichannel',
+                                'desc' => 'Satukan kritik, saran, dan keluhan pelanggan dari WhatsApp, Instagram, Facebook, dan Live Chat dalam satu platform agar setiap masalah mudah dipantau dan ditindaklanjuti.',
+                            ],
+                            [
+                                'title' => 'Chatbot',
+                                'desc' => 'Tangani keluhan secara otomatis melalui chatbot berbasis aturan maupun AI, serta alihkan kasus kompleks ke agen manusia saat diperlukan.',
+                            ],
+                            [
+                                'title' => 'Ticket Creation',
+                                'desc' => 'Buat tiket otomatis dari keluhan pelanggan untuk mengurangi pekerjaan manual, kesalahan pencatatan, dan miskomunikasi selama penanganan masalah.',
+                            ],
+                            [
+                                'title' => 'CSAT Survey',
+                                'desc' => 'Kumpulkan masukan pelanggan secara otomatis setelah keluhan ditangani untuk mengukur kepuasan dan menemukan peluang peningkatan kualitas layanan.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'title' => 'Keluhan Pelanggan Cepat Teratasi',
+                                'desc' => 'Respons otomatis dan pengalihan percakapan yang lancar ke tim untuk menangani kasus yang lebih kompleks.',
+                            ],
+                            [
+                                'title' => 'Layanan Pelanggan Makin Efisien',
+                                'desc' => 'Otomatiskan pertanyaan berulang dan pembuatan tiket agar tim dapat fokus menangani masalah yang membutuhkan perhatian khusus.',
+                            ],
+                            [
+                                'title' => 'Pengalaman Pelanggan yang Lebih Baik',
+                                'desc' => 'Berikan layanan yang konsisten dan responsif kepada pelanggan, serta didukung oleh masukan dari pelanggan untuk terus meningkatkan kualitas pelayanan.',
+                            ],
+                        ],
+                    ],
+                    'operations' => [
+                        'id' => 'operations',
+                        'badge' => 'OPS',
+                        'name' => 'Operasional',
+                        'challenges' => [
+                            [
+                                'text' => 'Pengiriman informasi pesanan, pengiriman barang, pembayaran, dan jadwal secara manual menyita waktu serta berisiko menimbulkan keterlambatan atau kesalahan notifikasi.',
+                            ],
+                            [
+                                'text' => 'Seiring meningkatnya volume transaksi, pengiriman notifikasi berulang secara manual makin sulit dikelola secara konsisten dan tepat waktu.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Cross Platform Integrations',
+                                'desc' => 'Otomatiskan pengiriman pesan WhatsApp dari sistem bisnis berdasarkan aktivitas operasional, seperti konfirmasi pesanan, pembaruan pengiriman, pengingat pembayaran, dan notifikasi jadwal.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'title' => 'Pelanggan Tak Ketinggalan Informasi',
+                                'desc' => 'Kirim notifikasi tepat waktu secara otomatis berdasarkan aktivitas operasional bisnis.',
+                            ],
+                            [
+                                'title' => 'Komunikasi Pelanggan Lebih Konsisten',
+                                'desc' => 'Sampaikan informasi yang jelas dan terstandar di setiap proses bisnis.',
+                            ],
+                        ],
+                    ],
+                ],
+                'cta' => [
+                    'title' => 'Siap Berikan Pengalaman Terbaik untuk Pelanggan Anda?',
+                    'subtitle' => 'Yuk, diskusikan kebutuhan bisnis Anda dan cari tahu bagaimana Kouventa dapat membantu memberikan layanan yang lebih baik kepada pelanggan Anda.',
+                    'primary_btn' => [
+                        'text' => 'Jadwalkan Demo',
+                        'url' => '/book-demo',
+                    ],
+                    'secondary_btn' => [
+                        'text' => 'Konsultasi dengan Tim Sales',
+                        'url' => '#whatsapp',
+                    ],
+                ],
+                'seo' => [
+                    'meta_title' => 'Solusi Customer Engagement untuk Penjualan, Layanan Pelanggan & Operasional | Kouventa',
+                    'meta_description' => 'Jalankan kampanye WhatsApp, kelola interaksi pelanggan di semua kanal, otomatiskan pembuatan tiket, dan kirim notifikasi transaksi real-time bersama Kouventa.',
+                    'keywords' => 'solusi customer engagement, WhatsApp marketing, omnichannel support, notifikasi operasional otomatis',
+                    'canonical_url' => '',
+                ],
+            ];
         }
 
         return array (

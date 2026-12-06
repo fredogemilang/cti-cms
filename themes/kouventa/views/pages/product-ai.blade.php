@@ -1100,72 +1100,46 @@ $heroSubnavAi = $subnav['ai_label'] ?? 'Artificial Intelligence';
 $heroSubnavCe = $subnav['ce_label'] ?? 'Customer Engagement';
 
 $heroTitle = $heroSec['title'] ?? $page?->titleBlock('hero_title', [
-    'prefix' => $isIdLocale ? 'Satu platform AI' : 'One AI platform is',
-    'main' => $isIdLocale ? 'sudah cukup' : 'all you need'
+    'prefix' => $isIdLocale ? 'Semua Kebutuhan AI' : 'One AI platform is',
+    'main' => $isIdLocale ? 'dalam Satu Platform' : 'all you need'
 ]);
-if ($isIdLocale) {
-    if (($heroTitle['prefix'] ?? '') === 'Satu platform AI adalah') {
-        $heroTitle['prefix'] = 'Satu platform AI';
-    }
-    if (($heroTitle['main'] ?? '') === 'semua yang Anda butuhkan.' || ($heroTitle['main'] ?? '') === 'semua yang Anda butuhkan' || ($heroTitle['main'] ?? '') === 'sudah cukup.') {
-        $heroTitle['main'] = 'sudah cukup';
-    }
-}
 
 $heroSubtitle = $heroSec['subtitle'] ?? $page?->block('hero_subtitle', $isIdLocale
-    ? 'Bangun AI agent dengan mudah dan gunakan untuk kebutuhan organisasi Anda, dengan kontrol yang terukur'
+    ? 'Bangun agen AI dengan mudah untuk menangani berbagai kebutuhan bisnis, dengan kendali dan penggunaan yang tetap terukur.'
     : 'Build AI agents with ease and put them to work on what your organization needs, with control you can measure');
-if ($isIdLocale && ($heroSubtitle === 'Bangun AI agent dengan mudah dan pekerjakan untuk kebutuhan organisasi Anda, dengan kendali terukur.' || $heroSubtitle === 'Bangun AI agent dengan mudah dan pekerjakan untuk kebutuhan organisasi Anda, dengan kendali terukur')) {
-    $heroSubtitle = 'Bangun AI agent dengan mudah dan gunakan untuk kebutuhan organisasi Anda, dengan kontrol yang terukur';
-}
 $heroSubtitle = rtrim($heroSubtitle, '.');
 
-$heroCta = $heroSec['primary_cta'] ?? $page?->buttonBlock('hero_cta', ['text' => $isIdLocale ? 'Jadwalkan demo' : 'Book a demo', 'url' => '/book-demo']);
-$heroSecondaryCta = $heroSec['secondary_cta'] ?? $page?->buttonBlock('hero_secondary_cta', ['text' => $isIdLocale ? 'Jelajahi produk' : 'Explore products', 'url' => '#ai-products']);
+$heroCta = $heroSec['primary_cta'] ?? $page?->buttonBlock('hero_cta', ['text' => $isIdLocale ? 'Jadwalkan Demo' : 'Book a demo', 'url' => '/book-demo']);
+$heroSecondaryCta = $heroSec['secondary_cta'] ?? $page?->buttonBlock('hero_secondary_cta', ['text' => $isIdLocale ? 'Jelajahi Produk' : 'Explore products', 'url' => '#ai-products']);
 
 // Section 2: Challenges
 $challengesSec = $page?->section('challenges') ?? [];
 $challengesTitle = $challengesSec['title'] ?? $page?->titleBlock('challenges_title', [
-    'prefix' => $isIdLocale ? 'Terlalu banyak tools AI,' : 'Too many AI tools,',
-    'main' => $isIdLocale ? 'terlalu sedikit kontrol' : 'too little control'
+    'prefix' => $isIdLocale ? 'Makin Banyak AI,' : 'Too many AI tools,',
+    'main' => $isIdLocale ? 'Makin Sulit Dikelola' : 'too little control'
 ]);
-if ($isIdLocale) {
-    if (($challengesTitle['prefix'] ?? '') === 'Terlalu banyak AI tool,') {
-        $challengesTitle['prefix'] = 'Terlalu banyak tools AI,';
-    }
-    if (($challengesTitle['main'] ?? '') === 'terlalu minim kendali.' || ($challengesTitle['main'] ?? '') === 'terlalu minim kendali' || ($challengesTitle['main'] ?? '') === 'terlalu sedikit kontrol.') {
-        $challengesTitle['main'] = 'terlalu sedikit kontrol';
-    }
-}
 $challengesCards = $challengesSec['cards'] ?? [
     [
-        'title' => $isIdLocale ? 'Tools AI tersebar di banyak tim' : 'AI tools are scattered across teams',
-        'desc' => $isIdLocale ? 'Setiap tim memakai tools AI yang berbeda sesuai kebutuhannya, sehingga pemakaian AI di organisasi jadi terpecah-pecah.' : 'Different teams use different AI tools based on their needs, creating a fragmented AI environment across the organization.',
+        'title' => $isIdLocale ? 'Tools AI Tersebar di Berbagai Tim' : 'AI tools are scattered across teams',
+        'desc' => $isIdLocale ? 'Setiap tim menggunakan tools AI yang berbeda, membuat penggunaan AI tersebar dan sulit dikelola secara terpusat.' : 'Different teams use different AI tools based on their needs, creating a fragmented AI environment across the organization.',
     ],
     [
-        'title' => $isIdLocale ? 'Kontrol pemakaian AI terbatas' : 'Limited control over AI usage',
-        'desc' => $isIdLocale ? 'Karena tools AI dikelola terpisah, Anda sulit mengontrol cara pakainya dan memastikan data bisnis tetap aman.' : 'With AI tools managed separately, it becomes harder to control how AI is used and ensure business data is handled securely.',
+        'title' => $isIdLocale ? 'Penggunaan AI di Luar Kendali' : 'Limited control over AI usage',
+        'desc' => $isIdLocale ? 'Tanpa pengelolaan terpusat, perusahaan kesulitan mengawasi bagaimana AI digunakan dan memastikan keamanan data perusahaan.' : 'With AI tools managed separately, it becomes harder to control how AI is used and ensure business data is handled securely.',
     ],
     [
-        'title' => $isIdLocale ? 'Pemakaian & tagihan AI sulit dikelola' : 'AI usage & billing are hard to manage',
-        'desc' => $isIdLocale ? 'Langganan banyak tools AI sekaligus menyulitkan pemusatan pemakaian, pengelolaan langganan, dan pemantauan biaya di seluruh tim.' : 'Multiple AI subscriptions make it difficult to centralize usage, manage subscriptions, and keep track of spending across teams.',
+        'title' => $isIdLocale ? 'Biaya AI Makin Sulit Dikontrol' : 'AI usage & billing are hard to manage',
+        'desc' => $isIdLocale ? 'Langganan AI yang beragam membuat perusahaan kesulitan untuk memantau pemakaian AI dari tiap tim, mengelola langganan AI, dan mengendalikan pengeluaran.' : 'Multiple AI subscriptions make it difficult to centralize usage, manage subscriptions, and keep track of spending across teams.',
     ],
 ];
 
 // Section 3: Journey
 $journeySec = $page?->section('journey') ?? [];
 $journeyTitle = $journeySec['title'] ?? [];
-$journeyPrefix = $journeyTitle['prefix'] ?? t('kouventa.Bring your AI together,', $isIdLocale ? 'Semua AI Anda di satu tempat,' : 'Bring your AI together,');
-if ($isIdLocale && ($journeyPrefix === 'Satukan AI Anda,' || $journeyPrefix === 'Bring your AI together,' || empty($journeyPrefix))) {
-    $journeyPrefix = 'Semua AI Anda di satu tempat,';
-}
-$journeyMain = rtrim($journeyTitle['main'] ?? t('kouventa.from answers to action', $isIdLocale ? 'dari menjawab sampai bertindak' : 'from answers to action'), '.');
-if ($isIdLocale && ($journeyMain === 'dari jawaban hingga aksi' || $journeyMain === 'from answers to action' || empty($journeyMain) || $journeyMain === 'dari menjawab sampai bertindak.')) {
-    $journeyMain = 'dari menjawab sampai bertindak';
-}
-$journeyMain = rtrim($journeyMain, '.');
+$journeyPrefix = $journeyTitle['prefix'] ?? t('kouventa.Bring your AI together,', $isIdLocale ? 'Satu AI,' : 'Bring your AI together,');
+$journeyMain = rtrim($journeyTitle['main'] ?? t('kouventa.from answers to action', $isIdLocale ? 'dari Analisis hingga Eksekusi' : 'from answers to action'), '.');
 
-$journeySubtitle = $journeySec['subtitle'] ?? t('kouventa.Kouventa AI helps businesses turn AI into practical business outcomes, from answering questions and uncovering insights to autonomously executing business processes across systems.', $isIdLocale ? 'Kouventa AI membantu bisnis mengubah AI menjadi hasil nyata, mulai dari menjawab pertanyaan dan menggali insight, hingga menjalankan proses bisnis secara otonom lintas sistem.' : 'Kouventa AI helps businesses turn AI into practical business outcomes, from answering questions and uncovering insights to autonomously executing business processes across systems.');
+$journeySubtitle = $journeySec['subtitle'] ?? t('kouventa.Kouventa AI helps businesses turn AI into practical business outcomes, from answering questions and uncovering insights to autonomously executing business processes across systems.', $isIdLocale ? 'Kouventa AI membantu bisnis memaksimalkan potensi AI, mulai dari menjawab pertanyaan, menggali insight, hingga menjalankan proses bisnis secara otomatis di berbagai sistem yang terhubung.' : 'Kouventa AI helps businesses turn AI into practical business outcomes, from answering questions and uncovering insights to autonomously executing business processes across systems.');
 
 $journeyStagesData = $journeySec['stages'] ?? [];
 
@@ -1173,28 +1147,28 @@ $stages = [
     [
         'key' => 'answer',
         'num' => $journeyStagesData[0]['number'] ?? '01',
-        'name' => $journeyStagesData[0]['name'] ?? ($isIdLocale ? 'Tanya Jawab' : t('kouventa.Answer', 'Answer')),
-        'headline' => $journeyStagesData[0]['headline'] ?? t('kouventa.Give everyone fast, accurate answers from your own knowledge.', $isIdLocale ? 'Beri semua orang jawaban yang cepat dan akurat dari pengetahuan perusahaan Anda sendiri.' : 'Give everyone fast, accurate answers from your own knowledge.'),
-        'sub' => $journeyStagesData[0]['sub'] ?? t("kouventa.Kouventa AI turns your company's documents and knowledge into an AI assistant that helps customers and employees find the right information instantly, without searching through files or waiting for another team.", $isIdLocale ? 'Kouventa AI mengubah dokumen dan pengetahuan perusahaan menjadi asisten AI yang membantu pelanggan dan karyawan menemukan informasi yang tepat secara instan, tanpa harus mencari di banyak file atau menunggu tim lain.' : "Kouventa AI turns your company's documents and knowledge into an AI assistant that helps customers and employees find the right information instantly, without searching through files or waiting for another team."),
-        'cta_text' => $journeyStagesData[0]['cta']['text'] ?? ($isIdLocale ? 'Lihat produk untuk Tanya Jawab' : 'See the products for Answer'),
+        'name' => $journeyStagesData[0]['name'] ?? ($isIdLocale ? 'Jawab' : t('kouventa.Answer', 'Answer')),
+        'headline' => $journeyStagesData[0]['headline'] ?? t('kouventa.Give everyone fast, accurate answers from your own knowledge.', $isIdLocale ? 'Jawaban Cepat & Tepat dari Informasi Perusahaan.' : 'Give everyone fast, accurate answers from your own knowledge.'),
+        'sub' => $journeyStagesData[0]['sub'] ?? t("kouventa.Kouventa AI turns your company's documents and knowledge into an AI assistant that helps customers and employees find the right information instantly, without searching through files or waiting for another team.", $isIdLocale ? 'Kouventa AI mengubah dokumen dan informasi perusahaan menjadi asisten AI yang memberikan jawaban cepat dan akurat bagi pelanggan maupun karyawan, tanpa perlu menelusuri dokumen atau menunggu bantuan tim lain.' : "Kouventa AI turns your company's documents and knowledge into an AI assistant that helps customers and employees find the right information instantly, without searching through files or waiting for another team."),
+        'cta_text' => $journeyStagesData[0]['cta']['text'] ?? ($isIdLocale ? 'Lihat Produk untuk Menjawab' : 'See the products for Answer'),
         'defaultProduct' => $journeyStagesData[0]['cta']['default_product'] ?? 'wiki'
     ],
     [
         'key' => 'analyze',
         'num' => $journeyStagesData[1]['number'] ?? '02',
         'name' => $journeyStagesData[1]['name'] ?? ($isIdLocale ? 'Analisis' : t('kouventa.Analyze', 'Analyze')),
-        'headline' => $journeyStagesData[1]['headline'] ?? t('kouventa.Turn your data into insights that drive better decisions.', $isIdLocale ? 'Ubah data Anda menjadi insight untuk keputusan yang lebih baik.' : 'Turn your data into insights that drive better decisions.'),
-        'sub' => $journeyStagesData[1]['sub'] ?? t('kouventa.Go beyond answering questions. Kouventa AI analyzes business data and conversations to uncover patterns, highlight risks and opportunities, and recommend what to do next.', $isIdLocale ? 'Lebih dari sekadar menjawab pertanyaan. Kouventa AI menganalisis data bisnis dan percakapan untuk menemukan pola, menyoroti risiko dan peluang, serta merekomendasikan langkah selanjutnya.' : 'Go beyond answering questions. Kouventa AI analyzes business data and conversations to uncover patterns, highlight risks and opportunities, and recommend what to do next.'),
-        'cta_text' => $journeyStagesData[1]['cta']['text'] ?? ($isIdLocale ? 'Lihat produk untuk Analisis' : 'See the products for Analyze'),
+        'headline' => $journeyStagesData[1]['headline'] ?? t('kouventa.Turn your data into insights that drive better decisions.', $isIdLocale ? 'Ubah Data Jadi Insight untuk Keputusan Lebih Tepat.' : 'Turn your data into insights that drive better decisions.'),
+        'sub' => $journeyStagesData[1]['sub'] ?? t('kouventa.Go beyond answering questions. Kouventa AI analyzes business data and conversations to uncover patterns, highlight risks and opportunities, and recommend what to do next.', $isIdLocale ? 'Tak hanya menjawab pertanyaan, Kouventa AI juga menganalisis data bisnis dan percakapan untuk menemukan pola, mengidentifikasi risiko dan peluang, serta merekomendasikan langkah berikutnya.' : 'Go beyond answering questions. Kouventa AI analyzes business data and conversations to uncover patterns, highlight risks and opportunities, and recommend what to do next.'),
+        'cta_text' => $journeyStagesData[1]['cta']['text'] ?? ($isIdLocale ? 'Lihat Produk untuk Analisis' : 'See the products for Analyze'),
         'defaultProduct' => $journeyStagesData[1]['cta']['default_product'] ?? 'taskforce'
     ],
     [
         'key' => 'execute',
         'num' => $journeyStagesData[2]['number'] ?? '03',
         'name' => $journeyStagesData[2]['name'] ?? ($isIdLocale ? 'Eksekusi' : t('kouventa.Execute', 'Execute')),
-        'headline' => $journeyStagesData[2]['headline'] ?? t('kouventa.Let AI take action, with your approval.', $isIdLocale ? 'Biarkan AI bertindak, dengan persetujuan Anda.' : 'Let AI take action, with your approval.'),
-        'sub' => $journeyStagesData[2]['sub'] ?? t('kouventa.Once a recommendation is approved, Kouventa AI agents reason, plan, and carry out the task across connected systems, so insights turn into completed work.', $isIdLocale ? 'Setelah rekomendasi disetujui, agent Kouventa AI menalar, merencanakan, dan mengerjakan tugasnya di sistem yang terhubung, sehingga insight berubah menjadi pekerjaan yang selesai.' : 'Once a recommendation is approved, Kouventa AI agents reason, plan, and carry out the task across connected systems, so insights turn into completed work.'),
-        'cta_text' => $journeyStagesData[2]['cta']['text'] ?? ($isIdLocale ? 'Lihat produk untuk Eksekusi' : 'See the products for Execute'),
+        'headline' => $journeyStagesData[2]['headline'] ?? t('kouventa.Let AI take action, with your approval.', $isIdLocale ? 'AI Siap Bertindak, Persetujuan Tetap di Tangan Anda.' : 'Let AI take action, with your approval.'),
+        'sub' => $journeyStagesData[2]['sub'] ?? t('kouventa.Once a recommendation is approved, Kouventa AI agents reason, plan, and carry out the task across connected systems, so insights turn into completed work.', $isIdLocale ? 'Setelah rekomendasi disetujui, agen Kouventa AI dapat menyusun langkah dan menjalankan tugas di berbagai sistem yang terhubung, sehingga hasil analisis dapat langsung ditindaklanjuti.' : 'Once a recommendation is approved, Kouventa AI agents reason, plan, and carry out the task across connected systems, so insights turn into completed work.'),
+        'cta_text' => $journeyStagesData[2]['cta']['text'] ?? ($isIdLocale ? 'Lihat Produk untuk Eksekusi' : 'See the products for Execute'),
         'defaultProduct' => $journeyStagesData[2]['cta']['default_product'] ?? 'taskforce'
     ]
 ];
@@ -1485,7 +1459,7 @@ if (($ctaSecondary['url'] ?? '') === '/pricing?tab=ai') {
 <span style="font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em" x-text="stages[stage].headline">{{ $stages[0]['headline'] }}</span>
 <span style="font-size: 16px; line-height: 1.6; color: #4A5866" x-text="stages[stage].sub">{{ $stages[0]['sub'] }}</span>
 <button type="button" class="kv-btn-stage-action" @click="seeTools(stages[stage].defaultProduct)" style="align-self: flex-start; margin-top: 8px; min-height: 52px; padding: 14px 22px; border-radius: 12px; border: 0; background: #071C33; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer">
-<span>{{ t('kouventa.See the products for', 'See the products for') }} <span x-text="stages[stage].name">{{ $stages[0]['name'] }}</span></span>
+<span x-text="stages[stage].cta_text">{{ $stages[0]['cta_text'] }}</span>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>
 </button>
 </div>
@@ -1903,7 +1877,7 @@ $channelsDbl = array_merge($channels, $channels);
 @endphp
 @foreach($channelsDbl as $ch)
 <span class="kv-channel-card" style="width: 168px; height: 96px; flex-shrink: 0; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease">
-    <img src="{{ theme_asset($ch['icon']) }}" alt="{{ t('kouventa.Integrasi Saluran ' . $ch['name'] . ' pada Kouventa AI Platform', 'Integrasi Saluran ' . $ch['name'] . ' pada Kouventa AI Platform') }}" style="width: 32px; height: 32px; object-fit: contain; display: block" loading="lazy">
+    <img src="{{ theme_asset($ch['icon']) }}" alt="{{ t('kouventa.Integrasi Kanal ' . $ch['name'] . ' pada Kouventa AI Platform', 'Integrasi Kanal ' . $ch['name'] . ' pada Kouventa AI Platform') }}" style="width: 32px; height: 32px; object-fit: contain; display: block" loading="lazy">
     <span style="font-size: 13px; font-weight: 700; color: #D5DEE8; text-align: center; line-height: 1.3">{{ $ch['name'] }}</span>
 </span>
 @endforeach

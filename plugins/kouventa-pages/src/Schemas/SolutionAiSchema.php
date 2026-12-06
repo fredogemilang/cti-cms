@@ -31,459 +31,353 @@ class SolutionAiSchema
         $isId = ($locale === 'id');
 
         if ($isId) {
-            return array (
-  'hero' => 
-  array (
-    'subnav' => 
-    array (
-      'label' => 'Solusi',
-      'ai_label' => 'Artificial Intelligence',
-      'ce_label' => 'Customer Engagement',
-    ),
-    'title' => 
-    array (
-      'prefix' => 'Dari pengetahuan ke aksi',
-      'main' => 'dengan AI.',
-    ),
-    'subtitle' => 'Dari pencarian pengetahuan hingga otomasi proses, Kouventa AI membantu bisnis mengubah informasi menjadi insight yang bisa ditindaklanjuti dan mengotomasi proses bisnis dengan agent AI yang otonom.',
-    'primary_cta' => 
-    array (
-      'text' => 'Minta Demo',
-      'url' => '/book-demo',
-    ),
-    'secondary_btn' => 
-    array (
-      'text' => 'Lihat Cara Kerjanya',
-    ),
-  ),
-  'departments' => 
-  array (
-    'cs' => 
-    array (
-      'id' => 'cs',
-      'name' => 'Customer Service',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Agent customer service menghabiskan terlalu banyak waktu menjawab pertanyaan yang sama setiap hari',
-        ),
-        1 => 
-        array (
-          'text' => 'Pelanggan ingin respons cepat, sementara agent harus menangani banyak percakapan sekaligus',
-        ),
-        2 => 
-        array (
-          'text' => 'Agent harus berpindah-pindah antara CRM, sistem tiket, dan aplikasi bisnis lain untuk mencari informasi, sehingga penyelesaian masalah jadi lambat',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Customer Support Agent',
-          'desc' => 'Memahami pertanyaan pelanggan sesuai konteks, memberi informasi akurat dari pengetahuan bisnis Anda, dan menyelesaikan pertanyaan rutin secara otomatis.',
-        ),
-        1 => 
-        array (
-          'title' => 'Ticket Management Agent',
-          'desc' => 'Membuat tiket support secara otomatis dari percakapan pelanggan, mencatat detail yang diperlukan, dan meneruskannya ke tim yang tepat.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Selesaikan pertanyaan dan masalah pelanggan lebih cepat, sehingga pengalaman pelanggan meningkat',
-        ),
-        1 => 
-        array (
-          'text' => 'Kurangi pekerjaan berulang agar agent bisa fokus pada kasus yang lebih kompleks',
-        ),
-        2 => 
-        array (
-          'text' => 'Otomasi pertanyaan rutin dan pengelolaan tiket manual',
-        ),
-      ),
-    ),
-    'recruitment' => 
-    array (
-      'id' => 'recruitment',
-      'name' => 'Rekrutmen',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Tim HR menghabiskan berjam-jam meninjau CV, mencocokkan kandidat dengan kebutuhan posisi, mengurutkan profil, dan mengevaluasi hasil tes serta wawancara',
-        ),
-        1 => 
-        array (
-          'text' => 'Recruiter harus berpindah-pindah platform untuk mencari informasi kandidat dan memantau proses rekrutmen',
-        ),
-        2 => 
-        array (
-          'text' => 'Recruiter menghabiskan waktu untuk tugas berulang seperti input data, pembuatan dokumen, penjadwalan wawancara, dan notifikasi kandidat',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Candidate Screening and Sourcing Agent',
-          'desc' => 'Mencari kandidat dari berbagai job portal, lalu menyaring dan mencocokkannya berdasarkan kebutuhan posisi dan kualifikasi.',
-        ),
-        1 => 
-        array (
-          'title' => 'Candidate Communication Agent',
-          'desc' => 'Mengirim undangan wawancara dan psikotes, memberi update rekrutmen, dan menjawab pertanyaan kandidat selama proses rekrutmen.',
-        ),
-        2 => 
-        array (
-          'title' => 'Candidate Scheduling Agent',
-          'desc' => 'Mengatur jadwal wawancara dan psikotes berdasarkan ketersediaan HR, pewawancara, dan kandidat.',
-        ),
-        3 => 
-        array (
-          'title' => 'Recruitment Insight Agent',
-          'desc' => 'Menganalisis profil kandidat berdasarkan hasil wawancara dan psikotes untuk menemukan insight penting dan memberi rekomendasi.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Lebih sedikit waktu menyaring kandidat, lebih banyak waktu merekrut orang yang tepat',
-        ),
-        1 => 
-        array (
-          'text' => 'Kurangi beban kerja HR dengan mengotomasi tugas manual yang berulang',
-        ),
-        2 => 
-        array (
-          'text' => 'Ambil keputusan rekrutmen dengan lebih yakin berdasarkan insight dari data kandidat dan hasil evaluasi',
-        ),
-      ),
-    ),
-    'sales_marketing' => 
-    array (
-      'id' => 'sales_marketing',
-      'name' => 'Sales & Marketing',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Leads hilang karena respons yang terlambat, padahal pelanggan berharap dibalas cepat bahkan di luar jam kerja',
-        ),
-        1 => 
-        array (
-          'text' => 'Tim sales harus menjawab pertanyaan berulang sambil mencari informasi di banyak dokumen dan sistem',
-        ),
-        2 => 
-        array (
-          'text' => 'Tim sales harus follow-up manual ke pelanggan yang tidak merespons, dan follow-up yang terlewat bisa berarti peluang penjualan yang hilang',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Sales Assistant Agent',
-          'desc' => 'Memahami kebutuhan pelanggan, merekomendasikan produk yang relevan, menjawab pertanyaan soal produk dan ketersediaan, serta follow-up ke pelanggan yang belum merespons.',
-        ),
-        1 => 
-        array (
-          'title' => 'Order Agent',
-          'desc' => 'Membuat pesanan, memproses pembayaran, memverifikasi transaksi, dan mengonfirmasi pembelian.',
-        ),
-        2 => 
-        array (
-          'title' => 'Shipment Tracking Agent',
-          'desc' => 'Melacak status pesanan dan pengiriman, memberi update pengiriman, dan menjawab pertanyaan setelah pembelian.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Tingkatkan Pengalaman Pelanggan',
-          'desc' => 'Respons instan serta informasi produk, pesanan, dan pengiriman yang akurat.',
-        ),
-        1 => 
-        array (
-          'text' => 'Tingkatkan Produktivitas Sales',
-          'desc' => 'Lebih sedikit pertanyaan berulang dan follow-up manual, sehingga tim sales bisa fokus pada peluang yang lebih bernilai.',
-        ),
-        2 => 
-        array (
-          'text' => 'Tingkatkan Konversi & Retensi Pelanggan',
-          'desc' => 'Follow-up yang proaktif dan dukungan mulus di sepanjang proses pembelian.',
-        ),
-      ),
-    ),
-    'operations' => 
-    array (
-      'id' => 'operations',
-      'name' => 'Operasional Bisnis',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Informasi internal tersebar di banyak dokumen, sistem, dan sumber, sehingga karyawan sulit menemukan kebijakan, SOP, dan informasi bisnis yang tepat',
-        ),
-        1 => 
-        array (
-          'text' => 'Karyawan membuang waktu berharga untuk mencari jawaban, padahal informasi penting perlu diakses segera',
-        ),
-        2 => 
-        array (
-          'text' => 'Tim support menghabiskan terlalu banyak waktu menjawab pertanyaan internal yang sama soal kebijakan, prosedur, dan informasi bisnis',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Knowledge Assistant Agent',
-          'desc' => 'Mencari dan menjelaskan informasi dari dokumen internal, kebijakan, SOP, dan pengetahuan bisnis perusahaan.',
-        ),
-        1 => 
-        array (
-          'title' => 'Action Agent',
-          'desc' => 'Mengubah permintaan karyawan menjadi aksi dengan terhubung ke sistem internal, mengajukan permintaan, dan menjalankan tugas rutin dengan persetujuan yang diperlukan.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Beri karyawan akses instan ke informasi yang mereka butuhkan, kapan saja',
-        ),
-        1 => 
-        array (
-          'text' => 'Kurangi pertanyaan internal yang berulang dan pencarian manual, sehingga pekerjaan berulang tim support berkurang',
-        ),
-        2 => 
-        array (
-          'text' => 'Bantu karyawan menghemat waktu mencari informasi dan lebih banyak waktu menyelesaikan pekerjaan',
-        ),
-      ),
-    ),
-    'payment_prioritization' => 
-    array (
-      'id' => 'payment_prioritization',
-      'name' => 'Prioritas pembayaran',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Tim finance menghabiskan terlalu banyak waktu meninjau invoice, jatuh tempo, arus kas, dan data vendor sebelum memutuskan apa yang dibayar lebih dulu',
-        ),
-        1 => 
-        array (
-          'text' => 'Tim finance harus menganalisis banyak data secara manual untuk menentukan pembayaran mana yang harus diprioritaskan',
-        ),
-        2 => 
-        array (
-          'text' => 'Analisis dan validasi pembayaran secara manual meningkatkan risiko kesalahan dan keputusan pembayaran yang tidak konsisten',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Payment Prioritization Agent',
-          'desc' => '',
-          'bullets' => 
-          array (
-            0 => 'Menganalisis invoice, jatuh tempo, arus kas, dan data vendor',
-            1 => 'Memprioritaskan pembayaran berdasarkan kriteria bisnis',
-            2 => 'Merekomendasikan batch pembayaran untuk disetujui',
-            3 => 'Menjalankan pembayaran yang disetujui melalui ERP',
-          ),
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Bantu tim finance menentukan prioritas pembayaran lebih cepat dan mengambil keputusan tepat waktu berbasis data',
-        ),
-        1 => 
-        array (
-          'text' => 'Capai efisiensi operasional lebih tinggi dengan mengurangi analisis manual dan menyederhanakan proses prioritas pembayaran',
-        ),
-        2 => 
-        array (
-          'text' => 'Tingkatkan akurasi validasi dengan menganalisis data invoice secara konsisten dan mengurangi kesalahan manual',
-        ),
-      ),
-    ),
-    'bank_reconciliation' => 
-    array (
-      'id' => 'bank_reconciliation',
-      'name' => 'Rekonsiliasi Bank',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Tim finance masih mengandalkan rekonsiliasi manual untuk mencocokkan transaksi bank dengan invoice dan catatan keuangan',
-        ),
-        1 => 
-        array (
-          'text' => 'Tim finance harus menemukan selisih, menelusuri detail transaksi, dan mencari akar masalah secara manual untuk menyelesaikan masalah rekonsiliasi',
-        ),
-        2 => 
-        array (
-          'text' => 'Seiring bertambahnya volume transaksi, rekonsiliasi manual makin sulit dikelola secara efisien dan sulit ditingkatkan skalanya',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Transaction Matching Agent',
-          'desc' => 'Mencocokkan transaksi bank dengan invoice secara otomatis, termasuk transaksi parsial dan gabungan.',
-        ),
-        1 => 
-        array (
-          'title' => 'Reconciliation Analysis Agent',
-          'desc' => 'Menangani selisih kurs dan pertimbangan pajak, menemukan transaksi yang tidak cocok dan selisihnya, serta menjelaskan akar masalahnya.',
-        ),
-        2 => 
-        array (
-          'title' => 'Clearing Agent',
-          'desc' => 'Menyiapkan usulan clearing dan menjalankan clearing di ERP.',
-        ),
-        3 => 
-        array (
-          'title' => 'Audit & Notification Agent',
-          'desc' => 'Mencatat aktivitas dan mengirim notifikasi yang relevan ke tim terkait.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Kurangi aktivitas finance yang manual dengan mengotomasi pencocokan dan analisis transaksi',
-        ),
-        1 => 
-        array (
-          'text' => 'Percepat rekonsiliasi dengan membantu tim finance menemukan dan menyelesaikan selisih lebih cepat, lengkap dengan penjelasan akar masalahnya',
-        ),
-        2 => 
-        array (
-          'text' => 'Tangani volume transaksi yang lebih besar tanpa menambah beban kerja manual',
-        ),
-      ),
-    ),
-    'legal_compliance' => 
-    array (
-      'id' => 'legal_compliance',
-      'name' => 'Legal & Compliance',
-      'challenges' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Review kontrak memakan waktu terlalu lama karena tim legal harus mencari klausul dan ketentuan di dokumen yang panjang secara manual',
-        ),
-        1 => 
-        array (
-          'text' => 'Klausul, kebijakan, dan regulasi penting tersebar di banyak dokumen, sehingga hal penting mudah terlewat',
-        ),
-        2 => 
-        array (
-          'text' => 'Makin banyaknya kontrak dan regulasi meningkatkan risiko kewajiban compliance yang terlewat dan potensi masalah',
-        ),
-      ),
-      'solutions' => 
-      array (
-        0 => 
-        array (
-          'title' => 'Contract Review Agent',
-          'desc' => 'Meninjau kontrak dan menemukan klausul penting, ketentuan, serta potensi masalah.',
-        ),
-        1 => 
-        array (
-          'title' => 'Legal Research Agent',
-          'desc' => 'Mencari kebijakan, regulasi, dan informasi hukum yang relevan sesuai konteks kontrak.',
-        ),
-        2 => 
-        array (
-          'title' => 'Contract Insights Agent',
-          'desc' => 'Menjawab pertanyaan serta merangkum ketentuan penting dan informasi utama dari kontrak.',
-        ),
-      ),
-      'impacts' => 
-      array (
-        0 => 
-        array (
-          'text' => 'Tingkatkan kualitas compliance dengan menemukan klausul, ketentuan, dan kebijakan yang berlaku, sekaligus mengurangi risiko kewajiban yang terlewat',
-        ),
-        1 => 
-        array (
-          'text' => 'Review kontrak lebih cepat dengan menemukan ketentuan, klausul, dan kebijakan yang relevan dengan sigap, sehingga tim legal menghemat waktu',
-        ),
-        2 => 
-        array (
-          'text' => 'Kurangi pekerjaan manual dengan mengotomasi tanya-jawab dan ringkasan kontrak, sehingga tim legal bisa fokus pada pekerjaan hukum yang lebih bernilai',
-        ),
-      ),
-    ),
-  ),
-  'journey' => 
-  array (
-    'title' => 'Tahapan implementasi',
-    'steps' => 
-    array (
-      0 => 
-      array (
-        'number' => 1,
-        'title' => 'Analisis',
-        'desc' => 'Tim kami akan memetakan proses bisnis, kendala, dan kebutuhan yang ada untuk menemukan di mana Agentic AI bisa memberi nilai.',
-      ),
-      1 => 
-      array (
-        'number' => 2,
-        'title' => 'Integrasi',
-        'desc' => 'Hubungkan sumber data, aplikasi, dan sistem yang dibutuhkan agent untuk menjalankan tugasnya.',
-      ),
-      2 => 
-      array (
-        'number' => 3,
-        'title' => 'Konfigurasi',
-        'desc' => 'Tentukan workflow, aturan bisnis, aksi, dan guardrails berdasarkan proses bisnis Anda.',
-      ),
-      3 => 
-      array (
-        'number' => 4,
-        'title' => 'Deploy & Skalakan',
-        'desc' => 'Luncurkan agent ke production, pantau performanya, dan perluas agent AI ke lebih banyak proses.',
-      ),
-    ),
-  ),
-  'cta' => 
-  array (
-    'title' => 'Mulai dari yang sederhana. Kembangkan dengan yakin.',
-    'subtitle' => 'Mulai dengan AI untuk pekerjaan sehari-hari karyawan, dengan tata kelola dari organisasi Anda. Kembangkan ke agent AI saat Anda siap.',
-    'primary_btn' => 
-    array (
-      'text' => 'Temukan use case pertama Anda',
-      'url' => '#solution-tabs',
-    ),
-    'secondary_btn' => 
-    array (
-      'text' => 'Hubungi sales',
-      'url' => '#whatsapp',
-    ),
-  ),
-  'seo' => 
-  array (
-    'meta_title' => 'AI Solutions for Enterprise Teams & Departments',
-    'meta_description' => 'Empower finance, HR, legal, sales, IT, and operations with autonomous AI agents that turn knowledge into action and streamline business processes.',
-    'keywords' => 'AI solutions, enterprise AI agents, automated workflow, customer service AI, finance AI',
-    'canonical_url' => '',
-  ),
-);
+            return [
+                'hero' => [
+                    'subnav' => [
+                        'label' => 'Solusi',
+                        'ai_label' => 'Artificial Intelligence',
+                        'ce_label' => 'Customer Engagement',
+                    ],
+                    'title' => [
+                        'prefix' => 'Dapatkan Insight, Ambil Keputusan,',
+                        'main' => 'dan Jalankan Tindakan dengan AI.',
+                    ],
+                    'subtitle' => 'Kouventa AI membantu bisnis menemukan informasi, mengolahnya menjadi insight yang dapat ditindaklanjuti, hingga mengotomatiskan proses bisnis melalui agen AI yang mampu bekerja secara mandiri.',
+                    'primary_cta' => [
+                        'text' => 'Jadwalkan Demo',
+                        'url' => '/book-demo',
+                    ],
+                    'secondary_btn' => [
+                        'text' => 'Lihat Cara Kerjanya',
+                    ],
+                ],
+                'departments' => [
+                    'cs' => [
+                        'id' => 'cs',
+                        'name' => 'Layanan Pelanggan',
+                        'challenges' => [
+                            [
+                                'text' => 'Tim layanan pelanggan menghabiskan banyak waktu menjawab pertanyaan yang sama setiap hari.',
+                            ],
+                            [
+                                'text' => 'Pelanggan mengharapkan respons cepat, sementara tim harus menangani banyak percakapan sekaligus.',
+                            ],
+                            [
+                                'text' => 'Tim harus berpindah antara CRM, sistem tiket, dan aplikasi lain untuk mencari informasi, sehingga penyelesaian masalah menjadi lambat.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Customer Support Agent',
+                                'desc' => 'Memahami pertanyaan sesuai konteks, memberikan jawaban akurat dari informasi perusahaan, dan menangani pertanyaan rutin secara otomatis.',
+                            ],
+                            [
+                                'title' => 'Ticket Management Agent',
+                                'desc' => 'Membuat tiket layanan otomatis dari percakapan pelanggan, mencatat informasi penting, dan meneruskannya ke tim yang tepat.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'text' => 'Mempercepat respons dalam menjawab pertanyaan dan masalah pelanggan sehingga meningkatkan pengalaman pelanggan.',
+                            ],
+                            [
+                                'text' => 'Kurangi pekerjaan repetitif agar tim dapat fokus menangani pekerjaan yang lebih kompleks.',
+                            ],
+                            [
+                                'text' => 'Otomatiskan respons untuk menjawab pertanyaan berulang dan pengelolaan tiket layanan pelanggan.',
+                            ],
+                        ],
+                    ],
+                    'recruitment' => [
+                        'id' => 'recruitment',
+                        'name' => 'Rekrutmen',
+                        'challenges' => [
+                            [
+                                'text' => 'Tim HR menghabiskan waktu berjam-jam meninjau CV, mencocokkan kualifikasi kandidat, serta mengevaluasi hasil tes dan wawancara.',
+                            ],
+                            [
+                                'text' => 'Tim rekrutmen harus berpindah ke berbagai platform untuk mencari informasi kandidat dan memantau proses perekrutan.',
+                            ],
+                            [
+                                'text' => 'Input data, pembuatan dokumen, penjadwalan wawancara, hingga notifikasi kandidat masih menyita banyak waktu.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Candidate Screening & Sourcing Agent',
+                                'desc' => 'Mencari kandidat dari berbagai portal kerja, lalu menyeleksi dan mencocokkannya dengan persyaratan serta kualifikasi posisi.',
+                            ],
+                            [
+                                'title' => 'Candidate Communication Agent',
+                                'desc' => 'Mengirim undangan wawancara dan psikotes, menyampaikan perkembangan rekrutmen, serta menjawab pertanyaan kandidat sepanjang proses seleksi.',
+                            ],
+                            [
+                                'title' => 'Candidate Scheduling Agent',
+                                'desc' => 'Mengatur jadwal wawancara dan psikotes berdasarkan ketersediaan tim HR, pewawancara, dan kandidat.',
+                            ],
+                            [
+                                'title' => 'Recruitment Insight Agent',
+                                'desc' => 'Menganalisis profil kandidat beserta hasil wawancara dan psikotes untuk menghasilkan insight serta rekomendasi yang relevan.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'text' => 'Percepat proses seleksi kandidat agar tim punya lebih banyak waktu menemukan talenta yang tepat.',
+                            ],
+                            [
+                                'text' => 'Ringankan beban kerja HR dengan mengotomatiskan tugas administratif yang berulang.',
+                            ],
+                            [
+                                'text' => 'Ambil keputusan rekrutmen dengan lebih yakin melalui insight dari data kandidat dan hasil evaluasi.',
+                            ],
+                        ],
+                    ],
+                    'sales_marketing' => [
+                        'id' => 'sales_marketing',
+                        'name' => 'Penjualan & Pemasaran',
+                        'challenges' => [
+                            [
+                                'text' => 'Respons yang lama membuat prospek dapat menghilang, sementara pelanggan berharap dibalas cepat bahkan di luar jam kerja.',
+                            ],
+                            [
+                                'text' => 'Tim penjualan harus menjawab pertanyaan berulang sambil mencari informasi dari berbagai dokumen dan sistem.',
+                            ],
+                            [
+                                'text' => 'Follow-up manual membuat calon pelanggan mudah terlewat, sehingga peluang penjualan berpotensi hilang.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Sales Assistant Agent',
+                                'desc' => 'Memahami kebutuhan pelanggan, merekomendasikan produk, menjawab pertanyaan seputar ketersediaan produk, serta menghubungi kembali pelanggan yang belum merespons.',
+                            ],
+                            [
+                                'title' => 'Order Agent',
+                                'desc' => 'Membuat pesanan, memproses pembayaran, memverifikasi transaksi, dan mengonfirmasi pembelian secara otomatis.',
+                            ],
+                            [
+                                'title' => 'Shipment Tracking Agent',
+                                'desc' => 'Melacak status pesanan dan pengiriman, memberikan pembaruan informasi, serta menjawab pertanyaan pelanggan setelah pembelian.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'text' => 'Tingkatkan Pengalaman Pelanggan',
+                                'desc' => 'Berikan respons cepat serta informasi produk, pesanan, dan pengiriman yang akurat.',
+                            ],
+                            [
+                                'text' => 'Dorong Produktivitas Tim Penjualan',
+                                'desc' => 'Kurangi pertanyaan berulang dan follow-up manual agar tim dapat fokus pada peluang penjualan yang lebih besar.',
+                            ],
+                            [
+                                'text' => 'Tingkatkan Konversi & Retensi Pelanggan',
+                                'desc' => 'Maksimalkan peluang penjualan melalui follow-up dan layanan yang lancar sepanjang perjalanan pelanggan.',
+                            ],
+                        ],
+                    ],
+                    'operations' => [
+                        'id' => 'operations',
+                        'name' => 'Operasional Bisnis',
+                        'challenges' => [
+                            [
+                                'text' => 'Informasi internal tersebar di berbagai dokumen dan sistem, sehingga karyawan kesulitan menemukan kebijakan, SOP, dan informasi bisnis yang tepat.',
+                            ],
+                            [
+                                'text' => 'Karyawan menghabiskan banyak waktu mencari jawaban, bahkan ketika informasi penting harus segera diakses.',
+                            ],
+                            [
+                                'text' => 'Tim support terus menangani pertanyaan berulang seputar kebijakan, prosedur, dan informasi perusahaan.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Knowledge Assistant Agent',
+                                'desc' => 'Mencari informasi terkait dan menjelaskannya dari dokumen internal, kebijakan, SOP, serta sumber pengetahuan perusahaan.',
+                            ],
+                            [
+                                'title' => 'Action Agent',
+                                'desc' => 'Menindaklanjuti permintaan karyawan melalui sistem internal, mulai dari mengajukan permintaan hingga menjalankan tugas rutin dengan persetujuan yang diperlukan.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'text' => 'Permudah akses informasi penting bagi karyawan, kapan pun dibutuhkan.',
+                            ],
+                            [
+                                'text' => 'Kurangi pertanyaan internal berulang dan pencarian manual agar tim pendukung dapat fokus pada tugas lain.',
+                            ],
+                            [
+                                'text' => 'Pangkas waktu pencarian informasi agar karyawan bisa fokus menyelesaikan pekerjaan.',
+                            ],
+                        ],
+                    ],
+                    'payment_prioritization' => [
+                        'id' => 'payment_prioritization',
+                        'name' => 'Prioritas Pembayaran',
+                        'challenges' => [
+                            [
+                                'text' => 'Tim keuangan harus memeriksa invoice, tanggal jatuh tempo, arus kas, dan data vendor satu per satu sebelum menentukan prioritas pembayaran.',
+                            ],
+                            [
+                                'text' => 'Penentuan prioritas pembayaran masih memerlukan analisis manual terhadap berbagai data keuangan.',
+                            ],
+                            [
+                                'text' => 'Analisis dan validasi pembayaran secara manual meningkatkan risiko kesalahan serta keputusan yang tidak konsisten.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Payment Prioritization Agent',
+                                'desc' => '',
+                                'bullets' => [
+                                    'Menganalisis invoice, jatuh tempo, arus kas, dan data vendor',
+                                    'Menentukan prioritas pembayaran',
+                                    'Merekomendasikan dan mengelompokkan pembayaran invoice untuk disetujui',
+                                    'Menjalankan pembayaran yang telah disetujui melalui ERP',
+                                ],
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'text' => 'Tentukan prioritas pembayaran lebih cepat dengan keputusan yang didukung analisis data.',
+                            ],
+                            [
+                                'text' => 'Tingkatkan efisiensi operasional dengan mengurangi analisis manual dan menyederhanakan proses penentuan prioritas pembayaran.',
+                            ],
+                            [
+                                'text' => 'Tingkatkan akurasi melalui analisis data invoice yang konsisten sekaligus mengurangi kesalahan manual.',
+                            ],
+                        ],
+                    ],
+                    'bank_reconciliation' => [
+                        'id' => 'bank_reconciliation',
+                        'name' => 'Rekonsiliasi Bank',
+                        'challenges' => [
+                            [
+                                'text' => 'Rekonsiliasi masih dilakukan secara manual untuk mencocokkan transaksi bank dengan invoice dan catatan keuangan.',
+                            ],
+                            [
+                                'text' => 'Tim keuangan harus menelusuri selisih, memeriksa detail transaksi, dan mencari akar masalah secara manual.',
+                            ],
+                            [
+                                'text' => 'Volume transaksi yang terus meningkat membuat rekonsiliasi manual makin sulit dikelola secara efisien.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Transaction Matching Agent',
+                                'desc' => 'Mencocokkan transaksi bank dengan invoice secara otomatis, termasuk transaksi parsial dan massal.',
+                            ],
+                            [
+                                'title' => 'Reconciliation Analysis Agent',
+                                'desc' => 'Menganalisis aspek valuta asing dan pajak, mengidentifikasi transaksi yang tidak cocok serta selisih, dan menjelaskan akar masalahnya.',
+                            ],
+                            [
+                                'title' => 'Clearing Agent',
+                                'desc' => 'Menyiapkan usulan clearing dan menjalankan prosesnya melalui sistem ERP.',
+                            ],
+                            [
+                                'title' => 'Audit & Notification Agent',
+                                'desc' => 'Mencatat aktivitas dan mengirimkan notifikasi yang relevan kepada tim terkait.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'text' => 'Kurangi pekerjaan manual dengan otomatisasi pencocokan dan analisis transaksi.',
+                            ],
+                            [
+                                'text' => 'Percepat rekonsiliasi dengan menemukan selisih transaksi dan mengidentifikasi akar masalah secara jelas.',
+                            ],
+                            [
+                                'text' => 'Tangani volume transaksi yang terus meningkat tanpa menambah beban kerja manual.',
+                            ],
+                        ],
+                    ],
+                    'legal_compliance' => [
+                        'id' => 'legal_compliance',
+                        'name' => 'Hukum & Regulasi',
+                        'challenges' => [
+                            [
+                                'text' => 'Peninjauan kontrak memakan waktu karena tim hukum harus mencari ketentuan penting dalam dokumen panjang secara manual.',
+                            ],
+                            [
+                                'text' => 'Ketentuan kontrak, kebijakan, dan regulasi tersebar di berbagai dokumen, sehingga informasi penting berisiko terlewat.',
+                            ],
+                            [
+                                'text' => 'Meningkatnya jumlah kontrak dan regulasi memperbesar risiko terlewatnya kewajiban kepatuhan dan munculnya masalah hukum.',
+                            ],
+                        ],
+                        'solutions' => [
+                            [
+                                'title' => 'Contract Review Agent',
+                                'desc' => 'Meninjau kontrak dan mengidentifikasi ketentuan, persyaratan penting, serta potensi masalah yang perlu diperhatikan.',
+                            ],
+                            [
+                                'title' => 'Legal Research Agent',
+                                'desc' => 'Menemukan kebijakan, regulasi, dan informasi hukum yang relevan berdasarkan konteks kontrak.',
+                            ],
+                            [
+                                'title' => 'Contract Insights Agent',
+                                'desc' => 'Menjawab pertanyaan dan merangkum ketentuan serta informasi penting dari dokumen kontrak.',
+                            ],
+                        ],
+                        'impacts' => [
+                            [
+                                'text' => 'Tingkatkan kualitas kepatuhan dengan mengidentifikasi ketentuan dan kebijakan penting untuk mengurangi risiko kewajiban yang terlewat.',
+                            ],
+                            [
+                                'text' => 'Percepat peninjauan kontrak dengan menemukan ketentuan, persyaratan, dan kebijakan relevan tanpa menelusuri seluruh dokumen.',
+                            ],
+                            [
+                                'text' => 'Kurangi pekerjaan manual melalui tanya jawab dan rangkuman kontrak otomatis, agar tim hukum dapat fokus pada pekerjaan yang lebih strategis.',
+                            ],
+                        ],
+                    ],
+                ],
+                'journey' => [
+                    'title' => 'Tahapan Implementasi',
+                    'steps' => [
+                        [
+                            'number' => 1,
+                            'title' => 'Pemetaan Kebutuhan',
+                            'desc' => 'Tim kami memetakan proses bisnis, kendala, dan kebutuhan perusahaan untuk menemukan area yang paling tepat dalam penerapan Agentic AI.',
+                        ],
+                        [
+                            'number' => 2,
+                            'title' => 'Integrasi Sistem',
+                            'desc' => 'Hubungkan sumber data, aplikasi, dan sistem yang dibutuhkan agar agen AI dapat menjalankan tugas sesuai proses bisnis.',
+                        ],
+                        [
+                            'number' => 3,
+                            'title' => 'Konfigurasi Alur Kerja',
+                            'desc' => 'Tentukan alur kerja, aturan bisnis, tindakan, dan batasan operasional agen AI sesuai kebutuhan perusahaan.',
+                        ],
+                        [
+                            'number' => 4,
+                            'title' => 'Implementasi & Pengembangan',
+                            'desc' => 'Jalankan agen AI dalam operasional, pantau kinerjanya, lalu perluas penerapannya ke berbagai proses bisnis lainnya.',
+                        ],
+                    ],
+                ],
+                'cta' => [
+                    'title' => 'Mulai Sesuai Kebutuhan, Kembangkan Saat Diperlukan.',
+                    'subtitle' => 'Gunakan AI untuk membantu pekerjaan sehari-hari dengan tetap mengikuti kebijakan perusahaan. Seiring berkembangnya kebutuhan bisnis, manfaatkan AI Agent untuk mengotomatiskan proses bisnis yang lebih kompleks.',
+                    'primary_btn' => [
+                        'text' => 'Temukan Penerapan AI yang Tepat',
+                        'url' => '#solution-tabs',
+                    ],
+                    'secondary_btn' => [
+                        'text' => 'Konsultasi dengan Tim Sales',
+                        'url' => '#whatsapp',
+                    ],
+                ],
+                'seo' => [
+                    'meta_title' => 'Solusi Agen AI untuk Setiap Tim & Departemen Enterprise | Kouventa',
+                    'meta_description' => 'Berdayakan tim layanan pelanggan, rekrutmen, penjualan, operasional bisnis, keuangan, dan hukum dengan agen AI otonom Kouventa.',
+                    'keywords' => 'solusi AI enterprise, agen AI otonom, otomatisasi proses bisnis, AI keuangan, AI rekrutmen, AI layanan pelanggan',
+                    'canonical_url' => '',
+                ],
+            ];
         }
 
         return array (

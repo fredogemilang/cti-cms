@@ -28,6 +28,284 @@ class ProductCeSchema
     {
         $isId = ($locale === 'id');
 
+        if ($isId) {
+            return [
+                'hero' => [
+                    'subnav' => [
+                        'label' => 'Produk',
+                        'ai_label' => 'Artificial Intelligence',
+                        'ce_label' => 'Customer Engagement',
+                    ],
+                    'eyebrow' => 'Official Meta Business Solution Provider',
+                    'title' => [
+                        'prefix' => 'Berinteraksi Lebih Mudah',
+                        'main' => 'dengan Pelanggan di Setiap Kanal',
+                    ],
+                    'subtitle' => 'Jangkau lebih banyak pelanggan, berikan respons cepat, dan kelola percakapan tanpa hambatan melalui WhatsApp dan berbagai kanal lainnya.',
+                    'primary_cta' => [
+                        'text' => 'Jadwalkan Demo',
+                        'url' => '/book-demo',
+                    ],
+                    'mockup' => [
+                        'header_title' => 'Kouventa',
+                        'header_subtitle' => 'Interactions › Chat',
+                        'all_channels' => 'Semua kanal',
+                        'profile_label' => 'Satu profil, dua kanal',
+                        'summarize_btn' => 'Ringkas',
+                        'chat_m1' => 'Halo! Weekend Sale masih berlaku?',
+                        'chat_m2' => 'Masih, sampai Minggu! Mau akses awal lewat WhatsApp?',
+                        'chat_divider' => 'Esok hari · kampanye WhatsApp',
+                        'chat_m3_badge' => 'WEEKEND SALE',
+                        'chat_m3_text' => 'Halo Rina, akses awal Anda sudah dibuka: diskon 30% sampai Minggu.',
+                        'chat_m4' => 'Ukuran M masih ada?',
+                        'chat_m5' => 'Ukuran M masih tersedia. Sudah saya simpankan untuk Anda.',
+                        'input_placeholder' => 'Balas di WhatsApp…',
+                        'send_btn' => 'Kirim',
+                    ],
+                ],
+                'challenges' => [
+                    'title' => [
+                        'prefix' => 'Pesan Terlewat,',
+                        'main' => 'Peluang Penjualan Ikut Hilang',
+                    ],
+                    'cards' => [
+                        [
+                            'id' => 'wait',
+                            'title' => 'Respons Lambat, Pelanggan Menunggu',
+                            'desc' => 'Saat pertanyaan pelanggan terus berdatangan, tim sering kewalahan memberikan respons dengan cepat. Padahal, pelanggan mengharapkan jawaban dalam hitungan menit, bahkan di luar jam kerja.',
+                        ],
+                        [
+                            'id' => 'reach',
+                            'title' => 'Promosi Belum Tepat Sasaran',
+                            'desc' => 'Pengiriman promosi secara manual membuat jangkauan pelanggan terbatas. Perusahaan juga kesulitan untuk mengetahui siapa saja yang sudah menerima, membaca, atau merespons pesan.',
+                        ],
+                        [
+                            'id' => 'scattered',
+                            'title' => 'Percakapan Tersebar di Berbagai Kanal',
+                            'desc' => 'Pesan dari WhatsApp, Instagram, Facebook, dan Live Chat tersebar di berbagai tempat, membuat riwayat percakapan sulit dilacak.',
+                        ],
+                    ],
+                ],
+                'journey' => [
+                    'title' => [
+                        'prefix' => 'Ubah Setiap Interaksi',
+                        'main' => 'Jadi Peluang.',
+                    ],
+                    'subtitle' => 'Dari interaksi pertama hingga layanan setelah penjualan, temukan solusi Kouventa untuk setiap tahap perjalanan pelanggan.',
+                    'customer_badge' => 'Pelanggan Anda',
+                    'see_products_btn' => 'Lihat Produk Terkait untuk',
+                    'stages' => [
+                        [
+                            'number' => '01',
+                            'name' => 'Prospecting',
+                            'headline' => 'Ubah Prospek Jadi Pelanggan.',
+                            'sub' => 'Jangkau calon pelanggan melalui kampanye yang tepat sasaran di berbagai kanal dan bangun interaksi sejak pertama kali menghubungi pelanggan.',
+                            'defaultTool' => 'broadcast',
+                            'tools' => [
+                                'broadcast' => 'Jangkau lebih banyak prospek dalam skala besar',
+                                'chatbot' => 'Respons prospek secara instan',
+                                'omni' => 'Terhubung di semua kanal',
+                            ],
+                        ],
+                        [
+                            'number' => '02',
+                            'name' => 'Onboarding',
+                            'headline' => 'Permudah Proses Pendaftaran Pelanggan.',
+                            'sub' => 'Bantu pelanggan baru menyelesaikan registrasi, verifikasi, dan pengisian data diri secara langsung melalui chat.',
+                            'defaultTool' => 'flows',
+                            'tools' => [
+                                'flows' => 'Registrasi dan pengisian data yang simpel',
+                                'auth' => 'Verifikasi identitas dengan aman',
+                                'integration' => 'Sebagai Utility Messages: update onboarding tepat waktu',
+                                'chatbot' => 'Pandu dan jawab pertanyaan',
+                                'omni' => 'Satu percakapan, semua kanal',
+                            ],
+                        ],
+                        [
+                            'number' => '03',
+                            'name' => 'Upselling',
+                            'headline' => 'Maksimalkan Peluang dari Setiap Pelanggan.',
+                            'sub' => 'Tingkatkan peluang penjualan dengan penawaran relevan dan rekomendasi personal berdasarkan minat pelanggan.',
+                            'defaultTool' => 'broadcast',
+                            'tools' => [
+                                'broadcast' => 'Jangkau pelanggan dengan penawaran yang relevan',
+                                'chatbot' => 'Rekomendasikan produk, tingkatkan interaksi',
+                            ],
+                        ],
+                        [
+                            'number' => '04',
+                            'name' => 'Support',
+                            'headline' => 'Layanan Pelanggan Lebih Cepat, Kapan Pun Dibutuhkan.',
+                            'sub' => 'Bantu pelanggan menemukan jawaban, mengatasi kendala yang ditemui, dan terhubung dengan tim Anda secara praktis.',
+                            'defaultTool' => 'chatbot',
+                            'tools' => [
+                                'chatbot' => 'Jawab pertanyaan secara instan',
+                                'omni' => 'Layani pelanggan di kanal apa pun',
+                            ],
+                        ],
+                    ],
+                ],
+                'products' => [
+                    'title' => [
+                        'prefix' => 'Satu Platform,',
+                        'main' => 'Semua Percakapan Bisa Terkelola',
+                    ],
+                    'pill_highlighted' => 'Sorotan: Peran setiap produk dalam tahap',
+                    'btn_show_all' => 'Tampilkan Semua Produk',
+                    'hint_pick_stage' => 'Pilih tahap perjalanan pelanggan di atas untuk melihat produk yang mendukung',
+                    'items' => [
+                        'auth' => [
+                            'id' => 'auth',
+                            'name' => 'Authentication',
+                            'tag' => 'Verifikasi OTP yang aman',
+                            'headline' => 'Amankan setiap proses login.',
+                            'desc' => 'Verifikasi pengguna melalui kode OTP yang dikirim langsung ke WhatsApp.',
+                            'bullets' => [
+                                'Verifikasi cepat dan aman',
+                                'Autentikasi OTP saat login',
+                                'Perlindungan dari akses yang tanpa izin',
+                            ],
+                            'alt' => 'Ilustrasi animasi: kode OTP dikirim ke WhatsApp dan pengguna terverifikasi',
+                        ],
+                        'broadcast' => [
+                            'id' => 'broadcast',
+                            'name' => 'Broadcasting',
+                            'tag' => 'Kampanye promosi dalam skala besar',
+                            'headline' => 'Jangkau lebih banyak pelanggan.',
+                            'desc' => 'Kirim promosi, kampanye, dan permintaan feedback melalui WhatsApp dalam skala besar.',
+                            'bullets' => [
+                                'Jadwalkan pengiriman pesan untuk promosi',
+                                'Pantau performa melalui laporan dan analitik',
+                                'Perluas jangkauan kampanye dan tingkatkan brand awareness',
+                            ],
+                            'alt' => 'Ilustrasi animasi: satu promo dikirim ke banyak pelanggan dan laporan kampanye terisi',
+                        ],
+                        'chatbot' => [
+                            'id' => 'chatbot',
+                            'name' => 'Chatbot',
+                            'tag' => 'Jawab pertanyaan pelanggan dengan cepat',
+                            'headline' => 'Layanan pelanggan responsif 24/7.',
+                            'desc' => 'Chatbot berbasis aturan dan AI menjawab pertanyaan secara otomatis serta meneruskan percakapan ke tim support jika diperlukan.',
+                            'bullets' => [
+                                'Percepat respons untuk membalas pesan pelanggan',
+                                'Layani pelanggan 24/7',
+                                'Otomatiskan pembuatan tiket support',
+                            ],
+                            'alt' => 'Ilustrasi animasi: chatbot menyapa pelanggan lalu meneruskan percakapan ke agen layanan',
+                        ],
+                        'integration' => [
+                            'id' => 'integration',
+                            'name' => 'Cross Platform Integration',
+                            'tag' => 'Update otomatis dari sistem bisnis',
+                            'headline' => 'Kirim notifikasi bisnis secara otomatis.',
+                            'desc' => 'Sampaikan pengingat, konfirmasi pesanan, informasi pengiriman, dan janji temu melalui WhatsApp.',
+                            'bullets' => [
+                                'Notifikasi otomatis berdasarkan aktivitas bisnis',
+                                'Template pesan personal siap pakai',
+                                'Update pelanggan secara real-time',
+                            ],
+                            'alt' => 'Ilustrasi animasi: aktivitas di sistem bisnis memicu notifikasi WhatsApp otomatis',
+                        ],
+                        'flows' => [
+                            'id' => 'flows',
+                            'name' => 'WhatsApp Flows',
+                            'tag' => 'Formulir dalam chat WhatsApp',
+                            'headline' => 'Kumpulkan data langsung melalui WhatsApp.',
+                            'desc' => 'Pelanggan dapat mengisi formulir interaktif tanpa meninggalkan WhatsApp.',
+                            'bullets' => [
+                                'Tanpa perlu aplikasi atau website tambahan',
+                                'Formulir sesuai kebutuhan bisnis',
+                                'Pengumpulan data lebih praktis dan efisien',
+                            ],
+                            'alt' => 'Ilustrasi animasi: pelanggan mengisi formulir registrasi di dalam WhatsApp',
+                        ],
+                        'omni' => [
+                            'id' => 'omni',
+                            'name' => 'Omnichannel',
+                            'tag' => 'Layani pelanggan di berbagai kanal',
+                            'headline' => 'Kelola semua percakapan dalam satu platform.',
+                            'desc' => 'Satukan chat, DM, dan komentar dari WhatsApp, Instagram, Facebook, serta Live Chat dalam satu inbox terpusat.',
+                            'bullets' => [
+                                'Satu inbox untuk semua kanal komunikasi',
+                                'Pantau performa agen dan pencapaian SLA',
+                                'Ukur kepuasan pelanggan melalui CSAT',
+                            ],
+                            'alt' => 'Ilustrasi animasi: pesan dari empat kanal masuk ke satu inbox terpusat',
+                        ],
+                    ],
+                ],
+                'platform_control' => [
+                    'title' => 'Kelola Setiap Percakapan dengan Mudah.',
+                    'cards' => [
+                        [
+                            'id' => 'supervisor',
+                            'title' => 'Mode Supervisor',
+                            'desc' => 'Supervisor dapat memantau percakapan seluruh tim, sementara agen hanya mengakses percakapan yang menjadi tanggung jawabnya.',
+                        ],
+                        [
+                            'id' => 'multi_account',
+                            'title' => 'Multi-Account',
+                            'desc' => 'Kelola berbagai akun dan nomor bisnis dalam satu platform.',
+                        ],
+                        [
+                            'id' => 'role_access',
+                            'title' => 'Akses Berbasis Peran',
+                            'desc' => 'Atur akses ke modul, fitur, dan akun sesuai peran serta hak akses pengguna.',
+                        ],
+                        [
+                            'id' => 'history',
+                            'title' => 'Riwayat Percakapan',
+                            'desc' => 'Setiap percakapan tersimpan agar mudah dipantau.',
+                        ],
+                        [
+                            'id' => 'ticketing',
+                            'title' => 'Tiket Layanan Otomatis',
+                            'desc' => 'Tiket layanan otomatis dibuat ketika pelanggan membutuhkan penanganan dari agen.',
+                        ],
+                    ],
+                ],
+                'why' => [
+                    'title' => [
+                        'prefix' => 'Keunggulan Kouventa untuk',
+                        'main' => 'Interaksi Pelanggan',
+                    ],
+                    'cards' => [
+                        [
+                            'id' => 'meta_bsp',
+                            'title' => 'Official Meta Business Solution Provider',
+                            'desc' => 'Akses tepercaya ke WhatsApp Business Platform melalui penyedia solusi bisnis resmi Meta.',
+                        ],
+                        [
+                            'id' => 'custom_business',
+                            'title' => 'Dirancang Sesuai Kebutuhan Bisnis',
+                            'desc' => 'Sesuaikan solusi dengan kebutuhan industri, alur kerja, dan sistem perusahaan Anda.',
+                        ],
+                        [
+                            'id' => 'secure_trusted',
+                            'title' => 'Keamanan Data Jadi Prioritas',
+                            'desc' => 'Lindungi data bisnis dan pelanggan dengan standar keamanan tingkat enterprise.',
+                        ],
+                        [
+                            'id' => 'post_paid',
+                            'title' => 'Pembayaran Sesuai Pemakaian',
+                            'desc' => 'Kirim pesan terlebih dahulu dan bayar kemudian sesuai jumlah penggunaan aktual.',
+                        ],
+                    ],
+                ],
+                'cta' => [
+                    'title' => 'Tingkatkan Interaksi Pelanggan lewat WhatsApp',
+                    'primary_btn' => [
+                        'text' => 'Jadwalkan Demo',
+                        'url' => '/book-demo',
+                    ],
+                    'secondary_btn' => [
+                        'text' => 'Lihat Harga',
+                        'url' => '/pricing/customer-engagement',
+                    ],
+                ],
+            ];
+        }
+
         return [
             'hero' => [
                 'subnav' => [

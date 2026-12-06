@@ -28,7 +28,7 @@ class PricingRouteHandler
                 ],
                 'description' => [
                     'en' => 'Transparent pricing for autonomous enterprise AI agents. Choose from Starter, Grow, or Scale tiers with flexible custom integration.',
-                    'id' => 'Harga transparan untuk agent AI enterprise otonom. Pilih dari paket Starter, Grow, atau Scale dengan integrasi kustom yang fleksibel.',
+                    'id' => 'Harga transparan untuk agen AI enterprise. Pilih paket Starter, Grow, atau Scale sesuai kebutuhan bisnis dan integrasi Anda.',
                 ],
             ],
             'customer-engagement' => [
@@ -37,11 +37,11 @@ class PricingRouteHandler
                 'aliases' => ['customer-engagement', 'ce', 'whatsapp', 'omnichannel', 'interaksi-pelanggan'],
                 'title' => [
                     'en' => 'Customer Engagement Pricing & WhatsApp Calculator',
-                    'id' => 'Harga Customer Engagement & Kalkulator WhatsApp',
+                    'id' => 'Harga Customer Engagement & Kalkulator Biaya WhatsApp',
                 ],
                 'description' => [
                     'en' => 'Omnichannel customer engagement pricing, WhatsApp conversation rate calculator, and unified 24/7 inbox tiers.',
-                    'id' => 'Harga interaksi pelanggan omnichannel, kalkulator tarif percakapan WhatsApp, dan paket kotak masuk terpadu 24/7.',
+                    'id' => 'Harga platform customer engagement omnichannel, kalkulator estimasi biaya percakapan WhatsApp, dan pilihan paket.',
                 ],
             ],
         ];
