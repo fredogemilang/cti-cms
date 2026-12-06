@@ -24,11 +24,11 @@ class SolutionRouteHandler
                 'aliases' => ['cs', 'dukungan-pelanggan', 'layanan-pelanggan'],
                 'title' => [
                     'en' => 'Customer Service AI Agent Solutions',
-                    'id' => 'Solusi AI Agent Customer Service',
+                    'id' => 'Solusi Agen AI Layanan Pelanggan',
                 ],
                 'description' => [
                     'en' => 'Automate customer support, instant SLA responses, CRM sync, and omnichannel resolution with autonomous Kouventa AI agents.',
-                    'id' => 'Otomasi layanan pelanggan, respons SLA instan, sinkronisasi CRM, dan resolusi omnichannel dengan agent AI Kouventa.',
+                    'id' => 'Otomatiskan layanan pelanggan, respons SLA instan, sinkronisasi CRM, dan penyelesaian masalah omnichannel dengan agen AI otonom Kouventa.',
                 ],
             ],
             1 => [
@@ -37,11 +37,11 @@ class SolutionRouteHandler
                 'aliases' => ['recruitment', 'rekrutmen', 'hr', 'recruiting'],
                 'title' => [
                     'en' => 'Recruitment AI Agent Solutions',
-                    'id' => 'Solusi AI Agent Rekrutmen',
+                    'id' => 'Solusi Agen AI Rekrutmen',
                 ],
                 'description' => [
                     'en' => 'Streamline resume screening, candidate ranking, interview scheduling, and hiring workflows with AI-powered agents.',
-                    'id' => 'Sederhanakan screening CV, pemeringkatan kandidat, penjadwalan interview, dan alur rekrutmen dengan agent AI.',
+                    'id' => 'Percepat seleksi CV, pencocokan kandidat, penjadwalan wawancara, dan alur rekrutmen dengan agen AI.',
                 ],
             ],
             2 => [
@@ -50,11 +50,11 @@ class SolutionRouteHandler
                 'aliases' => ['sales', 'marketing', 'penjualan-pemasaran', 'penjualan'],
                 'title' => [
                     'en' => 'Sales & Marketing AI Agent Solutions',
-                    'id' => 'Solusi AI Agent Sales & Marketing',
+                    'id' => 'Solusi Agen AI Penjualan & Pemasaran',
                 ],
                 'description' => [
                     'en' => 'Accelerate lead qualification, personalized outreach, CRM enrichment, and marketing conversions with autonomous AI agents.',
-                    'id' => 'Percepat kualifikasi prospek, penjangkauan personal, pengayaan CRM, dan konversi pemasaran dengan agent AI otonom.',
+                    'id' => 'Percepat respons penjualan, rekomendasi produk, pemrosesan pesanan, dan follow-up pelanggan dengan agen AI otonom.',
                 ],
             ],
             3 => [
@@ -63,11 +63,11 @@ class SolutionRouteHandler
                 'aliases' => ['operations', 'business-operations', 'operasional', 'operasional-bisnis'],
                 'title' => [
                     'en' => 'Business Operations AI Agent Solutions',
-                    'id' => 'Solusi AI Agent Operasional Bisnis',
+                    'id' => 'Solusi Agen AI Operasional Bisnis',
                 ],
                 'description' => [
                     'en' => 'Automate document workflows, cross-department handoffs, data reconciliation, and operational reporting.',
-                    'id' => 'Otomasi alur dokumen, koordinasi antar departemen, rekonsiliasi data, dan laporan operasional bisnis.',
+                    'id' => 'Otomatiskan pencarian SOP, pengajuan tugas rutin, pembaruan lintas sistem bisnis, dan laporan operasional.',
                 ],
             ],
             4 => [
@@ -76,7 +76,7 @@ class SolutionRouteHandler
                 'aliases' => ['keuangan', 'payment-prioritization', 'prioritas-pembayaran'],
                 'title' => [
                     'en' => 'Finance AI Agent Solutions',
-                    'id' => 'Solusi AI Agent Finance',
+                    'id' => 'Solusi Agen AI Keuangan — Prioritas Pembayaran',
                 ],
                 'description' => [
                     'en' => 'Optimize payment prioritization, cash flow management, invoice verification, and financial audit trails.',
@@ -89,11 +89,11 @@ class SolutionRouteHandler
                 'aliases' => ['bank-reconciliation', 'rekonsiliasi-bank', 'bank-rec'],
                 'title' => [
                     'en' => 'Bank Reconciliation AI Agent Solutions',
-                    'id' => 'Solusi AI Agent Rekonsiliasi Bank',
+                    'id' => 'Solusi Agen AI Rekonsiliasi Bank',
                 ],
                 'description' => [
                     'en' => 'Automate multi-bank statement parsing, transaction matching, anomaly detection, and ledger sync.',
-                    'id' => 'Otomasi parsing rekening koran multi-bank, pencocokan transaksi, deteksi anomali, dan sinkronisasi buku besar.',
+                    'id' => 'Otomatiskan pencocokan transaksi bank dengan invoice, analisis valas dan pajak, serta proses clearing ERP.',
                 ],
             ],
             6 => [
@@ -102,11 +102,11 @@ class SolutionRouteHandler
                 'aliases' => ['legal', 'compliance', 'hukum-kepatuhan'],
                 'title' => [
                     'en' => 'Legal & Compliance AI Agent Solutions',
-                    'id' => 'Solusi AI Agent Legal & Compliance',
+                    'id' => 'Solusi Agen AI Hukum & Regulasi',
                 ],
                 'description' => [
                     'en' => 'Accelerate contract review, clause risk analysis, regulatory compliance checks, and legal audits.',
-                    'id' => 'Percepat peninjauan kontrak, analisis risiko klausul, pemeriksaan kepatuhan regulasi, dan audit legal.',
+                    'id' => 'Percepat peninjauan kontrak, identifikasi klausul dan regulasi relevan, serta rangkuman kontrak otomatis.',
                 ],
             ],
         ];
@@ -125,11 +125,11 @@ class SolutionRouteHandler
                 'aliases' => ['sales', 'marketing', 'penjualan-pemasaran', 'penjualan'],
                 'title' => [
                     'en' => 'Sales & Marketing Customer Engagement Solutions',
-                    'id' => 'Solusi Customer Engagement Sales & Marketing',
+                    'id' => 'Solusi Customer Engagement Penjualan & Pemasaran',
                 ],
                 'description' => [
                     'en' => 'Omnichannel customer engagement for lead conversion, WhatsApp campaigns, and automated follow-ups.',
-                    'id' => 'Interaksi pelanggan omnichannel untuk konversi prospek, kampanye WhatsApp, dan follow-up otomatis.',
+                    'id' => 'Interaksi pelanggan omnichannel untuk kampanye WhatsApp, chatbot penjualan, verifikasi OTP, dan WhatsApp Flows.',
                 ],
             ],
             1 => [
@@ -138,11 +138,11 @@ class SolutionRouteHandler
                 'aliases' => ['cs', 'dukungan-pelanggan', 'layanan-pelanggan'],
                 'title' => [
                     'en' => 'Customer Service Engagement Solutions',
-                    'id' => 'Solusi Customer Engagement Customer Service',
+                    'id' => 'Solusi Customer Engagement Layanan Pelanggan',
                 ],
                 'description' => [
                     'en' => '24/7 unified inbox, intelligent ticketing, agent workspace, and automated CSAT surveys.',
-                    'id' => 'Kotak masuk terpadu 24/7, sistem tiket cerdas, ruang kerja agen, dan survei CSAT otomatis.',
+                    'id' => 'Satu platform omnichannel untuk mengelola keluhan pelanggan, chatbot otomatis, pembuatan tiket, dan survei CSAT.',
                 ],
             ],
             2 => [
@@ -155,7 +155,7 @@ class SolutionRouteHandler
                 ],
                 'description' => [
                     'en' => 'Automate order tracking, identity verification, account notifications, and operational messaging.',
-                    'id' => 'Otomasi pelacakan pesanan, verifikasi identitas, notifikasi akun, dan pengiriman pesan operasional.',
+                    'id' => 'Otomatiskan pengiriman pesan WhatsApp untuk konfirmasi pesanan, update pengiriman, pengingat pembayaran, dan jadwal.',
                 ],
             ],
         ];

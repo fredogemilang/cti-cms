@@ -31,1082 +31,1033 @@ class PricingSchema
         $isId = ($locale === 'id');
 
         if ($isId) {
-            return array (
-  'hero' => 
-  array (
-    'badge' => 'HARGA',
-    'title' => 
-    array (
-      'prefix' => 'AI yang Anda',
-      'highlight' => 'kendalikan,',
-      'suffix' => 'dengan harga sesuai pertumbuhan Anda',
-    ),
-    'subtitle' => 'Dua platform, masing-masing tiga paket. Mulai sesuai kondisi tim Anda sekarang, lalu kembangkan tanpa perlu ganti vendor',
-    'toggle_ai' => 'Artificial Intelligence',
-    'toggle_ce' => 'Customer Engagement',
-  ),
-  'tiers_ai' => 
-  array (
-    'starter' => 
-    array (
-      'name' => 'Starter',
-      'desc' => 'Terapkan AI di workflow pertama Anda.',
-      'price' => 'IDR 5.999.000',
-      'period' => 'per bulan, ditagih tahunan',
-      'highlight' => 'Use case Company Wikipedia tanpa batas',
-      'bullets' => 
-      array (
-        0 => 'Generative AI dengan rujukan sumber',
-        1 => '19+ jenis sumber data yang didukung',
-        2 => 'LLM terkurasi dengan pemilihan dinamis',
-        3 => 'Storage 100 GB, 100rb API call/bulan',
-        4 => 'AI guardrails & penyamaran PII',
-        5 => 'Pengiriman via Livechat, akses SDK',
-      ),
-      'cta_text' => 'Hubungi sales',
-      'cta_url' => '#whatsapp',
-    ),
-    'grow' => 
-    array (
-      'name' => 'Grow',
-      'badge' => 'Paling populer',
-      'desc' => 'Tambahkan kemampuan agentic di seluruh tim Anda.',
-      'price' => 'Harga khusus',
-      'period' => 'langganan tahunan',
-      'highlight' => 'Wikipedia tanpa batas + 3 use case Task Force',
-      'bullets' => 
-      array (
-        0 => 'Semua fitur Starter',
-        1 => 'Agentic AI dengan orkestrasi multi-agent',
-        2 => 'Dukungan LLM khusus',
-        3 => 'Konektor: Slack, SAP, SQL, custom',
-        4 => 'Storage 500 GB, chat playground',
-        5 => 'Pembuatan file & grafik',
-      ),
-      'cta_text' => 'Hubungi sales',
-      'cta_url' => '#whatsapp',
-    ),
-    'scale' => 
-    array (
-      'name' => 'Scale',
-      'desc' => 'AI enterprise yang terorkestrasi penuh.',
-      'price' => 'Harga khusus',
-      'period' => 'cakupan khusus, sekali bayar atau berlangganan',
-      'highlight' => 'Use case & workflow tanpa batas',
-      'bullets' => 
-      array (
-        0 => 'Semua fitur Grow',
-        1 => 'Orkestrasi otomasi workflow penuh',
-        2 => 'Hybrid, private cloud, atau on-premise',
-        3 => 'Konektor kustom & fine-tuning',
-        4 => 'Tim engineering khusus',
-        5 => 'Audit trail & persetujuan perubahan',
-      ),
-      'cta_text' => 'Hubungi sales',
-      'cta_url' => '#whatsapp',
-    ),
-  ),
-  'tiers_ce' => 
-  array (
-    'starter' => 
-    array (
-      'name' => 'Starter',
-      'desc' => 'Untuk tim yang baru memulai omnichannel.',
-      'price' => 'IDR 1.499.000',
-      'period' => 'per bulan',
-      'highlight' => 'Hingga 3.000 pengguna aktif bulanan',
-      'bullets' => 
-      array (
-        0 => 'WhatsApp, Instagram, Facebook',
-        1 => 'Agent customer service tanpa batas',
-        2 => 'Chatbot statis & routing agent',
-        3 => 'Database 10.000 kontak',
-        4 => 'Analitik, akses berbasis peran, MFA',
-        5 => 'Deployment SaaS cloud',
-      ),
-      'cta_text' => 'Hubungi sales',
-      'cta_url' => '#whatsapp',
-    ),
-    'pro' => 
-    array (
-      'name' => 'Professional',
-      'badge' => 'Paling populer',
-      'desc' => 'Untuk tim yang sedang berkembang dan memperluas engagement di berbagai channel.',
-      'price' => 'IDR 4.499.000',
-      'period' => 'per bulan',
-      'highlight' => 'Hingga 15.000 pengguna aktif bulanan',
-      'bullets' => 
-      array (
-        0 => 'Semua fitur Starter',
-        1 => 'Pencarian di seluruh riwayat percakapan',
-        2 => 'Database 45.000 kontak',
-        3 => 'Formulir & template WhatsApp Flow',
-        4 => 'Penjadwalan broadcast & CSAT',
-        5 => 'Dukungan standar 9×5, uptime 99,5%',
-      ),
-      'cta_text' => 'Hubungi sales',
-      'cta_url' => '#whatsapp',
-    ),
-    'enterprise' => 
-    array (
-      'name' => 'Enterprise',
-      'desc' => 'Kontrol penuh untuk operasional skala enterprise.',
-      'price' => 'Harga khusus',
-      'period' => 'cakupan khusus, sekali bayar atau berlangganan',
-      'highlight' => 'MAU & database kontak bisa disesuaikan',
-      'bullets' => 
-      array (
-        0 => 'Semua fitur Professional',
-        1 => 'Hybrid, private cloud, atau on-premise',
-        2 => 'Dukungan Platinum 24×7',
-        3 => 'SLA uptime 99,9%',
-        4 => 'Tim implementasi khusus',
-        5 => 'Penyamaran data & audit trail',
-      ),
-      'cta_text' => 'Hubungi sales',
-      'cta_url' => '#whatsapp',
-    ),
-  ),
-  'compare_ai' => array (
-    0 => array (
-      'category' => 'Use case bisnis',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Company Wikipedia (Generative AI)',
-          'col1' => 'Tanpa batas',
-          'col2' => 'Tanpa batas',
-          'col3' => 'Tanpa batas',
-        ),
-        1 => array (
-          'feature' => 'Task Force (Agentic AI)',
-          'col1' => '—',
-          'col2' => '3',
-          'col3' => 'Tanpa batas',
-        ),
-      ),
-    ),
-    1 => array (
-      'category' => 'Generative AI: Company Wikipedia',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Pemilihan model dinamis',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Cari di web',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Konfigurasi persona',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Multi-language processing',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        4 => array (
-          'feature' => 'Audio-to-text processing',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        5 => array (
-          'feature' => 'Image-to-text processing',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        6 => array (
-          'feature' => 'Prompt template configuration',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    2 => array (
-      'category' => 'Agentic AI: Task Force',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Penjadwal tugas',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Pemilihan model dinamis',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Persona & work step configuration',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Multi-language processing',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        4 => array (
-          'feature' => 'Audio-to-text processing',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        5 => array (
-          'feature' => 'Image-to-text processing',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        6 => array (
-          'feature' => 'Multi-agent configuration',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    3 => array (
-      'category' => 'Manajemen sumber data',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Embedding',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Grouping',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Change approval workflow',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Documents (PDF, Word, Excel, PPT, TXT, EML, PST)',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        4 => array (
-          'feature' => 'Web sources (HTML, website, SharePoint, Google Drive)',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        5 => array (
-          'feature' => 'Structured data (CSV/TSV, SQL, SQL API)',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        6 => array (
-          'feature' => 'Media (Image, TIFF)',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    4 => array (
-      'category' => 'Konektor & tools',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Pembuatan file (Text, PDF, Word, Excel)',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Plot & chart generation',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Web scraping',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Slack workspace',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        4 => array (
-          'feature' => 'SAP OData',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        5 => array (
-          'feature' => 'RAG datasource',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        6 => array (
-          'feature' => 'SQL database',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        7 => array (
-          'feature' => 'Custom connectors',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    5 => array (
-      'category' => 'LLM & pemakaian',
-      'rows' => array (
-        0 => array (
-          'feature' => 'LLM terkurasi',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Custom LLM',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'AI token (curated model)',
-          'col1' => 'Add-on',
-          'col2' => 'Add-on',
-          'col3' => 'Add-on',
-        ),
-        3 => array (
-          'feature' => 'API call token',
-          'col1' => '100k / month',
-          'col2' => '400k / month',
-          'col3' => 'Unlimited (full on-prem)',
-        ),
-        4 => array (
-          'feature' => 'Data storage',
-          'col1' => '100 GB',
-          'col2' => '500 GB',
-          'col3' => 'Bisa disesuaikan',
-        ),
-      ),
-    ),
-    6 => array (
-      'category' => 'Sandbox & pembelajaran',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Identifikasi feedback uji coba',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Trial run usage feasibility',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'AI learning',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Feedback management',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    7 => array (
-      'category' => 'Akses platform',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Seat platform',
-          'col1' => 'Tanpa batas',
-          'col2' => 'Tanpa batas',
-          'col3' => 'Bisa disesuaikan',
-        ),
-        1 => array (
-          'feature' => 'Seat chat playground',
-          'col1' => 'Hingga 300',
-          'col2' => 'Tanpa batas',
-          'col3' => 'Bisa disesuaikan',
-        ),
-        2 => array (
-          'feature' => 'Analitik',
-          'col1' => 'Standar',
-          'col2' => 'Lanjutan',
-          'col3' => 'Lanjutan',
-        ),
-      ),
-    ),
-    8 => array (
-      'category' => 'Manajemen akses',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Akses berbasis peran di level platform',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Datasource-level access',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Runner-level access',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Agent-level access',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    9 => array (
-      'category' => 'Kontrol platform',
-      'rows' => array (
-        0 => array (
-          'feature' => 'AI guardrails & penyamaran PII',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Audit trail logs',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    10 => array (
-      'category' => 'Channel pengiriman',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Livechat',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'WhatsApp',
-          'col1' => 'Add-on',
-          'col2' => 'Add-on',
-          'col3' => 'Add-on',
-        ),
-        2 => array (
-          'feature' => 'Chat playground',
-          'col1' => '—',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'SDK',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        4 => array (
-          'feature' => 'Manajemen otomasi workflow',
-          'col1' => '—',
-          'col2' => '—',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    11 => array (
-      'category' => 'Masa simpan data',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Masa simpan riwayat percakapan',
-          'col1' => '365 days',
-          'col2' => '365 days',
-          'col3' => 'Bisa disesuaikan',
-        ),
-        1 => array (
-          'feature' => 'Masa simpan log audit',
-          'col1' => '365 days',
-          'col2' => '365 days',
-          'col3' => 'Bisa disesuaikan',
-        ),
-      ),
-    ),
-    12 => array (
-      'category' => 'Level layanan & dukungan',
-      'rows' => array (
-        0 => array (
-          'feature' => 'SLA uptime',
-          'col1' => '99.5%',
-          'col2' => '99.5%',
-          'col3' => '99.9%',
-        ),
-        1 => array (
-          'feature' => 'Dukungan teknis',
-          'col1' => 'Standard 9×5',
-          'col2' => 'Standard 9×5',
-          'col3' => 'Bisa disesuaikan, hingga 24×7',
-        ),
-        2 => array (
-          'feature' => 'Waktu respons',
-          'col1' => '≤ 4 jam',
-          'col2' => '≤ 4 jam',
-          'col3' => '≤ 4 jam',
-        ),
-        3 => array (
-          'feature' => 'Garansi',
-          'col1' => '1 year',
-          'col2' => '1 year',
-          'col3' => '1 year',
-        ),
-      ),
-    ),
-    13 => array (
-      'category' => 'Deployment & implementasi',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Mode deployment',
-          'col1' => 'SaaS cloud',
-          'col2' => 'SaaS cloud',
-          'col3' => 'Hybrid / private cloud / on-premise',
-        ),
-        1 => array (
-          'feature' => 'Implementasi standar',
-          'col1' => 'Dipandu + panduan pengguna',
-          'col2' => 'Dipandu + panduan pengguna',
-          'col3' => 'Dipandu + panduan pengguna',
-        ),
-        2 => array (
-          'feature' => 'Implementasi khusus',
-          'col1' => 'Add-on',
-          'col2' => 'Add-on',
-          'col3' => 'Add-on',
-        ),
-      ),
-    ),
-  ),
-  'compare_ce' => array (
-    0 => array (
-      'category' => 'Batas pemakaian',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Pengguna aktif bulanan',
-          'col1' => 'Hingga 3.000',
-          'col2' => 'Hingga 15.000',
-          'col3' => 'Bisa disesuaikan',
-        ),
-        1 => array (
-          'feature' => 'Database kontak',
-          'col1' => '10,000',
-          'col2' => '45,000',
-          'col3' => 'Bisa disesuaikan',
-        ),
-      ),
-    ),
-    1 => array (
-      'category' => 'Channels',
-      'rows' => array (
-        0 => array (
-          'feature' => 'WhatsApp',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Instagram',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Facebook',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Livechat',
-          'col1' => 'Add-on',
-          'col2' => 'Add-on',
-          'col3' => 'Add-on',
-        ),
-      ),
-    ),
-    2 => array (
-      'category' => 'Penanganan inbound',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Konfigurasi profil bisnis',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Static chatbot',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Chatbot AI',
-          'col1' => 'Add-on',
-          'col2' => 'Add-on',
-          'col3' => 'Add-on',
-        ),
-        3 => array (
-          'feature' => 'Customer service agents',
-          'col1' => 'Tanpa batas',
-          'col2' => 'Tanpa batas',
-          'col3' => 'Tanpa batas',
-        ),
-        4 => array (
-          'feature' => 'Mode supervisor',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        5 => array (
-          'feature' => 'Agent handoff & routing',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        6 => array (
-          'feature' => 'Response presets',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        7 => array (
-          'feature' => 'Agent notifications',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        8 => array (
-          'feature' => 'Pencarian percakapan',
-          'col1' => 'Add-on',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        9 => array (
-          'feature' => 'CSAT feedback',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    3 => array (
-      'category' => 'Outbound (WhatsApp)',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Penjadwalan broadcast',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Message templates (marketing, service, utility, OTP)',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Media integration (image & video)',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Form builder (WhatsApp Flow)',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        4 => array (
-          'feature' => 'Media storage',
-          'col1' => '100 GB',
-          'col2' => '250 GB',
-          'col3' => 'Bisa disesuaikan',
-        ),
-      ),
-    ),
-    4 => array (
-      'category' => 'Manajemen kontak',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Label kontak',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Pengelompokan kontak',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Riwayat percakapan',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    5 => array (
-      'category' => 'Kontrol platform',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Akses per peran',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        1 => array (
-          'feature' => 'Multi-factor authentication',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        2 => array (
-          'feature' => 'Multiple numbers & accounts',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        3 => array (
-          'feature' => 'Analytics dashboard',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        4 => array (
-          'feature' => 'API integration',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        5 => array (
-          'feature' => 'Activity log',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-        6 => array (
-          'feature' => 'Masking data',
-          'col1' => '✓',
-          'col2' => '✓',
-          'col3' => '✓',
-        ),
-      ),
-    ),
-    6 => array (
-      'category' => 'Masa simpan data',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Masa simpan riwayat percakapan',
-          'col1' => '365 days',
-          'col2' => '365 days',
-          'col3' => 'Bisa disesuaikan',
-        ),
-        1 => array (
-          'feature' => 'Masa simpan log audit',
-          'col1' => '365 days',
-          'col2' => '365 days',
-          'col3' => 'Bisa disesuaikan',
-        ),
-      ),
-    ),
-    7 => array (
-      'category' => 'Level layanan & dukungan',
-      'rows' => array (
-        0 => array (
-          'feature' => 'SLA uptime',
-          'col1' => '99.5%',
-          'col2' => '99.5%',
-          'col3' => '99.9%',
-        ),
-        1 => array (
-          'feature' => 'Dukungan teknis',
-          'col1' => 'Standard 9×5',
-          'col2' => 'Standard 9×5',
-          'col3' => 'Bisa disesuaikan, hingga 24×7',
-        ),
-        2 => array (
-          'feature' => 'Waktu respons',
-          'col1' => '≤ 4 jam',
-          'col2' => '≤ 4 jam',
-          'col3' => '≤ 4 jam',
-        ),
-        3 => array (
-          'feature' => 'Garansi',
-          'col1' => '1 year',
-          'col2' => '1 year',
-          'col3' => '1 year',
-        ),
-      ),
-    ),
-    8 => array (
-      'category' => 'Deployment & implementasi',
-      'rows' => array (
-        0 => array (
-          'feature' => 'Mode deployment',
-          'col1' => 'SaaS cloud',
-          'col2' => 'SaaS cloud',
-          'col3' => 'Hybrid / private cloud / on-premise',
-        ),
-        1 => array (
-          'feature' => 'Implementasi standar',
-          'col1' => 'Dipandu + panduan pengguna',
-          'col2' => 'Dipandu + panduan pengguna',
-          'col3' => 'Dipandu + panduan pengguna',
-        ),
-        2 => array (
-          'feature' => 'Implementasi khusus',
-          'col1' => 'Add-on',
-          'col2' => 'Add-on',
-          'col3' => 'Add-on',
-        ),
-      ),
-    ),
-  ),
-  'addons' => 
-  array (
-    'title' => 'Perluas paket Anda',
-    'subtitle_ai' => 'Tambahkan kemampuan seiring adopsi AI Anda berkembang.',
-    'subtitle_ce' => 'Tambahkan kemampuan sesuai kebutuhan, di paket mana pun.',
-    'note_text' => 'Tersedia di semua paket.',
-    'note_link_text' => 'Hubungi sales',
-    'note_suffix' => 'untuk cakupan dan harga.',
-    'items_ai' => 
-    array (
-      0 => 
-      array (
-        'title' => 'Platform Customer Engagement',
-        'desc' => 'Tambahkan channel WhatsApp dengan inbox omnichannel.',
-      ),
-      1 => 
-      array (
-        'title' => 'Tambahan use case Task Force',
-        'desc' => 'Jalankan lebih banyak workflow agentic di luar kuota paket Anda.',
-      ),
-      2 => 
-      array (
-        'title' => 'Paket token AI',
-        'desc' => 'Tambahan kapasitas token untuk pemakaian model terkurasi.',
-      ),
-      3 => 
-      array (
-        'title' => 'Paket token API call',
-        'desc' => 'Tambah kuota API call bulanan Anda.',
-      ),
-      4 => 
-      array (
-        'title' => 'Tambahan storage',
-        'desc' => 'Tambahan kapasitas storage untuk sumber data dan embedding.',
-      ),
-      5 => 
-      array (
-        'title' => 'Tambahan masa simpan data',
-        'desc' => 'Simpan riwayat percakapan dan log audit lebih dari 365 hari.',
-      ),
-      6 => 
-      array (
-        'title' => 'Dukungan Golden 9×5',
-        'desc' => 'Dukungan jam kerja yang lebih panjang dengan tiket change request.',
-      ),
-      7 => 
-      array (
-        'title' => 'Dukungan Platinum 24×7',
-        'desc' => 'Dukungan 24 jam dengan change request yang diprioritaskan.',
-      ),
-      8 => 
-      array (
-        'title' => 'Sesi pelatihan',
-        'desc' => 'Onboarding terpandu untuk tim Anda, online atau di Jabodetabek.',
-      ),
-      9 => 
-      array (
-        'title' => 'Pengembangan khusus',
-        'desc' => 'API, dashboard, channel, atau integrasi khusus.',
-      ),
-    ),
-    'items_ce' => 
-    array (
-      0 => 
-      array (
-        'title' => 'Channel Livechat',
-        'desc' => 'Tambahkan livechat web ke inbox omnichannel Anda.',
-      ),
-      1 => 
-      array (
-        'title' => 'Chatbot AI',
-        'desc' => 'Paket starter Company Wikipedia dengan respons berbasis RAG.',
-      ),
-      2 => 
-      array (
-        'title' => 'Tambahan database kontak',
-        'desc' => 'Kapasitas kontak tambahan untuk basis pelanggan yang berkembang.',
-      ),
-      3 => 
-      array (
-        'title' => 'Tambahan penyimpanan media',
-        'desc' => 'Penyimpanan tambahan untuk gambar dan video yang dibagikan.',
-      ),
-      4 => 
-      array (
-        'title' => 'Pencarian percakapan',
-        'desc' => 'Pencarian teks lengkap di seluruh riwayat percakapan.',
-      ),
-      5 => 
-      array (
-        'title' => 'Tambahan masa simpan data',
-        'desc' => 'Simpan riwayat percakapan dan log audit lebih dari 365 hari.',
-      ),
-      6 => 
-      array (
-        'title' => 'Dukungan Golden 9×5',
-        'desc' => 'Dukungan jam kerja yang lebih panjang dengan tiket change request.',
-      ),
-      7 => 
-      array (
-        'title' => 'Dukungan Platinum 24×7',
-        'desc' => 'Dukungan 24 jam dengan change request yang diprioritaskan.',
-      ),
-      8 => 
-      array (
-        'title' => 'Sesi pelatihan',
-        'desc' => 'Onboarding terpandu untuk tim Anda, online atau di Jabodetabek.',
-      ),
-      9 => 
-      array (
-        'title' => 'Pengembangan khusus',
-        'desc' => 'API, dashboard, channel, atau integrasi khusus.',
-      ),
-    ),
-  ),
-  'templates' => 
-  array (
-    'title' => 'Template pesan WhatsApp',
-    'subtitle' => 'Biaya WhatsApp dihitung per percakapan, tergantung kategori template yang Anda kirim.',
-    'items' => 
-    array (
-      0 => 
-      array (
-        'key' => 'mk',
-        'name' => 'Marketing',
-        'items' => 
-        array (
-          0 => 'Ucapan salam, acara, dan promosi',
-          1 => 'Pengumuman produk baru',
-          2 => 'Pengingat keranjang belanja yang ditinggalkan',
-        ),
-      ),
-      1 => 
-      array (
-        'key' => 'ut',
-        'name' => 'Utility',
-        'items' => 
-        array (
-          0 => 'Tindak lanjut atas tindakan atau permintaan pelanggan',
-          1 => 'Konfirmasi pendaftaran (opt-in)',
-          2 => 'Pembaruan dan peringatan akun, seperti pengingat pembayaran',
-          3 => 'Survei kepuasan',
-        ),
-      ),
-      2 => 
-      array (
-        'key' => 'au',
-        'name' => 'Authentication',
-        'items' => 
-        array (
-          0 => 'Kode OTP satu kali untuk verifikasi pengguna',
-          1 => 'Login, pemulihan akun, pembayaran, dan pemeriksaan integritas',
-        ),
-      ),
-      3 => 
-      array (
-        'key' => 'sv',
-        'name' => 'Service',
-        'items' => 
-        array (
-          0 => 'Percakapan pelanggan yang dipersonalisasi',
-          1 => 'Bantuan pemesanan',
-          2 => 'Penyelesaian masalah proaktif',
-          3 => 'Rekomendasi produk interaktif',
-        ),
-      ),
-    ),
-  ),
-  'calculator' => 
-  array (
-    'title' => 'Estimasi biaya WhatsApp Anda',
-    'subtitle' => 'Masukkan perkiraan percakapan bulanan Anda per kategori untuk melihat perkiraan biaya bulanan dan tahunan',
-    'rates' => 
-    array (
-      'mk' => 616,
-      'ut' => 375,
-      'au' => 375,
-      'sv' => 375,
-    ),
-    'fees' => 
-    array (
-      'starter_mau' => 3000,
-      'starter_fee' => 1499000,
-      'pro_mau' => 15000,
-      'pro_fee' => 4499000,
-    ),
-  ),
-  'cta' => 
-  array (
-    'title' => 'Siap melihat bagaimana tim Anda akan memakainya?',
-    'subtitle' => 'Jadwalkan sesi kerja dengan tim solusi kami. Kami bantu memetakan use case Anda ke paket dan deployment yang tepat',
-    'primary_btn' => 
-    array (
-      'text' => 'Jadwalkan sesi kerja',
-      'url' => '/book-demo',
-    ),
-    'secondary_btn' => 
-    array (
-      'text' => 'Hubungi sales',
-      'url' => '#whatsapp',
-    ),
-  ),
-);
+            return [
+                'hero' => [
+                    'badge' => 'HARGA',
+                    'title' => [
+                        'prefix' => 'Solusi AI Anda,',
+                        'highlight' => 'Pilihan Sesuai',
+                        'suffix' => 'Kebutuhan Anda',
+                    ],
+                    'subtitle' => 'Dua platform, masing-masing dengan tiga pilihan paket. Pilih sesuai kebutuhan dan tingkatkan kapasitas seiring perkembangan bisnis, tanpa perlu beralih ke vendor lain.',
+                    'toggle_ai' => 'Artificial Intelligence',
+                    'toggle_ce' => 'Customer Engagement',
+                ],
+                'tiers_ai' => [
+                    'starter' => [
+                        'name' => 'Starter',
+                        'desc' => 'Mulai adopsi AI untuk mendukung proses kerja pertama Anda.',
+                        'price' => 'IDR 5.999.000',
+                        'period' => 'per bulan, ditagihkan setiap tahun',
+                        'highlight' => 'Penggunaan AI Company Wikipedia tanpa batas',
+                        'bullets' => [
+                            'Generative AI dengan referensi sumber',
+                            'Mendukung 19+ jenis sumber data',
+                            'Curated LLM dengan pemilihan model yang dinamis',
+                            'Penyimpanan 100 GB, 100 ribu API call/bulan',
+                            'AI Guardrails & penyamaran PII',
+                            'Akses melalui Live Chat dan SDK',
+                        ],
+                        'cta_text' => 'Hubungi Tim Sales',
+                        'cta_url' => '#whatsapp',
+                    ],
+                    'grow' => [
+                        'name' => 'Grow',
+                        'badge' => 'Paling Populer',
+                        'desc' => 'Perluas kemampuan Agentic AI ke berbagai tim Anda.',
+                        'price' => 'Harga Khusus',
+                        'period' => 'langganan tahunan',
+                        'highlight' => 'Penggunaan AI Company Wikipedia tanpa batas + 3 use case AI Task Force',
+                        'bullets' => [
+                            'Seluruh fitur Starter',
+                            'Agentic AI dengan orkestrasi multiagen',
+                            'Dukungan Custom LLM',
+                            'Konektor Slack, SAP, SQL, dan konektor khusus',
+                            'Penyimpanan 500 GB dan Chat Playground',
+                            'Fitur pembuatan file dan grafik',
+                        ],
+                        'cta_text' => 'Hubungi Tim Sales',
+                        'cta_url' => '#whatsapp',
+                    ],
+                    'scale' => [
+                        'name' => 'Scale',
+                        'desc' => 'Maksimalkan AI enterprise dengan orkestrasi menyeluruh.',
+                        'price' => 'Harga Khusus',
+                        'period' => 'sesuai kebutuhan, dengan opsi pembayaran satu kali atau berlangganan',
+                        'highlight' => 'Use case dan alur kerja tanpa batas',
+                        'bullets' => [
+                            'Seluruh fitur Grow',
+                            'Otomatisasi dan orkestrasi alur kerja menyeluruh',
+                            'Deployment hybrid, private cloud, atau on-premise',
+                            'Konektor khusus dan fine-tuning',
+                            'Tim engineering khusus',
+                            'Audit Log dan persetujuan perubahan',
+                        ],
+                        'cta_text' => 'Hubungi Tim Sales',
+                        'cta_url' => '#whatsapp',
+                    ],
+                ],
+                'tiers_ce' => [
+                    'starter' => [
+                        'name' => 'Starter',
+                        'desc' => 'Mulai kelola komunikasi pelanggan melalui berbagai kanal dalam satu platform.',
+                        'price' => 'IDR 1.499.000',
+                        'period' => 'per bulan',
+                        'highlight' => 'Hingga 3.000 pengguna aktif bulanan',
+                        'bullets' => [
+                            'WhatsApp, Instagram, dan Facebook',
+                            'Agen layanan pelanggan tanpa batas',
+                            'Chatbot statis dan pengalihan percakapan ke agen',
+                            'Database hingga 10.000 kontak',
+                            'Analitik, akses berbasis peran, dan autentikasi multifaktor (MFA)',
+                            'Deployment melalui SaaS Cloud',
+                        ],
+                        'cta_text' => 'Hubungi Tim Sales',
+                        'cta_url' => '#whatsapp',
+                    ],
+                    'pro' => [
+                        'name' => 'Professional',
+                        'badge' => 'Paling Populer',
+                        'desc' => 'Perluas jangkauan dan kelola interaksi pelanggan di berbagai kanal.',
+                        'price' => 'IDR 4.499.000',
+                        'period' => 'per bulan',
+                        'highlight' => 'Hingga 15.000 pengguna aktif bulanan',
+                        'bullets' => [
+                            'Seluruh fitur Starter',
+                            'Pencarian riwayat percakapan',
+                            'Database hingga 45.000 kontak',
+                            'Formulir dan template WhatsApp Flows',
+                            'Penjadwalan broadcast dan survei kepuasan pelanggan (CSAT)',
+                            'Dukungan standar 9×5 dan uptime 99,5%',
+                        ],
+                        'cta_text' => 'Hubungi Tim Sales',
+                        'cta_url' => '#whatsapp',
+                    ],
+                    'enterprise' => [
+                        'name' => 'Enterprise',
+                        'desc' => 'Kendali menyeluruh untuk operasional bisnis skala enterprise.',
+                        'price' => 'Harga Khusus',
+                        'period' => 'sesuai kebutuhan, dengan opsi pembayaran satu kali atau berlangganan',
+                        'highlight' => 'Kapasitas pengguna aktif dan database kontak dapat disesuaikan',
+                        'bullets' => [
+                            'Seluruh fitur Professional',
+                            'Deployment hybrid, private cloud, atau on-premise',
+                            'Dukungan Platinum 24×7',
+                            'Uptime SLA 99,9%',
+                            'Tim implementasi khusus',
+                            'Penyamaran data dan pencatatan jejak audit',
+                        ],
+                        'cta_text' => 'Hubungi Tim Sales',
+                        'cta_url' => '#whatsapp',
+                    ],
+                ],
+                'compare_ai' => [
+                    [
+                        'category' => 'Use Case Bisnis',
+                        'rows' => [
+                            [
+                                'feature' => 'AI Company Wikipedia (Generative AI)',
+                                'col1' => 'Tanpa batas',
+                                'col2' => 'Tanpa batas',
+                                'col3' => 'Tanpa batas',
+                            ],
+                            [
+                                'feature' => 'AI Task Force (Agentic AI)',
+                                'col1' => '—',
+                                'col2' => '3',
+                                'col3' => 'Tanpa batas',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Generative AI — AI Company Wikipedia',
+                        'rows' => [
+                            [
+                                'feature' => 'Pemilihan Model Dinamis',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pencarian Informasi di Web',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Konfigurasi Persona AI',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pemrosesan Multibahasa',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pemrosesan Audio Menjadi Teks',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pemrosesan Gambar Menjadi Teks',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Konfigurasi Template Prompt',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Agentic AI — AI Task Force',
+                        'rows' => [
+                            [
+                                'feature' => 'Penjadwalan Tugas',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pemilihan Model Dinamis',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Konfigurasi Persona & Tahapan Kerja',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pemrosesan Multibahasa',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pemrosesan Audio Menjadi Teks',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pemrosesan Gambar Menjadi Teks',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Konfigurasi Multiagen AI',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Pengelolaan Sumber Data',
+                        'rows' => [
+                            [
+                                'feature' => 'Embedding',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pengelompokan Data',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Alur Persetujuan Perubahan',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Dokumen (PDF, Word, Excel, PPT, TXT, EML, PST)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Sumber Web (HTML, Situs Web, SharePoint, Google Drive)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Data Terstruktur (CSV/TSV, SQL, SQL API)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Media (Gambar, TIFF)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Konektor & Tools',
+                        'rows' => [
+                            [
+                                'feature' => 'Pembuatan File (Teks, PDF, Word, Excel)',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pembuatan Grafik & Visualisasi Data',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Web Scraping',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Slack Workspace',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'SAP OData',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Sumber Data RAG',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Database SQL',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Konektor Khusus',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'LLM & Penggunaan',
+                        'rows' => [
+                            [
+                                'feature' => 'Curated LLM',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Custom LLM',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Token AI (Model Terkurasi)',
+                                'col1' => 'Add-on',
+                                'col2' => 'Add-on',
+                                'col3' => 'Add-on',
+                            ],
+                            [
+                                'feature' => 'Kuota Panggilan API',
+                                'col1' => '100 ribu/bulan',
+                                'col2' => '400 ribu/bulan',
+                                'col3' => 'Tanpa batas (Full On-premise)',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Sandbox & Learning',
+                        'rows' => [
+                            [
+                                'feature' => 'Identifikasi Masukan dari Uji Coba',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Evaluasi Kelayakan Penggunaan melalui Uji Coba',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pembelajaran AI',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pengelolaan Masukan',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Akses Platform',
+                        'rows' => [
+                            [
+                                'feature' => 'Jumlah Pengguna Platform',
+                                'col1' => 'Tanpa batas',
+                                'col2' => 'Tanpa batas',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                            [
+                                'feature' => 'Pengguna Chat Playground',
+                                'col1' => 'Hingga 300',
+                                'col2' => 'Tanpa batas',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                            [
+                                'feature' => 'Analitik',
+                                'col1' => 'Standar',
+                                'col2' => 'Lanjutan',
+                                'col3' => 'Lanjutan',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Manajemen Akses',
+                        'rows' => [
+                            [
+                                'feature' => 'Akses Berbasis Peran pada Platform',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Akses Berdasarkan Sumber Data',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Akses Berdasarkan Runner',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Akses Berdasarkan Agen AI',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Kendali Platform',
+                        'rows' => [
+                            [
+                                'feature' => 'AI Guardrails',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Penyamaran Data Pribadi (PII)',
+                                'col1' => 'Add-on',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pencatatan Jejak Audit',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Penyimpanan & Pengelolaan Data',
+                                'col1' => '100 GB',
+                                'col2' => '500 GB',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Kanal Komunikasi',
+                        'rows' => [
+                            [
+                                'feature' => 'Live Chat',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'WhatsApp',
+                                'col1' => 'Add-on',
+                                'col2' => 'Add-on',
+                                'col3' => 'Add-on',
+                            ],
+                            [
+                                'feature' => 'Chat Playground',
+                                'col1' => '—',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'SDK',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pengelolaan Otomatisasi Alur Kerja',
+                                'col1' => '—',
+                                'col2' => '—',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Penyimpanan Riwayat Data',
+                        'rows' => [
+                            [
+                                'feature' => 'Riwayat Percakapan',
+                                'col1' => '365 hari',
+                                'col2' => '365 hari',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                            [
+                                'feature' => 'Log Audit',
+                                'col1' => '365 hari',
+                                'col2' => '365 hari',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Layanan & Dukungan',
+                        'rows' => [
+                            [
+                                'feature' => 'Uptime SLA',
+                                'col1' => '99,5%',
+                                'col2' => '99,5%',
+                                'col3' => '99,9%',
+                            ],
+                            [
+                                'feature' => 'Dukungan Teknis',
+                                'col1' => 'Standar 9×5',
+                                'col2' => 'Standar 9×5',
+                                'col3' => 'Dapat disesuaikan, hingga 24×7',
+                            ],
+                            [
+                                'feature' => 'Waktu Respons',
+                                'col1' => '≤ 4 jam',
+                                'col2' => '≤ 4 jam',
+                                'col3' => '≤ 4 jam',
+                            ],
+                            [
+                                'feature' => 'Garansi',
+                                'col1' => '1 tahun',
+                                'col2' => '1 tahun',
+                                'col3' => '1 tahun',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Deployment & Implementasi',
+                        'rows' => [
+                            [
+                                'feature' => 'Metode Deployment',
+                                'col1' => 'SaaS Cloud',
+                                'col2' => 'SaaS Cloud',
+                                'col3' => 'Hybrid, Private Cloud, atau On-premise',
+                            ],
+                            [
+                                'feature' => 'Implementasi Standar',
+                                'col1' => 'Pendampingan + Panduan Pengguna',
+                                'col2' => 'Pendampingan + Panduan Pengguna',
+                                'col3' => 'Pendampingan + Panduan Pengguna',
+                            ],
+                            [
+                                'feature' => 'Implementasi Khusus',
+                                'col1' => 'Add-on',
+                                'col2' => 'Add-on',
+                                'col3' => 'Add-on',
+                            ],
+                        ],
+                    ],
+                ],
+                'compare_ce' => [
+                    [
+                        'category' => 'Batas Penggunaan',
+                        'rows' => [
+                            [
+                                'feature' => 'Pengguna Aktif Bulanan',
+                                'col1' => 'Hingga 3.000',
+                                'col2' => 'Hingga 15.000',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                            [
+                                'feature' => 'Database Kontak',
+                                'col1' => '10.000',
+                                'col2' => '45.000',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Kanal Komunikasi',
+                        'rows' => [
+                            [
+                                'feature' => 'WhatsApp',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Instagram',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Facebook',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Live Chat',
+                                'col1' => 'Add-on',
+                                'col2' => 'Add-on',
+                                'col3' => 'Add-on',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Penanganan Pesan Masuk',
+                        'rows' => [
+                            [
+                                'feature' => 'Konfigurasi Profil Bisnis',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Chatbot Statis',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Chatbot AI',
+                                'col1' => 'Add-on',
+                                'col2' => 'Add-on',
+                                'col3' => 'Add-on',
+                            ],
+                            [
+                                'feature' => 'Agen Layanan Pelanggan',
+                                'col1' => 'Tanpa batas',
+                                'col2' => 'Tanpa batas',
+                                'col3' => 'Tanpa batas',
+                            ],
+                            [
+                                'feature' => 'Mode Supervisor',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pengalihan & Distribusi Percakapan ke Agen',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Template Respons Cepat',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Notifikasi Agen',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pencarian Riwayat Percakapan',
+                                'col1' => 'Add-on',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Survei Kepuasan Pelanggan (CSAT)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Pesan Keluar (WhatsApp)',
+                        'rows' => [
+                            [
+                                'feature' => 'Penjadwalan Broadcast',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Template Pesan (Marketing, Service, Utility, OTP)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Integrasi Media (Gambar & Video)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pembuatan Formulir (WhatsApp Flows)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Penyimpanan Media',
+                                'col1' => '100 GB',
+                                'col2' => '250 GB',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Manajemen Kontak',
+                        'rows' => [
+                            [
+                                'feature' => 'Pelabelan Kontak',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pengelompokan Kontak',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Riwayat Percakapan',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Kendali Platform',
+                        'rows' => [
+                            [
+                                'feature' => 'Akses Berbasis Peran',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Autentikasi Multifaktor (MFA)',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pengelolaan Banyak Nomor & Akun',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Dashboard Analitik',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Integrasi API',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Pencatatan Aktivitas',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                            [
+                                'feature' => 'Penyamaran Data',
+                                'col1' => '✓',
+                                'col2' => '✓',
+                                'col3' => '✓',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Penyimpanan Riwayat Data',
+                        'rows' => [
+                            [
+                                'feature' => 'Penyimpanan Riwayat Percakapan',
+                                'col1' => '365 hari',
+                                'col2' => '365 hari',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                            [
+                                'feature' => 'Penyimpanan Log Audit',
+                                'col1' => '365 hari',
+                                'col2' => '365 hari',
+                                'col3' => 'Dapat disesuaikan',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Layanan & Dukungan',
+                        'rows' => [
+                            [
+                                'feature' => 'Uptime SLA',
+                                'col1' => '99,5%',
+                                'col2' => '99,5%',
+                                'col3' => '99,9%',
+                            ],
+                            [
+                                'feature' => 'Dukungan Teknis',
+                                'col1' => 'Standar 9×5',
+                                'col2' => 'Standar 9×5',
+                                'col3' => 'Dapat disesuaikan, hingga 24×7',
+                            ],
+                            [
+                                'feature' => 'Waktu Respons',
+                                'col1' => '≤ 4 jam',
+                                'col2' => '≤ 4 jam',
+                                'col3' => '≤ 4 jam',
+                            ],
+                            [
+                                'feature' => 'Garansi',
+                                'col1' => '1 tahun',
+                                'col2' => '1 tahun',
+                                'col3' => '1 tahun',
+                            ],
+                        ],
+                    ],
+                    [
+                        'category' => 'Deployment & Implementasi',
+                        'rows' => [
+                            [
+                                'feature' => 'Metode Deployment',
+                                'col1' => 'SaaS Cloud',
+                                'col2' => 'SaaS Cloud',
+                                'col3' => 'Hybrid, Private Cloud, atau On-premise',
+                            ],
+                            [
+                                'feature' => 'Implementasi Standar',
+                                'col1' => 'Pendampingan + Panduan Pengguna',
+                                'col2' => 'Pendampingan + Panduan Pengguna',
+                                'col3' => 'Pendampingan + Panduan Pengguna',
+                            ],
+                            [
+                                'feature' => 'Implementasi Khusus',
+                                'col1' => 'Add-on',
+                                'col2' => 'Add-on',
+                                'col3' => 'Add-on',
+                            ],
+                        ],
+                    ],
+                ],
+                'addons' => [
+                    'title' => 'Perluas Paket Sesuai Kebutuhan Anda',
+                    'subtitle_ai' => 'Tambahkan fitur dan kapasitas seiring berkembangnya penggunaan AI di perusahaan Anda.',
+                    'subtitle_ce' => 'Tambahkan fitur sesuai kebutuhan bisnis Anda, kapan pun diperlukan.',
+                    'note_text' => 'Tersedia untuk seluruh paket.',
+                    'note_link_text' => 'Hubungi tim Sales',
+                    'note_suffix' => 'untuk konsultasi kebutuhan dan informasi harga.',
+                    'items_ai' => [
+                        [
+                            'title' => 'Customer Engagement Platform',
+                            'desc' => 'Tambahkan WhatsApp sebagai kanal komunikasi, lengkap dengan omnichannel inbox untuk mengelola percakapan pelanggan.',
+                        ],
+                        [
+                            'title' => 'Additional Task Force Use Case',
+                            'desc' => 'Perluas otomatisasi dengan menambahkan use case Agentic AI di luar kuota yang tersedia dalam paket Anda.',
+                        ],
+                        [
+                            'title' => 'AI Token Pack',
+                            'desc' => 'Tambahkan kapasitas token AI untuk penggunaan model yang telah dikurasi.',
+                        ],
+                        [
+                            'title' => 'API Call Token Pack',
+                            'desc' => 'Tingkatkan kuota panggilan API bulanan sesuai kebutuhan bisnis.',
+                        ],
+                        [
+                            'title' => 'Extended Storage',
+                            'desc' => 'Tambahkan kapasitas penyimpanan untuk sumber data dan embedding.',
+                        ],
+                        [
+                            'title' => 'Extended Data Retention',
+                            'desc' => 'Perpanjang penyimpanan riwayat percakapan dan log audit melampaui 365 hari.',
+                        ],
+                        [
+                            'title' => 'Golden 9×5 Support',
+                            'desc' => 'Dapatkan dukungan tambahan selama jam kerja, termasuk penanganan tiket permintaan perubahan.',
+                        ],
+                        [
+                            'title' => 'Platinum 24×7 Support',
+                            'desc' => 'Nikmati dukungan sepanjang waktu dengan prioritas penanganan permintaan perubahan.',
+                        ],
+                        [
+                            'title' => 'Training Sessions',
+                            'desc' => 'Sesi pelatihan dan pendampingan bagi tim Anda, tersedia secara online maupun langsung di wilayah Jabodetabek.',
+                        ],
+                        [
+                            'title' => 'Custom Development',
+                            'desc' => 'Kembangkan API, dashboard, kanal komunikasi, atau integrasi khusus sesuai kebutuhan perusahaan.',
+                        ],
+                    ],
+                    'items_ce' => [
+                        [
+                            'title' => 'Live Chat',
+                            'desc' => 'Tambahkan kanal Live Chat berbasis web ke dalam omnichannel inbox untuk mengelola percakapan pelanggan.',
+                        ],
+                        [
+                            'title' => 'Chatbot AI',
+                            'desc' => 'Optimalkan respons pelanggan dengan paket Starter AI Company Wikipedia yang didukung teknologi RAG.',
+                        ],
+                        [
+                            'title' => 'Kapasitas Database Kontak Tambahan',
+                            'desc' => 'Perluas kapasitas penyimpanan kontak seiring bertambahnya jumlah pelanggan.',
+                        ],
+                        [
+                            'title' => 'Kapasitas Penyimpanan Media Tambahan',
+                            'desc' => 'Tambahkan ruang penyimpanan untuk gambar dan video yang dibagikan melalui platform.',
+                        ],
+                        [
+                            'title' => 'Pencarian Riwayat Percakapan',
+                            'desc' => 'Temukan informasi dalam percakapan sebelumnya melalui fitur pencarian teks menyeluruh.',
+                        ],
+                        [
+                            'title' => 'Perpanjangan Penyimpanan Riwayat Data',
+                            'desc' => 'Simpan riwayat percakapan dan log audit lebih dari 365 hari sesuai kebutuhan perusahaan.',
+                        ],
+                        [
+                            'title' => 'Golden 9×5 Support',
+                            'desc' => 'Dapatkan dukungan tambahan selama jam kerja, termasuk penanganan tiket permintaan perubahan.',
+                        ],
+                        [
+                            'title' => 'Platinum 24×7 Support',
+                            'desc' => 'Nikmati dukungan sepanjang waktu dengan prioritas penanganan permintaan perubahan.',
+                        ],
+                        [
+                            'title' => 'Sesi Pelatihan',
+                            'desc' => 'Dapatkan pelatihan dan pendampingan bagi tim Anda, tersedia secara online maupun langsung di wilayah Jabodetabek.',
+                        ],
+                        [
+                            'title' => 'Pengembangan Khusus',
+                            'desc' => 'Kembangkan API, dashboard, kanal komunikasi, dan integrasi khusus sesuai kebutuhan perusahaan.',
+                        ],
+                    ],
+                ],
+                'templates' => [
+                    'title' => 'Template Pesan WhatsApp',
+                    'subtitle' => 'Kenali setiap kategori pesan WhatsApp dan sesuaikan penggunaannya dengan kebutuhan komunikasi bisnis Anda.',
+                    'items' => [
+                        [
+                            'key' => 'mk',
+                            'name' => 'Marketing',
+                            'items' => [
+                                'Pesan ucapan, informasi acara, dan promosi',
+                                'Pengumuman produk baru',
+                                'Pengingat keranjang belanja yang belum diselesaikan',
+                            ],
+                        ],
+                        [
+                            'key' => 'ut',
+                            'name' => 'Utility',
+                            'items' => [
+                                'Tindak lanjut aktivitas atau permintaan pelanggan',
+                                'Konfirmasi persetujuan pelanggan (opt-in)',
+                                'Pembaruan akun dan pengingat penting, seperti pembayaran',
+                                'Survei masukan pelanggan',
+                            ],
+                        ],
+                        [
+                            'key' => 'au',
+                            'name' => 'Authentication',
+                            'items' => [
+                                'Kode OTP untuk verifikasi pengguna',
+                                'Verifikasi login, pemulihan akun, pembayaran, dan pemeriksaan keamanan',
+                            ],
+                        ],
+                        [
+                            'key' => 'sv',
+                            'name' => 'Service',
+                            'items' => [
+                                'Percakapan pelanggan yang dipersonalisasi',
+                                'Bantuan terkait pesanan',
+                                'Penanganan masalah secara proaktif',
+                                'Rekomendasi produk interaktif',
+                            ],
+                        ],
+                    ],
+                ],
+                'calculator' => [
+                    'title' => 'Hitung Estimasi Biaya WhatsApp Anda',
+                    'subtitle' => 'Masukkan perkiraan jumlah percakapan bulanan untuk setiap kategori dan lihat estimasi biaya per bulan maupun per tahun.',
+                    'rates' => [
+                        'mk' => 616,
+                        'ut' => 375,
+                        'au' => 375,
+                        'sv' => 375,
+                    ],
+                    'fees' => [
+                        'starter_mau' => 3000,
+                        'starter_fee' => 1499000,
+                        'pro_mau' => 15000,
+                        'pro_fee' => 4499000,
+                    ],
+                ],
+                'cta' => [
+                    'title' => 'Temukan Paket yang Tepat untuk Tim Anda',
+                    'subtitle' => 'Diskusikan kebutuhan bisnis bersama tim solusi Kouventa dan temukan paket serta metode implementasi yang paling sesuai.',
+                    'primary_btn' => [
+                        'text' => 'Jadwalkan Sesi Konsultasi',
+                        'url' => '/book-demo',
+                    ],
+                    'secondary_btn' => [
+                        'text' => 'Hubungi Tim Sales',
+                        'url' => '#whatsapp',
+                    ],
+                ],
+            ];
         }
 
         return array (

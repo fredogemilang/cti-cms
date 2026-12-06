@@ -103,7 +103,7 @@
                                     $val = is_array($opt) ? ($opt['value'] ?? '') : $opt;
                                     $lbl = is_array($opt) ? ($opt['label'] ?? $val) : $opt;
                                 @endphp
-                                <option value="{{ $val }}" {{ old($fieldId) == $val ? 'selected' : '' }}>{{ $lbl }}</option>
+                                <option value="{{ $val }}" {{ old($fieldId) == $val ? 'selected' : '' }}>{{ t('kouventa.' . $lbl, $lbl) }}</option>
                             @endforeach
                         </select>
                     @elseif(in_array($field->type, ['gdpr', 'terms']))
@@ -111,6 +111,11 @@
                             $consentText = $field->type === 'gdpr'
                                 ? ($field->advanced_settings['consent_text'] ?? $field->advanced_settings['privacy_content'] ?? $label)
                                 : ($field->advanced_settings['terms_text'] ?? $label);
+                            if (app()->getLocale() === 'id') {
+                                $consentKey = 'kouventa.consent_' . $form->slug;
+                                $translatedConsent = t($consentKey, $consentText);
+                                $consentText = $translatedConsent !== $consentKey ? $translatedConsent : t('kouventa.' . $consentText, $consentText);
+                            }
                         @endphp
                         <div style="display: flex; gap: 12px; align-items: flex-start; padding-top: 4px">
                             <input id="f-{{ $fieldId }}" name="{{ $fieldId }}" type="checkbox" value="1"

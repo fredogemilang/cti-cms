@@ -158,74 +158,80 @@
     }
 
     // ── Page Blocks from CMS Content Builder ──────────────
-    $heroTitle = $page?->titleBlock('hero_title', ['prefix' => 'AI adoption,', 'main' => 'done right']);
+    $heroTitle = $page?->titleBlock('hero_title', [
+        'prefix' => $isIdLocale ? 'Adopsi AI' : 'AI adoption,',
+        'main' => $isIdLocale ? 'yang Tepat' : 'done right'
+    ]);
     $heroSubtitle = $page?->block('hero_subtitle', $isIdLocale
-        ? "Untuk pelanggan Anda. Untuk tim Anda.\nSatu platform AI enterprise, dengan aturan organisasi Anda"
+        ? "Untuk Pelanggan dan Tim Anda\nMaksimalkan berbagai proses bisnis dengan satu platform AI enterprise yang bekerja sesuai kebijakan perusahaan"
         : "For your customers. For your teams.\nOne enterprise AI platform, your organization’s rules");
     if ($isIdLocale && (str_contains($heroSubtitle, 'For your customers') || empty($heroSubtitle))) {
-        $heroSubtitle = "Untuk pelanggan Anda. Untuk tim Anda.\nSatu platform AI enterprise, dengan aturan organisasi Anda";
+        $heroSubtitle = "Untuk Pelanggan dan Tim Anda\nMaksimalkan berbagai proses bisnis dengan satu platform AI enterprise yang bekerja sesuai kebijakan perusahaan";
     }
     if ($heroSubtitle) {
         $heroSubtitle = str_replace(
-            ['For your customers. For your teams. ', 'Untuk pelanggan Anda. Untuk tim Anda. '],
-            ["For your customers. For your teams.\n", "Untuk pelanggan Anda. Untuk tim Anda.\n"],
+            ['For your customers. For your teams. ', 'Untuk pelanggan Anda. Untuk tim Anda. ', 'Untuk Pelanggan dan Tim Anda '],
+            ["For your customers. For your teams.\n", "Untuk pelanggan Anda. Untuk tim Anda.\n", "Untuk Pelanggan dan Tim Anda\n"],
             $heroSubtitle
         );
         $heroSubtitle = rtrim($heroSubtitle, '.');
     }
-    $heroCta = $page?->buttonBlock('hero_cta', ['text' => 'See how it fits your business', 'url' => '#pick-team']);
-    $pathsTitle = $page?->titleBlock('paths_title', ['main' => $isIdLocale ? 'Mau mulai dari mana?' : 'Where do you want to start?']);
-    $path1Badge = $page?->block('path1_badge', $isIdLocale ? 'AI yang bekerja' : 'AI that works');
+    $heroCta = $page?->buttonBlock('hero_cta', [
+        'text' => $isIdLocale ? 'Temukan Potensi AI untuk Bisnis' : 'See how it fits your business',
+        'url' => '#pick-team'
+    ]);
+    $pathsTitle = $page?->titleBlock('paths_title', ['main' => $isIdLocale ? 'Temukan Solusi yang Tepat untuk Bisnis Anda' : 'Where do you want to start?']);
+    $path1Badge = $page?->block('path1_badge', $isIdLocale ? 'AI UNTUK TIM INTERNAL' : 'AI that works');
     $path1Title = $page?->titleBlock('path1_title', [
-        'prefix' => $isIdLocale ? 'Di dalam' : 'Inside your',
-        'main' => $isIdLocale ? 'organisasi Anda' : 'organization'
+        'prefix' => $isIdLocale ? 'Optimalkan Pekerjaan' : 'Inside your',
+        'main' => $isIdLocale ? 'Tim Anda' : 'organization'
     ]);
     $path1Desc = $page?->block('path1_desc', $isIdLocale
-        ? 'Jawaban instan dari pengetahuan perusahaan Anda, dan agent yang mengambil alih tugas rutin tim Anda.'
+        ? 'Akses informasi perusahaan lebih cepat dan otomatisasikan tugas rutin dengan agen AI, agar tim makin produktif dan fokus pada pekerjaan penting.'
         : 'Instant answers from your company knowledge, and agents that take routine tasks off your teams.');
     $path1Btn = $page?->buttonBlock('path1_button', [
-        'text' => $isIdLocale ? 'Pelajari lebih lanjut' : 'Explore more',
+        'text' => $isIdLocale ? 'Kenali Solusinya' : 'Explore more',
         'url' => '/product/ai'
     ]);
-    $path2Badge = $page?->block('path2_badge', $isIdLocale ? 'AI yang berinteraksi' : 'AI that engages');
+    $path2Badge = $page?->block('path2_badge', $isIdLocale ? 'AI UNTUK PELANGGAN' : 'AI that engages');
     $path2Title = $page?->titleBlock('path2_title', [
-        'prefix' => $isIdLocale ? 'Bersama' : 'With your',
-        'main' => $isIdLocale ? 'pelanggan Anda' : 'customers'
+        'prefix' => $isIdLocale ? 'Tingkatkan Kualitas' : 'With your',
+        'main' => $isIdLocale ? 'Interaksi Pelanggan' : 'customers'
     ]);
     $path2Desc = $page?->block('path2_desc', $isIdLocale
-        ? 'Chatbot membalas lebih dulu di WhatsApp, Instagram, Facebook, dan Live Chat, lalu meneruskan ke agen Anda saat diperlukan.'
+        ? 'Otomatiskan respons pelanggan di WhatsApp, Instagram, Facebook, dan Live Chat, serta alihkan percakapan ke tim Anda saat diperlukan.'
         : 'Chatbots reply first on WhatsApp, Instagram, Facebook and Live Chat, then hand off to your agents when needed.');
     $path2Btn = $page?->buttonBlock('path2_button', [
-        'text' => $isIdLocale ? 'Pelajari lebih lanjut' : 'Explore more',
+        'text' => $isIdLocale ? 'Kenali Solusinya' : 'Explore more',
         'url' => '/product/customer-engagement'
     ]);
     $industriesTitle = rtrim($page?->block('industries_title', $isIdLocale ? 'Terbukti di berbagai industri' : 'Proven across industries'), '.');
-    $teamsTitle = rtrim($page?->block('teams_title', $isIdLocale ? 'Pilih tim Anda untuk melihat cara kerjanya di organisasi Anda' : 'Pick your team to see how it works for your organization'), '.');
+    $teamsTitle = rtrim($page?->block('teams_title', $isIdLocale ? 'Lihat Bagaimana AI Mendukung Setiap Tim' : 'Pick your team to see how it works for your organization'), '.');
     $seeHowItWorksRaw = t('kouventa.See how it works →', 'See how it works →');
     $seeHowItWorksHasArrow = str_ends_with($seeHowItWorksRaw, '→') || str_ends_with($seeHowItWorksRaw, '->');
     $seeHowItWorksText = $seeHowItWorksHasArrow ? rtrim(str_replace(['→', '->'], '', $seeHowItWorksRaw)) : $seeHowItWorksRaw;
     $whyTitle = $page?->titleBlock('why_title', [
-        'prefix' => $isIdLocale ? 'Siap untuk skala enterprise' : 'Enterprise ready',
-        'main' => $isIdLocale ? 'sejak hari pertama' : 'from day one'
+        'prefix' => $isIdLocale ? 'Solusi AI Andal' : 'Enterprise ready',
+        'main' => $isIdLocale ? 'untuk Kebutuhan Enterprise' : 'from day one'
     ]);
-    $partnersTitle = rtrim($page?->block('partners_title', 'Technology Partners'), '.');
-    $customersTitle = rtrim($page?->block('customers_title', $isIdLocale ? 'Mereka sudah percaya' : 'They trusted us'), '.');
-    if ($isIdLocale && ($customersTitle === 'They trusted us' || $customersTitle === 'They trusted us.' || $customersTitle === 'Mereka mempercayai kami.' || $customersTitle === 'Mereka mempercayai kami' || empty($customersTitle))) {
-        $customersTitle = 'Mereka sudah percaya';
+    $partnersTitle = rtrim($page?->block('partners_title', $isIdLocale ? 'Mitra Teknologi' : 'Technology Partners'), '.');
+    $customersTitle = rtrim($page?->block('customers_title', $isIdLocale ? 'Dipilih oleh Berbagai Bisnis' : 'They trusted us'), '.');
+    if ($isIdLocale && ($customersTitle === 'They trusted us' || $customersTitle === 'Mereka mempercayai kami' || empty($customersTitle))) {
+        $customersTitle = 'Dipilih oleh Berbagai Bisnis';
     }
-    $resultsTitle = rtrim($page?->block('results_title', $isIdLocale ? 'Hasil nyata, dari cerita mereka' : 'Real results, in their words'), '.');
-    $ctaTitle = rtrim($page?->block('cta_title', $isIdLocale ? 'Siap lihat langsung hasilnya untuk bisnis Anda?' : 'Ready to see it work for your business?'), '.');
+    $resultsTitle = rtrim($page?->block('results_title', $isIdLocale ? 'Kata Mereka tentang Kouventa' : 'Real results, in their words'), '.');
+    $ctaTitle = rtrim($page?->block('cta_title', $isIdLocale ? 'Maksimalkan Potensi AI untuk Bisnis Anda' : 'Ready to see it work for your business?'), '.');
     if ($isIdLocale && ($ctaTitle === 'Ready to see it work for your business?' || $ctaTitle === 'Siap mengubah cara bisnis Anda beroperasi dengan AI?' || empty($ctaTitle))) {
-        $ctaTitle = 'Siap lihat langsung hasilnya untuk bisnis Anda?';
+        $ctaTitle = 'Maksimalkan Potensi AI untuk Bisnis Anda';
     }
-    $ctaSubtitle = rtrim($page?->block('cta_subtitle', $isIdLocale ? 'Jadwalkan demo dan kami tunjukkan langsung dengan use case Anda sendiri' : "Book a demo and we'll walk you through it with your own use case"), '.');
-    $ctaDemoBtn = $page?->buttonBlock('cta_demo_button', ['text' => $isIdLocale ? 'Jadwalkan demo' : 'Book a demo', 'url' => '/book-demo']);
+    $ctaSubtitle = rtrim($page?->block('cta_subtitle', $isIdLocale ? 'Jadwalkan demo dan temukan bagaimana Kouventa dapat diterapkan sesuai kebutuhan bisnis Anda' : "Book a demo and we'll walk you through it with your own use case"), '.');
+    $ctaDemoBtn = $page?->buttonBlock('cta_demo_button', ['text' => $isIdLocale ? 'Jadwalkan Demo' : 'Book a demo', 'url' => '/book-demo']);
     $pricingDefaultUrl = class_exists(\Themes\Kouventa\Handlers\PricingRouteHandler::class) ? \Themes\Kouventa\Handlers\PricingRouteHandler::url('ai') : '/pricing/ai';
-    $ctaPricingBtn = $page?->buttonBlock('cta_pricing_button', ['text' => $isIdLocale ? 'Lihat harga' : 'See pricing', 'url' => $pricingDefaultUrl]);
+    $ctaPricingBtn = $page?->buttonBlock('cta_pricing_button', ['text' => $isIdLocale ? 'Lihat Harga' : 'See pricing', 'url' => $pricingDefaultUrl]);
     if (empty($ctaPricingBtn['url']) || in_array($ctaPricingBtn['url'], ['/pricing', '/pricing/', 'pricing'])) {
         $ctaPricingBtn['url'] = $pricingDefaultUrl;
     }
-    $videosTitle = rtrim($page?->block('videos_title', $isIdLocale ? 'Lihat cara kerja Kouventa' : 'See Kouventa in action'), '.');
+    $videosTitle = rtrim($page?->block('videos_title', $isIdLocale ? 'Kenali Kouventa Lebih Dekat' : 'See Kouventa in action'), '.');
     $videos = [];
     if (is_plugin_active('kouventa-pages') && class_exists(\Plugins\KouventaPages\Models\KouventaVideo::class)) {
         try {
@@ -365,9 +371,9 @@
 <section style="width: 100%;">
 <div class="kv-container" style="padding-top: 104px; display: flex; flex-direction: column; gap: 40px">
 @php
-    $pathsMain = $pathsTitle['main'] ?? ($isIdLocale ? 'Mau mulai dari mana?' : 'Where do you want to start?');
+    $pathsMain = $pathsTitle['main'] ?? ($isIdLocale ? 'Temukan Solusi yang Tepat untuk Bisnis Anda' : 'Where do you want to start?');
     if ($isIdLocale && ($pathsMain === 'Where do you want to start?' || $pathsMain === 'Di mana Anda ingin memulai?' || empty($pathsMain))) {
-        $pathsMain = 'Mau mulai dari mana?';
+        $pathsMain = 'Temukan Solusi yang Tepat untuk Bisnis Anda';
     }
 @endphp
 <h2 style="margin: 0; font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em">{{ $pathsMain }}</h2>
@@ -469,16 +475,16 @@
 
 <!-- ============ WHY ============ -->
 @php
-    $whyPrefix = $whyTitle['prefix'] ?? ($isIdLocale ? 'Siap untuk skala enterprise' : 'Enterprise ready');
+    $whyPrefix = $whyTitle['prefix'] ?? ($isIdLocale ? 'Solusi AI Andal' : 'Enterprise ready');
     if ($isIdLocale && ($whyPrefix === 'Enterprise ready' || empty($whyPrefix))) {
-        $whyPrefix = 'Siap untuk skala enterprise';
+        $whyPrefix = 'Solusi AI Andal';
     } else {
         $whyPrefix = t('kouventa.' . $whyPrefix, $whyPrefix);
     }
 
-    $whyMain = $whyTitle['main'] ?? ($isIdLocale ? 'sejak hari pertama' : 'from day one');
+    $whyMain = $whyTitle['main'] ?? ($isIdLocale ? 'untuk Kebutuhan Enterprise' : 'from day one');
     if ($isIdLocale && ($whyMain === 'from day one' || $whyMain === 'from day one.' || empty($whyMain))) {
-        $whyMain = 'sejak hari pertama';
+        $whyMain = 'untuk Kebutuhan Enterprise';
     } else {
         $whyMain = t('kouventa.' . $whyMain, $whyMain);
     }

@@ -320,11 +320,11 @@
 <div role="tablist" aria-label="Solutions by role" class="kv-sol-ce-tablist">
 <a href="{{ \Themes\Kouventa\Handlers\SolutionRouteHandler::url('ce', 0) }}" role="tab" class="kv-sol-ce-tab" :aria-selected="tab === 0" @click.prevent="pickTab(0)">
 <span class="kv-ce-tab-badge">{{ $roleSm['badge'] ?? 'S&M' }}</span>
-<span class="kv-ce-tab-title">{{ $roleSm['name'] ?? ($isIdLocale ? 'Sales & Marketing' : 'Sales & Marketing') }}</span>
+<span class="kv-ce-tab-title">{{ $roleSm['name'] ?? ($isIdLocale ? 'Penjualan & Pemasaran' : 'Sales & Marketing') }}</span>
 </a>
 <a href="{{ \Themes\Kouventa\Handlers\SolutionRouteHandler::url('ce', 1) }}" role="tab" class="kv-sol-ce-tab" :aria-selected="tab === 1" @click.prevent="pickTab(1)">
 <span class="kv-ce-tab-badge">{{ $roleCs['badge'] ?? 'CS' }}</span>
-<span class="kv-ce-tab-title">{{ $roleCs['name'] ?? ($isIdLocale ? 'Customer Service' : 'Customer Service') }}</span>
+<span class="kv-ce-tab-title">{{ $roleCs['name'] ?? ($isIdLocale ? 'Layanan Pelanggan' : 'Customer Service') }}</span>
 </a>
 <a href="{{ \Themes\Kouventa\Handlers\SolutionRouteHandler::url('ce', 2) }}" role="tab" class="kv-sol-ce-tab" :aria-selected="tab === 2" @click.prevent="pickTab(2)">
 <span class="kv-ce-tab-badge">{{ $roleOps['badge'] ?? 'OPS' }}</span>

@@ -1113,14 +1113,14 @@
     $heroSubnavCe = $sHero['subnav']['ce_label'] ?? 'Customer Engagement';
     $heroEyebrow = $sHero['eyebrow'] ?? 'Official Meta Business Solution Provider';
     $heroTitle = $sHero['title'] ?? [
-        'prefix' => $isIdLocale ? 'Cara lebih cerdas untuk' : 'The smarter way to',
-        'main' => $isIdLocale ? 'berinteraksi dengan pelanggan' : 'engage customers',
+        'prefix' => $isIdLocale ? 'Berinteraksi Lebih Mudah' : 'The smarter way to',
+        'main' => $isIdLocale ? 'dengan Pelanggan di Setiap Kanal' : 'engage customers',
     ];
     $heroSubtitle = rtrim($sHero['subtitle'] ?? ($isIdLocale
-        ? 'Jangkau lebih banyak pelanggan, balas lebih cepat, dan buat percakapan lancar di WhatsApp dan channel lainnya'
+        ? 'Jangkau lebih banyak pelanggan, berikan respons cepat, dan kelola percakapan tanpa hambatan melalui WhatsApp dan berbagai kanal lainnya'
         : 'Reach more customers, respond faster, and keep conversations seamless on WhatsApp and beyond'), '.');
     $heroCta = $sHero['primary_cta'] ?? [
-        'text' => $isIdLocale ? 'Jadwalkan demo' : 'Book a demo',
+        'text' => $isIdLocale ? 'Jadwalkan Demo' : 'Book a demo',
         'url' => '/book-demo',
     ];
     $heroMockup = $sHero['mockup'] ?? [];
@@ -1128,26 +1128,26 @@
     // Section 2: Challenges (3 Cards)
     $sChallenges = $page?->section('challenges', []);
     $channelsTitle = $sChallenges['title'] ?? [
-        'prefix' => $isIdLocale ? 'Setiap pesan yang terlewat adalah' : 'Every missed message is a',
-        'main' => $isIdLocale ? 'peluang yang hilang' : 'missed sale',
+        'prefix' => $isIdLocale ? 'Pesan Terlewat,' : 'Every missed message is a',
+        'main' => $isIdLocale ? 'Peluang Penjualan Ikut Hilang' : 'missed sale',
     ];
     $challengeCards = $sChallenges['cards'] ?? [
         [
-            'title' => $isIdLocale ? 'Pelanggan menunggu balasan terlalu lama' : 'Customers wait too long for a reply',
+            'title' => $isIdLocale ? 'Respons Lambat, Pelanggan Menunggu' : 'Customers wait too long for a reply',
             'desc' => $isIdLocale
-                ? 'Pertanyaan menumpuk lebih cepat dari kemampuan tim menjawab, padahal pelanggan berharap dibalas dalam hitungan menit, bahkan di luar jam kerja.'
+                ? 'Saat pertanyaan pelanggan terus berdatangan, tim sering kewalahan memberikan respons dengan cepat. Padahal, pelanggan mengharapkan jawaban dalam hitungan menit, bahkan di luar jam kerja.'
                 : 'Questions pile up faster than your team can answer, and customers expect a response in minutes, even after working hours.',
         ],
         [
-            'title' => $isIdLocale ? 'Kampanye tidak sampai ke orang yang tepat' : "Campaigns don't reach the right people",
+            'title' => $isIdLocale ? 'Promosi Belum Tepat Sasaran' : "Campaigns don't reach the right people",
             'desc' => $isIdLocale
-                ? 'Promo yang dikirim manual hanya menjangkau sedikit pelanggan, dan tidak jelas siapa yang menerima, membaca, atau menindaklanjutinya.'
+                ? 'Pengiriman promosi secara manual membuat jangkauan pelanggan terbatas. Perusahaan juga kesulitan untuk mengetahui siapa saja yang sudah menerima, membaca, atau merespons pesan.'
                 : "Promotions sent manually reach too few customers, and there's no clear view of who received, read, or acted on them.",
         ],
         [
-            'title' => $isIdLocale ? 'Percakapan tersebar di banyak channel' : 'Conversations are scattered across channels',
+            'title' => $isIdLocale ? 'Percakapan Tersebar di Berbagai Kanal' : 'Conversations are scattered across channels',
             'desc' => $isIdLocale
-                ? 'WhatsApp, Instagram, Facebook, dan web chat ada di inbox masing-masing, jadi konteks hilang dan follow-up terlewat.'
+                ? 'Pesan dari WhatsApp, Instagram, Facebook, dan Live Chat tersebar di berbagai tempat, membuat riwayat percakapan sulit dilacak.'
                 : 'WhatsApp, Instagram, Facebook, dan web chat each live in a separate inbox, so context gets lost and follow-ups slip through.',
         ],
     ];
@@ -1169,21 +1169,21 @@
             'name' => 'Prospecting',
             'headline' => $isIdLocale ? 'Ubah prospek menjadi pelanggan.' : 'Turn prospects into customers.',
             'sub' => $isIdLocale
-                ? 'Jangkau dan libatkan calon pelanggan dengan kampanye yang tertarget di berbagai channel.'
+                ? 'Jangkau calon pelanggan melalui kampanye yang tepat sasaran di berbagai kanal dan bangun interaksi sejak pertama kali menghubungi pelanggan.'
                 : 'Reach and engage potential customers with targeted campaigns across channels.',
             'defaultTool' => 'broadcast',
             'tools' => [
                 'broadcast' => $isIdLocale ? 'Jangkau lebih banyak prospek dalam skala besar' : 'Reach more prospects at scale',
                 'chatbot' => $isIdLocale ? 'Respons prospek secara instan' : 'Engage prospects instantly',
-                'omni' => $isIdLocale ? 'Terhubung di semua channel' : 'Connect across channels',
+                'omni' => $isIdLocale ? 'Terhubung di semua kanal' : 'Connect across channels',
             ],
         ],
         [
             'number' => '02',
             'name' => 'Onboarding',
-            'headline' => $isIdLocale ? 'Onboarding jadi lebih mudah.' : 'Make onboarding effortless.',
+            'headline' => $isIdLocale ? 'Permudah Proses Pendaftaran Pelanggan.' : 'Make onboarding effortless.',
             'sub' => $isIdLocale
-                ? 'Pandu pelanggan baru melalui registrasi, verifikasi, dan pengisian data, semuanya lewat chat.'
+                ? 'Bantu pelanggan baru menyelesaikan registrasi, verifikasi, dan pengisian data diri secara langsung melalui chat.'
                 : 'Guide new customers through registration, verification and data submission, all in chat.',
             'defaultTool' => 'flows',
             'tools' => [
@@ -1191,33 +1191,33 @@
                 'auth' => $isIdLocale ? 'Verifikasi identitas dengan aman' : 'Verify identity securely',
                 'integration' => $isIdLocale ? 'Sebagai Utility Messages: update onboarding tepat waktu' : 'As Utility Messages: Timely onboarding updates',
                 'chatbot' => $isIdLocale ? 'Pandu dan jawab pertanyaan' : 'Guide and answer questions',
-                'omni' => $isIdLocale ? 'Satu percakapan, semua channel' : 'One conversation, every channel',
+                'omni' => $isIdLocale ? 'Satu percakapan, semua kanal' : 'One conversation, every channel',
             ],
         ],
         [
             'number' => '03',
             'name' => 'Upselling',
-            'headline' => $isIdLocale ? 'Tingkatkan nilai dari setiap pelanggan.' : 'Grow value from every customer.',
+            'headline' => $isIdLocale ? 'Maksimalkan Peluang dari Setiap Pelanggan.' : 'Grow value from every customer.',
             'sub' => $isIdLocale
-                ? 'Kirim penawaran yang relevan dan rekomendasi personal sesuai minat pelanggan.'
+                ? 'Tingkatkan peluang penjualan dengan penawaran relevan dan rekomendasi personal berdasarkan minat pelanggan.'
                 : 'Send relevant offers and personalized recommendations based on what customers like.',
             'defaultTool' => 'broadcast',
             'tools' => [
                 'broadcast' => $isIdLocale ? 'Jangkau pelanggan dengan penawaran yang relevan' : 'Reach customers with relevant offers',
-                'chatbot' => $isIdLocale ? 'Rekomendasikan produk, tingkatkan engagement' : 'Recommend products, drive engagement',
+                'chatbot' => $isIdLocale ? 'Rekomendasikan produk, tingkatkan interaksi' : 'Recommend products, drive engagement',
             ],
         ],
         [
             'number' => '04',
             'name' => 'Support',
-            'headline' => $isIdLocale ? 'Dukungan lebih cepat, setiap saat.' : 'Faster support, every time.',
+            'headline' => $isIdLocale ? 'Layanan Pelanggan Lebih Cepat, Kapan Pun Dibutuhkan.' : 'Faster support, every time.',
             'sub' => $isIdLocale
-                ? 'Bantu pelanggan menemukan jawaban, menyelesaikan masalah umum, dan menghubungi tim Anda dengan mudah.'
+                ? 'Bantu pelanggan menemukan jawaban, mengatasi kendala yang ditemui, dan terhubung dengan tim Anda secara praktis.'
                 : 'Help customers find answers, fix common issues, and reach your team easily.',
             'defaultTool' => 'chatbot',
             'tools' => [
                 'chatbot' => $isIdLocale ? 'Jawab pertanyaan secara instan' : 'Resolve questions instantly',
-                'omni' => $isIdLocale ? 'Layani pelanggan di channel apa pun' : 'Support customers on any channel',
+                'omni' => $isIdLocale ? 'Layani pelanggan di kanal apa pun' : 'Support customers on any channel',
             ],
         ],
     ];
@@ -1300,15 +1300,15 @@
         'omni' => [
             'id' => 'omni',
             'name' => 'Omnichannel',
-            'tag' => $isIdLocale ? 'Satu inbox untuk semua channel' : 'One inbox for all channels',
+            'tag' => $isIdLocale ? 'Satu inbox untuk semua kanal' : 'One inbox for all channels',
             'headline' => $isIdLocale ? 'Semua percakapan, di satu tempat.' : 'All conversations, one place.',
             'desc' => $isIdLocale ? 'Kelola chat, DM, dan komentar dari WhatsApp, Instagram, Facebook, dan Live Chat dalam satu platform.' : 'Manage chats, DMs and comments from WhatsApp, Instagram, Facebook and Live Chat in a single platform.',
             'bullets' => [
-                $isIdLocale ? 'Satu inbox untuk semua channel' : 'One inbox for every channel',
+                $isIdLocale ? 'Satu inbox untuk semua kanal' : 'One inbox for every channel',
                 $isIdLocale ? 'Pantau performa agent dan SLA' : 'Track agent performance and SLA',
                 $isIdLocale ? 'Ukur kepuasan dengan CSAT' : 'Measure satisfaction with CSAT',
             ],
-            'alt' => $isIdLocale ? 'Ilustrasi animasi: pesan dari empat channel masuk ke satu inbox terpadu' : 'Animated illustration: messages from four channels flow into one unified inbox',
+            'alt' => $isIdLocale ? 'Ilustrasi animasi: pesan dari empat kanal masuk ke satu inbox terpadu' : 'Animated illustration: messages from four channels flow into one unified inbox',
         ],
     ];
 
@@ -1384,7 +1384,7 @@ if (($ctaSecondary['url'] ?? '') === '/pricing?tab=ce') {
 </span>
 </div>
 <div style="display: flex; gap: 18px; padding: 0 16px; font-size: 12px; border-bottom: 1px solid #E3E8E6; flex-shrink: 0">
-<span style="padding: 10px 2px; color: #13803F; font-weight: 700; border-bottom: 2px solid #13803F">{{ $heroMockup['all_channels'] ?? ($isIdLocale ? 'Semua channel' : 'All channels') }}</span>
+<span style="padding: 10px 2px; color: #13803F; font-weight: 700; border-bottom: 2px solid #13803F">{{ $heroMockup['all_channels'] ?? ($isIdLocale ? 'Semua kanal' : 'All channels') }}</span>
 <span style="padding: 10px 2px; color: #4A5866; border-bottom: 2px solid transparent">WhatsApp</span>
 <span style="padding: 10px 2px; color: #4A5866; border-bottom: 2px solid transparent">Instagram</span>
 <span style="padding: 10px 2px; color: #4A5866; border-bottom: 2px solid transparent">Facebook</span>
@@ -1458,7 +1458,7 @@ WhatsApp
 <span style="display: flex; align-items: center; gap: 4px; font-size: 10px; color: #4A5866">
 <img src="{{ theme_asset('images/icon-instagram.png') }}" alt="{{ t('kouventa.Ikon Instagram - Saluran Komunikasi Terintegrasi', 'Ikon Instagram - Saluran Komunikasi Terintegrasi') }}" style="width: 11px; height: 11px; object-fit: contain; display: block; flex-shrink: 0">
 <img src="{{ theme_asset('images/icon-whatsapp.png') }}" alt="{{ t('kouventa.Ikon WhatsApp - Saluran Komunikasi Terintegrasi', 'Ikon WhatsApp - Saluran Komunikasi Terintegrasi') }}" style="width: 11px; height: 11px; object-fit: contain; display: block; flex-shrink: 0">
-{{ $heroMockup['profile_label'] ?? ($isIdLocale ? 'Satu profil, dua channel' : 'One profile, two channels') }}
+{{ $heroMockup['profile_label'] ?? ($isIdLocale ? 'Satu profil, dua kanal' : 'One profile, two channels') }}
 </span>
 </span>
 <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 7px; background: #F2C230; color: #3A2A00">{{ $heroMockup['summarize_btn'] ?? ($isIdLocale ? 'Ringkas' : 'Summarize') }}</span>

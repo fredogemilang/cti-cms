@@ -244,12 +244,17 @@ class="kv-wa-widget-container"
                                                 $val = is_array($opt) ? ($opt['value'] ?? '') : $opt;
                                                 $lbl = is_array($opt) ? ($opt['label'] ?? $val) : $opt;
                                             @endphp
-                                            <option value="{{ $val }}">{{ $lbl }}</option>
+                                            <option value="{{ $val }}">{{ t('kouventa.' . $lbl, $lbl) }}</option>
                                         @endforeach
                                     </select>
                                 @elseif(in_array($field->type, ['gdpr', 'terms']))
                                     @php
                                         $consentText = $field->advanced_settings['consent_text'] ?? $label;
+                                        if (app()->getLocale() === 'id') {
+                                            $consentKey = 'kouventa.consent_whatsapp-chat';
+                                            $translatedConsent = t($consentKey, $consentText);
+                                            $consentText = $translatedConsent !== $consentKey ? $translatedConsent : t('kouventa.' . $consentText, $consentText);
+                                        }
                                     @endphp
                                     <div class="kv-wa-consent">
                                         <input id="wa-{{ $fieldId }}" 

@@ -330,7 +330,7 @@
                 </div>
                 <div style="flex: 1;">
                     <div style="font-weight: 700; color: #FFFFFF; font-size: 14px;">{{ t('kouventa.About us', 'About us') }}</div>
-                    <div style="font-size: 11px; color: #B9C6D3;">Mission, leadership, and milestones</div>
+                    <div style="font-size: 11px; color: #B9C6D3;">{{ t('kouventa.Mission, leadership, and milestones', 'Mission, leadership, and milestones') }}</div>
                 </div>
                 <span style="color: #B9C6D3;">→</span>
             </a>
@@ -342,7 +342,7 @@
                 </div>
                 <div style="flex: 1;">
                     <div style="font-weight: 700; color: #FFFFFF; font-size: 14px;">{{ t('kouventa.Blog', 'Blog') }}</div>
-                    <div style="font-size: 11px; color: #B9C6D3;">Articles, case studies & updates</div>
+                    <div style="font-size: 11px; color: #B9C6D3;">{{ t('kouventa.Articles, case studies & updates', 'Articles, case studies & updates') }}</div>
                 </div>
                 <span style="color: #B9C6D3;">→</span>
             </a>
@@ -356,14 +356,14 @@
                 </div>
                 <div style="flex: 1;">
                     <div style="font-weight: 700; color: #2BD46A; font-size: 14px;">{{ t('kouventa.Book a demo', 'Book a demo') }}</div>
-                    <div style="font-size: 11px; color: #B9C6D3;">Get in touch for enterprise consultation</div>
+                    <div style="font-size: 11px; color: #B9C6D3;">{{ t('kouventa.Get in touch for enterprise consultation', 'Get in touch for enterprise consultation') }}</div>
                 </div>
                 <span style="color: #2BD46A; font-weight: 700;">→</span>
             </a>
 
             <!-- Social Links -->
             <div class="kv-sheet-socials">
-                <span style="font-size: 12px; color: #B9C6D3;">Follow us</span>
+                <span style="font-size: 12px; color: #B9C6D3;">{{ t('kouventa.Follow us', 'Follow us') }}</span>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <a href="{{ $instagramUrl }}" target="_blank" rel="noopener" class="kv-social-btn">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>

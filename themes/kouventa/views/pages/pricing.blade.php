@@ -17,10 +17,10 @@
     
     // Bottom CTA setup
     $defaultCtaTitle = $isIdLocale
-        ? 'Siap melihat bagaimana tim Anda akan memakainya?'
+        ? 'Temukan Paket yang Tepat untuk Tim Anda'
         : 'Ready to see how your team would use it?';
     $defaultCtaSubtitle = $isIdLocale
-        ? 'Jadwalkan sesi kerja dengan tim solusi kami. Kami bantu memetakan use case Anda ke paket dan deployment yang tepat'
+        ? 'Diskusikan kebutuhan bisnis bersama tim solusi Kouventa dan temukan paket serta metode implementasi yang paling sesuai'
         : "Book a working session with our solution team. We'll map your use cases to the right tier and deployment";
 
     $ctaTitle = rtrim($sCta['title'] ?? $page?->block('cta_title', $defaultCtaTitle), '.');
@@ -35,8 +35,8 @@
     }
     $ctaSubtitle = rtrim($ctaSubtitle, '.');
 
-    $calcTitle = rtrim($sCalc['title'] ?? $page?->block('calc_title', $isIdLocale ? 'Estimasi biaya WhatsApp Anda' : 'Estimate your WhatsApp cost'), '.');
-    $calcSubtitle = rtrim($sCalc['subtitle'] ?? $page?->block('calc_subtitle', $isIdLocale ? 'Masukkan perkiraan percakapan bulanan Anda per kategori untuk melihat perkiraan biaya bulanan dan tahunan' : 'Enter your expected monthly conversations per category to see your estimated monthly and yearly cost'), '.');
+    $calcTitle = rtrim($sCalc['title'] ?? $page?->block('calc_title', $isIdLocale ? 'Hitung Estimasi Biaya WhatsApp Anda' : 'Estimate your WhatsApp cost'), '.');
+    $calcSubtitle = rtrim($sCalc['subtitle'] ?? $page?->block('calc_subtitle', $isIdLocale ? 'Masukkan perkiraan jumlah percakapan bulanan untuk setiap kategori dan lihat estimasi biaya per bulan maupun per tahun' : 'Enter your expected monthly conversations per category to see your estimated monthly and yearly cost'), '.');
     $calcRates = $sCalc['rates'] ?? ['mk' => 616, 'ut' => 375, 'au' => 375, 'sv' => 375];
     $calcFees = $sCalc['fees'] ?? ['starter_mau' => 3000, 'starter_fee' => 1499000, 'pro_mau' => 15000, 'pro_fee' => 4499000];
 
@@ -106,43 +106,43 @@
     $aiAddons = [
         [
             'en' => ['Customer Engagement platform', 'Add WhatsApp delivery channel with omnichannel inbox.'],
-            'id' => ['Platform Customer Engagement', 'Tambahkan channel WhatsApp dengan inbox omnichannel.'],
+            'id' => ['Customer Engagement Platform', 'Tambahkan WhatsApp sebagai kanal komunikasi, lengkap dengan omnichannel inbox untuk mengelola percakapan pelanggan.'],
         ],
         [
             'en' => ['Additional Task Force use case', 'Deploy more agentic workflows beyond your plan\'s included quota.'],
-            'id' => ['Tambahan use case Task Force', 'Jalankan lebih banyak workflow agentic di luar kuota paket Anda.'],
+            'id' => ['Additional Task Force Use Case', 'Perluas otomatisasi dengan menambahkan use case Agentic AI di luar kuota yang tersedia dalam paket Anda.'],
         ],
         [
             'en' => ['AI token pack', 'Additional token capacity for curated model usage.'],
-            'id' => ['Paket token AI', 'Tambahan kapasitas token untuk pemakaian model terkurasi.'],
+            'id' => ['AI Token Pack', 'Tambahkan kapasitas token AI untuk penggunaan model yang telah dikurasi.'],
         ],
         [
             'en' => ['API call token pack', 'Expand your monthly API call quota.'],
-            'id' => ['Paket token API call', 'Tambah kuota API call bulanan Anda.'],
+            'id' => ['API Call Token Pack', 'Tingkatkan kuota panggilan API bulanan sesuai kebutuhan bisnis.'],
         ],
         [
             'en' => ['Extended storage', 'Additional storage capacity for datasources and embeddings.'],
-            'id' => ['Tambahan storage', 'Tambahan kapasitas storage untuk sumber data dan embedding.'],
+            'id' => ['Extended Storage', 'Tambahkan kapasitas penyimpanan untuk sumber data dan embedding.'],
         ],
         [
             'en' => ['Extended data retention', 'Keep conversation history and audit logs beyond 365 days.'],
-            'id' => ['Tambahan masa simpan data', 'Simpan riwayat percakapan dan log audit lebih dari 365 hari.'],
+            'id' => ['Extended Data Retention', 'Perpanjang penyimpanan riwayat percakapan dan log audit melampaui 365 hari.'],
         ],
         [
             'en' => ['Golden 9×5 support', 'Extended business-hours support with change request tickets.'],
-            'id' => ['Dukungan Golden 9×5', 'Dukungan jam kerja yang lebih panjang dengan tiket change request.'],
+            'id' => ['Golden 9×5 Support', 'Dapatkan dukungan tambahan selama jam kerja, termasuk penanganan tiket permintaan perubahan.'],
         ],
         [
             'en' => ['Platinum 24×7 support', 'Round-the-clock coverage with prioritized change requests.'],
-            'id' => ['Dukungan Platinum 24×7', 'Dukungan 24 jam dengan change request yang diprioritaskan.'],
+            'id' => ['Platinum 24×7 Support', 'Nikmati dukungan sepanjang waktu dengan prioritas penanganan permintaan perubahan.'],
         ],
         [
             'en' => ['Training sessions', 'Guided onboarding for your team, online or in Jabodetabek.'],
-            'id' => ['Sesi pelatihan', 'Onboarding terpandu untuk tim Anda, online atau di Jabodetabek.'],
+            'id' => ['Training Sessions', 'Sesi pelatihan dan pendampingan bagi tim Anda, tersedia secara online maupun langsung di wilayah Jabodetabek.'],
         ],
         [
             'en' => ['Custom development', 'Custom APIs, dashboards, channels, or integrations.'],
-            'id' => ['Pengembangan khusus', 'API, dashboard, channel, atau integrasi khusus.'],
+            'id' => ['Custom Development', 'Kembangkan API, dashboard, kanal komunikasi, atau integrasi khusus sesuai kebutuhan perusahaan.'],
         ],
     ];
 
@@ -201,7 +201,7 @@
         @if(!empty($sHero['title']['prefix']) || !empty($sHero['title']['highlight']))
             {{ $sHero['title']['prefix'] ?? '' }} <span style="color: #67D175">{{ $sHero['title']['highlight'] ?? '' }}</span><br>{!! nl2br(e($sHero['title']['suffix'] ?? '')) !!}
         @elseif($isIdLocale)
-            AI yang Anda <span style="color: #67D175">kendalikan,</span><br>dengan harga sesuai<br>pertumbuhan Anda
+            Solusi AI Anda, <span style="color: #67D175">Pilihan Sesuai</span><br>Kebutuhan Anda
         @else
             Intelligence you <span style="color: #67D175">control,</span><br>priced for how you grow
         @endif
@@ -211,7 +211,7 @@
         @if(!empty($sHero['subtitle']))
             {!! nl2br(e($sHero['subtitle'])) !!}
         @elseif($isIdLocale)
-            Dua platform, masing-masing tiga paket. Mulai sesuai kondisi tim<br>Anda sekarang, lalu kembangkan tanpa perlu ganti vendor
+            Dua platform, masing-masing dengan tiga pilihan paket. Pilih sesuai kebutuhan dan tingkatkan kapasitas seiring perkembangan bisnis, tanpa perlu beralih ke vendor lain
         @else
             Two platforms, three tiers each. Start where your team is today, and<br>scale without switching vendors
         @endif
@@ -576,11 +576,11 @@
     <div style="display: flex; flex-direction: column; gap: 32px">
         <div style="display: flex; flex-direction: column; gap: 10px">
             <h2 style="margin: 0; font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; color: #0E1A24">
-                {{ $sAddons['title'] ?? t('kouventa.Extend your plan', $isIdLocale ? 'Perluas paket Anda' : 'Extend your plan') }}
+                {{ $sAddons['title'] ?? t('kouventa.Extend your plan', $isIdLocale ? 'Perluas Paket Sesuai Kebutuhan Anda' : 'Extend your plan') }}
             </h2>
             <p style="margin: 0; font-size: 16px; color: #4A5866"
-               x-text="product === 'ai' ? '{{ $sAddons['subtitle_ai'] ?? t('kouventa.Add capabilities as your AI adoption grows.', $isIdLocale ? 'Tambahkan kemampuan seiring adopsi AI Anda berkembang.' : 'Add capabilities as your AI adoption grows.') }}' : '{{ $sAddons['subtitle_ce'] ?? t('kouventa.Add capabilities as you need them, on any tier.', $isIdLocale ? 'Tambahkan kemampuan sesuai kebutuhan, di paket mana pun.' : 'Add capabilities as you need them, on any tier.') }}'">
-                {{ $sAddons['subtitle_ce'] ?? t('kouventa.Add capabilities as you need them, on any tier.', $isIdLocale ? 'Tambahkan kemampuan sesuai kebutuhan, di paket mana pun.' : 'Add capabilities as you need them, on any tier.') }}
+               x-text="product === 'ai' ? '{{ $sAddons['subtitle_ai'] ?? t('kouventa.Add capabilities as your AI adoption grows.', $isIdLocale ? 'Tambahkan fitur dan kapasitas seiring berkembangnya penggunaan AI di perusahaan Anda.' : 'Add capabilities as your AI adoption grows.') }}' : '{{ $sAddons['subtitle_ce'] ?? t('kouventa.Add capabilities as you need them, on any tier.', $isIdLocale ? 'Tambahkan fitur sesuai kebutuhan bisnis Anda, kapan pun diperlukan.' : 'Add capabilities as you need them, on any tier.') }}'">
+                {{ $sAddons['subtitle_ce'] ?? t('kouventa.Add capabilities as you need them, on any tier.', $isIdLocale ? 'Tambahkan fitur sesuai kebutuhan bisnis Anda, kapan pun diperlukan.' : 'Add capabilities as you need them, on any tier.') }}
             </p>
         </div>
 
@@ -664,7 +664,7 @@
         <div style="background: #FFFFFF; border: 1px solid #E3E8E6; border-radius: 24px; padding: 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start">
             <div style="display: flex; flex-direction: column; gap: 20px">
                 <div style="display: grid; grid-template-columns: minmax(0, 1fr) 24px 120px 24px minmax(0, 1fr); gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #6B7A88">
-                    <span>{{ t('kouventa.Conversations / month', 'Conversations / month') }}</span><span></span><span style="text-align: center">{{ t('kouventa.Rate (IDR)', 'Rate (IDR') }}</span><span></span><span style="text-align: right">{{ t('kouventa.Subtotal (IDR)', 'Subtotal (IDR') }}</span>
+                    <span>{{ t('kouventa.Conversations / month', 'Conversations / month') }}</span><span></span><span style="text-align: center">{{ t('kouventa.Rate (IDR)', 'Rate (IDR)') }}</span><span></span><span style="text-align: right">{{ t('kouventa.Subtotal (IDR)', 'Subtotal (IDR)') }}</span>
                 </div>
 
                 <!-- Marketing -->
