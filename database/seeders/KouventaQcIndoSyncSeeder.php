@@ -7,6 +7,7 @@ use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Page;
 use App\Models\PageBlock;
+use App\Models\SeoMeta;
 use App\Models\StringTranslation;
 use App\Models\StringTranslationKey;
 use Illuminate\Database\Seeder;
@@ -61,10 +62,14 @@ class KouventaQcIndoSyncSeeder extends Seeder
             'terms-conditions' => [
                 'slug' => 'terms-conditions',
                 'title' => 'Syarat & Ketentuan',
+                'meta_title' => 'Syarat & Ketentuan — Kouventa',
+                'meta_description' => 'Ketentuan layanan penggunaan platform Artificial Intelligence, Customer Engagement, dan solusi enterprise Kouventa.',
             ],
             'privacy-policy' => [
                 'slug' => 'privacy-policy',
                 'title' => 'Kebijakan Privasi',
+                'meta_title' => 'Kebijakan Privasi — Kouventa',
+                'meta_description' => 'Kebijakan privasi Kouventa mengenai pengelolaan data pribadi, keamanan informasi, dan penggunaan kanal komunikasi resmi.',
             ],
         ];
 
@@ -72,11 +77,35 @@ class KouventaQcIndoSyncSeeder extends Seeder
             $page = Page::where('slug', $slug)->first();
             if (! $page) continue;
 
+            $seoTitle = $idTrans['meta_title'] ?? $idTrans['title'];
+            $seoDesc = $idTrans['meta_description'] ?? '';
+
             $translations = is_array($page->translations) ? $page->translations : [];
             $existingId = is_array($translations['id'] ?? null) ? $translations['id'] : [];
-            $translations['id'] = array_merge($existingId, $idTrans);
+            $translations['id'] = array_merge($existingId, $idTrans, [
+                'seo' => [
+                    'title' => $seoTitle,
+                    'description' => $seoDesc,
+                    'meta_title' => $seoTitle,
+                    'meta_description' => $seoDesc,
+                ],
+            ]);
             $page->translations = $translations;
             $page->save();
+
+            SeoMeta::updateOrCreate(
+                [
+                    'seoable_type' => Page::class,
+                    'seoable_id' => $page->id,
+                    'locale' => 'id',
+                ],
+                [
+                    'title' => $seoTitle,
+                    'description' => $seoDesc,
+                    'og_title' => $seoTitle,
+                    'og_description' => $seoDesc,
+                ]
+            );
         }
     }
 
@@ -2372,10 +2401,36 @@ Maksimalkan berbagai proses bisnis dengan satu platform AI enterprise yang beker
             $kp = KouventaPage::where('slug', $slug)->first();
             if (! $kp) continue;
 
+            $seoSec = is_array($idPayload['sections']['seo'] ?? null) ? $idPayload['sections']['seo'] : [];
+            $seoTitle = $seoSec['meta_title'] ?? ($idPayload['title'] ?? '');
+            $seoDesc = $seoSec['meta_description'] ?? '';
+
+            $idPayload['seo'] = [
+                'title' => $seoTitle,
+                'description' => $seoDesc,
+                'meta_title' => $seoTitle,
+                'meta_description' => $seoDesc,
+                'keywords' => $seoSec['keywords'] ?? '',
+            ];
+
             $translations = is_array($kp->translations) ? $kp->translations : [];
             $translations['id'] = $idPayload;
             $kp->translations = $translations;
             $kp->save();
+
+            SeoMeta::updateOrCreate(
+                [
+                    'seoable_type' => KouventaPage::class,
+                    'seoable_id' => $kp->id,
+                    'locale' => 'id',
+                ],
+                [
+                    'title' => $seoTitle,
+                    'description' => $seoDesc,
+                    'og_title' => $seoTitle,
+                    'og_description' => $seoDesc,
+                ]
+            );
         }
     }
 
