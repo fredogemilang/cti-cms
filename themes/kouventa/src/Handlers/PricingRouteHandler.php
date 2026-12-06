@@ -161,33 +161,53 @@ class PricingRouteHandler
             }]);
         }
 
-        // Build virtual Page for SEO injection and Breadcrumbs
+        // Build virtual Page for SEO injection and Breadcrumbs while preserving translated sections
         $virtualPage = clone $basePage;
         $virtualPage->id = null;
         $virtualPage->exists = false;
-        $virtualPage->title = $matchedConfig['title'][$currentLocale] ?? $matchedConfig['title']['en'];
-        $virtualPage->excerpt = $matchedConfig['description'][$currentLocale] ?? $matchedConfig['description']['en'];
-        if (isset($virtualPage->seo) && is_array($virtualPage->seo)) {
-            $virtualPage->seo = array_merge($virtualPage->seo, [
-                'title' => $matchedConfig['title'][$currentLocale] ?? $matchedConfig['title']['en'],
-                'description' => $matchedConfig['description'][$currentLocale] ?? $matchedConfig['description']['en'],
-            ]);
-        }
+
+        $enTitle = $matchedConfig['title']['en'];
+        $idTitle = $matchedConfig['title']['id'];
+        $enDesc = $matchedConfig['description']['en'];
+        $idDesc = $matchedConfig['description']['id'];
+
+        $virtualPage->title = $matchedConfig['title'][$currentLocale] ?? $enTitle;
+        $virtualPage->excerpt = $matchedConfig['description'][$currentLocale] ?? $enDesc;
         $virtualPage->slug = "pricing/{$canonicalSlug}";
-        $virtualPage->translations = [
-            'title' => [
-                'en' => $matchedConfig['title']['en'],
-                'id' => $matchedConfig['title']['id'],
-            ],
-            'slug' => [
-                'en' => "pricing/{$matchedConfig['slugs']['en']}",
-                'id' => "pricing/{$matchedConfig['slugs']['id']}",
-            ],
-            'excerpt' => [
-                'en' => $matchedConfig['description']['en'],
-                'id' => $matchedConfig['description']['id'],
-            ],
-        ];
+
+        $rawSeo = method_exists($basePage, 'getRawAttribute') ? ($basePage->getRawAttribute('seo') ?? []) : [];
+        if (is_array($rawSeo)) {
+            $virtualPage->setAttribute('seo', array_merge($rawSeo, [
+                'title' => $matchedConfig['title'][$currentLocale] ?? $enTitle,
+                'description' => $matchedConfig['description'][$currentLocale] ?? $enDesc,
+                'meta_title' => $matchedConfig['title'][$currentLocale] ?? $enTitle,
+                'meta_description' => $matchedConfig['description'][$currentLocale] ?? $enDesc,
+            ]));
+        }
+
+        $existingTranslations = is_array($basePage->translations) ? $basePage->translations : [];
+        $enTranslations = is_array($existingTranslations['en'] ?? null) ? $existingTranslations['en'] : [];
+        $idTranslations = is_array($existingTranslations['id'] ?? null) ? $existingTranslations['id'] : [];
+        $idSeo = is_array($idTranslations['seo'] ?? null) ? $idTranslations['seo'] : [];
+
+        $virtualPage->translations = array_merge($existingTranslations, [
+            'en' => array_merge($enTranslations, [
+                'title' => $enTitle,
+                'slug' => "pricing/{$matchedConfig['slugs']['en']}",
+                'excerpt' => $enDesc,
+            ]),
+            'id' => array_merge($idTranslations, [
+                'title' => $idTitle,
+                'slug' => "pricing/{$matchedConfig['slugs']['id']}",
+                'excerpt' => $idDesc,
+                'seo' => array_merge($idSeo, [
+                    'title' => $idTitle,
+                    'description' => $idDesc,
+                    'meta_title' => $idTitle,
+                    'meta_description' => $idDesc,
+                ]),
+            ]),
+        ]);
 
         View::share('page', $virtualPage);
         $request->attributes->set('page', $virtualPage);

@@ -318,7 +318,7 @@
 
                         <h2 id="komunikasi-whatsapp">2. Komunikasi melalui WhatsApp Business & Kouventa</h2>
                         <p>Kami menggunakan <strong>Kouventa</strong>—sebuah platform Customer Engagement dan Enterprise AI terintegrasi resmi berbasis Meta WhatsApp Business API—untuk memperlancar dan meningkatkan kualitas komunikasi dengan klien dan prospek.</p>
-                        <p>Saluran WhatsApp Business memungkinkan kami untuk mengelola pertanyaan secara efisien, memberikan respons interaktif tepat waktu, dan memfasilitasi demo produk. Penggunaan saluran komunikasi ini sepenuhnya bersifat sukarela; Anda tetap dapat menghubungi kami melalui formulir web, telepon kantor, atau email resmi kami.</p>
+                        <p>Kanal WhatsApp Business memungkinkan kami untuk mengelola pertanyaan secara efisien, memberikan respons interaktif tepat waktu, dan memfasilitasi demo produk. Penggunaan kanal komunikasi ini sepenuhnya bersifat sukarela; Anda tetap dapat menghubungi kami melalui formulir web, telepon kantor, atau email resmi kami.</p>
 
                         <h2 id="data-dikumpulkan">3. Data Pribadi yang Kami Kumpulkan</h2>
                         <p>Saat Anda berinteraksi dengan situs web atau layanan Kouventa, kami dapat mengumpulkan kategori data berikut:</p>
@@ -330,7 +330,7 @@
                         </ul>
 
                         <h2 id="metode-pengumpulan">4. Metode Pengumpulan Data</h2>
-                        <p>Kami memperoleh data pribadi melalui saluran-saluran berikut:</p>
+                        <p>Kami memperoleh data pribadi melalui kanal-kanal berikut:</p>
                         <ul>
                             <li><strong>Komunikasi Sukarela:</strong> Data yang Anda berikan secara sadar saat mengisi formulir <em>Book a Demo</em>, konsultasi harga, berlangganan wawasan (newsletter), atau mengirimkan pesan WhatsApp.</li>
                             <li><strong>Proses Otomatis & Kuki:</strong> Melalui kuki (cookies) dan tag analitik lokal untuk memantau performa situs dan memfasilitasi interaksi antarmuka yang cepat dan responsif.</li>
@@ -350,7 +350,7 @@
                         <p>Keamanan informasi adalah pilar utama kami. PT Helios Informatika Nusantara telah menerapkan Sistem Manajemen Keamanan Informasi bersertifikasi <strong>ISO/IEC 27001</strong> dan terdaftar secara resmi di Kementerian Komunikasi dan Digital (Kominfo).</p>
                         <p>Langkah-langkah pengamanan mencakup:</p>
                         <ul>
-                            <li><strong>Enkripsi End-to-End:</strong> Pesan yang dikirimkan melalui saluran WhatsApp dienkripsi dari ujung ke ujung oleh protokol WhatsApp.</li>
+                            <li><strong>Enkripsi End-to-End:</strong> Pesan yang dikirimkan melalui kanal WhatsApp dienkripsi dari ujung ke ujung oleh protokol WhatsApp.</li>
                             <li><strong>Enkripsi In-Transit & At-Rest:</strong> Seluruh transmisi data dienkripsi dengan protokol TLS 1.3 dan data tersimpan dienkripsi dengan standar AES-256.</li>
                             <li><strong>Kontrol Akses Ketat:</strong> Akses ke basis data hanya diberikan kepada personel berwenang berdasarkan prinsip hak akses terendah (least-privilege).</li>
                             <li><strong>Uji Penetrasi & Audit Rutin:</strong> Pemindaian kerentanan berkala untuk memastikan perlindungan dari potensi ancaman siber.</li>

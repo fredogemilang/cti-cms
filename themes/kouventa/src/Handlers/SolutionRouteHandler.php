@@ -258,33 +258,8 @@ class SolutionRouteHandler
             }]);
         }
 
-        // Build virtual Page for SEO injection and Breadcrumbs
-        $virtualPage = clone $basePage;
-        $virtualPage->id = null;
-        $virtualPage->exists = false;
-        $virtualPage->title = $matchedConfig['title'][$currentLocale] ?? $matchedConfig['title']['en'];
-        $virtualPage->excerpt = $matchedConfig['description'][$currentLocale] ?? $matchedConfig['description']['en'];
-        if (isset($virtualPage->seo) && is_array($virtualPage->seo)) {
-            $virtualPage->seo = array_merge($virtualPage->seo, [
-                'title' => $matchedConfig['title'][$currentLocale] ?? $matchedConfig['title']['en'],
-                'description' => $matchedConfig['description'][$currentLocale] ?? $matchedConfig['description']['en'],
-            ]);
-        }
-        $virtualPage->slug = "solutions/ai/{$canonicalSlug}";
-        $virtualPage->translations = [
-            'title' => [
-                'en' => $matchedConfig['title']['en'],
-                'id' => $matchedConfig['title']['id'],
-            ],
-            'slug' => [
-                'en' => "solutions/ai/{$matchedConfig['slugs']['en']}",
-                'id' => "solutions/ai/{$matchedConfig['slugs']['id']}",
-            ],
-            'excerpt' => [
-                'en' => $matchedConfig['description']['en'],
-                'id' => $matchedConfig['description']['id'],
-            ],
-        ];
+        // Build virtual Page for SEO injection and Breadcrumbs while preserving translated sections
+        $virtualPage = $this->buildVirtualPage($basePage, 'solutions/ai', $canonicalSlug, $matchedConfig, $currentLocale);
 
         View::share('page', $virtualPage);
         $request->attributes->set('page', $virtualPage);
@@ -351,33 +326,8 @@ class SolutionRouteHandler
             }]);
         }
 
-        // Build virtual Page for SEO injection and Breadcrumbs
-        $virtualPage = clone $basePage;
-        $virtualPage->id = null;
-        $virtualPage->exists = false;
-        $virtualPage->title = $matchedConfig['title'][$currentLocale] ?? $matchedConfig['title']['en'];
-        $virtualPage->excerpt = $matchedConfig['description'][$currentLocale] ?? $matchedConfig['description']['en'];
-        if (isset($virtualPage->seo) && is_array($virtualPage->seo)) {
-            $virtualPage->seo = array_merge($virtualPage->seo, [
-                'title' => $matchedConfig['title'][$currentLocale] ?? $matchedConfig['title']['en'],
-                'description' => $matchedConfig['description'][$currentLocale] ?? $matchedConfig['description']['en'],
-            ]);
-        }
-        $virtualPage->slug = "solutions/customer-engagement/{$canonicalSlug}";
-        $virtualPage->translations = [
-            'title' => [
-                'en' => $matchedConfig['title']['en'],
-                'id' => $matchedConfig['title']['id'],
-            ],
-            'slug' => [
-                'en' => "solutions/customer-engagement/{$matchedConfig['slugs']['en']}",
-                'id' => "solutions/customer-engagement/{$matchedConfig['slugs']['id']}",
-            ],
-            'excerpt' => [
-                'en' => $matchedConfig['description']['en'],
-                'id' => $matchedConfig['description']['id'],
-            ],
-        ];
+        // Build virtual Page for SEO injection and Breadcrumbs while preserving translated sections
+        $virtualPage = $this->buildVirtualPage($basePage, 'solutions/customer-engagement', $canonicalSlug, $matchedConfig, $currentLocale);
 
         View::share('page', $virtualPage);
         $request->attributes->set('page', $virtualPage);
@@ -389,6 +339,61 @@ class SolutionRouteHandler
             'initialCase' => $matchedConfig['case'],
             'activeSlug' => $canonicalSlug,
         ]);
+    }
+
+    /**
+     * Clone base page into a virtual page for SEO/breadcrumbs while keeping locale-keyed translated sections.
+     */
+    protected function buildVirtualPage(object $basePage, string $baseSlug, string $canonicalSlug, array $matchedConfig, string $currentLocale): object
+    {
+        $virtualPage = clone $basePage;
+        $virtualPage->id = null;
+        $virtualPage->exists = false;
+
+        $enTitle = $matchedConfig['title']['en'];
+        $idTitle = $matchedConfig['title']['id'];
+        $enDesc = $matchedConfig['description']['en'];
+        $idDesc = $matchedConfig['description']['id'];
+
+        $virtualPage->title = $matchedConfig['title'][$currentLocale] ?? $enTitle;
+        $virtualPage->excerpt = $matchedConfig['description'][$currentLocale] ?? $enDesc;
+        $virtualPage->slug = "{$baseSlug}/{$canonicalSlug}";
+
+        $rawSeo = method_exists($basePage, 'getRawAttribute') ? ($basePage->getRawAttribute('seo') ?? []) : [];
+        if (is_array($rawSeo)) {
+            $virtualPage->setAttribute('seo', array_merge($rawSeo, [
+                'title' => $matchedConfig['title'][$currentLocale] ?? $enTitle,
+                'description' => $matchedConfig['description'][$currentLocale] ?? $enDesc,
+                'meta_title' => $matchedConfig['title'][$currentLocale] ?? $enTitle,
+                'meta_description' => $matchedConfig['description'][$currentLocale] ?? $enDesc,
+            ]));
+        }
+
+        $existingTranslations = is_array($basePage->translations) ? $basePage->translations : [];
+        $enTranslations = is_array($existingTranslations['en'] ?? null) ? $existingTranslations['en'] : [];
+        $idTranslations = is_array($existingTranslations['id'] ?? null) ? $existingTranslations['id'] : [];
+        $idSeo = is_array($idTranslations['seo'] ?? null) ? $idTranslations['seo'] : [];
+
+        $virtualPage->translations = array_merge($existingTranslations, [
+            'en' => array_merge($enTranslations, [
+                'title' => $enTitle,
+                'slug' => "{$baseSlug}/{$matchedConfig['slugs']['en']}",
+                'excerpt' => $enDesc,
+            ]),
+            'id' => array_merge($idTranslations, [
+                'title' => $idTitle,
+                'slug' => "{$baseSlug}/{$matchedConfig['slugs']['id']}",
+                'excerpt' => $idDesc,
+                'seo' => array_merge($idSeo, [
+                    'title' => $idTitle,
+                    'description' => $idDesc,
+                    'meta_title' => $idTitle,
+                    'meta_description' => $idDesc,
+                ]),
+            ]),
+        ]);
+
+        return $virtualPage;
     }
 
     /**
