@@ -117,31 +117,45 @@
                 $barColor = $isOrange ? '#ED7F22' : '#04B1C7';
                 $iconBg = $isOrange ? 'bg-[#ED7F22]/10' : 'bg-[#04B1C7]/10';
                 $hoverShadow = $isOrange ? 'hover:shadow-[0_14px_34px_rgba(237,127,34,0.14)]' : 'hover:shadow-[0_14px_34px_rgba(4,177,199,0.14)]';
+                $isSpanFull = $loop->last && count($whyCards) % 2 === 1;
               @endphp
               <div @class([
-                  'alliance-why-card min-h-[205px] rounded-[20px] p-[10px] bg-white/80 border border-[#E4EBFA] hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex',
+                  'alliance-why-card rounded-[20px] p-[10px] bg-white/80 border border-[#E4EBFA] hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex',
                   $hoverShadow,
-                  'sm:col-span-2' => $loop->last && count($whyCards) % 2 === 1,
+                  $isSpanFull ? 'sm:col-span-2 min-h-[137px]' : 'min-h-[205px]',
               ])>
-                <div class="w-full flex-1 rounded-[10px] border border-white p-[21px] pb-[26px] bg-gradient-to-b from-[#F0F5FF] to-white to-[54%] relative overflow-hidden flex flex-col justify-between gap-[18px] text-left">
+                <div class="w-full flex-1 rounded-[10px] border border-white p-[21px] {{ $isSpanFull ? 'pb-[28px]' : 'pb-[26px]' }} bg-gradient-to-b from-[#F0F5FF] to-white to-[54%] relative overflow-hidden flex flex-col justify-center text-left">
                   <img src="{{ theme_asset('images/alliances/card-arc-top.svg') }}" alt="" class="absolute left-1/2 -translate-x-1/2 -top-[215px] w-[413px] max-w-none -scale-y-100 pointer-events-none select-none opacity-80" />
 
-                  <div class="relative z-10 flex items-center gap-[18px]">
-                    <div class="w-[64px] h-[64px] rounded-full bg-white p-[7px] shadow-[0_7px_16px_rgba(170,186,213,0.25)] flex items-center justify-center shrink-0">
+                  <div @class([
+                      'relative z-10 w-full grid grid-cols-[64px_1fr] gap-x-[18px] items-center',
+                      $isSpanFull ? 'gap-y-[8px] sm:gap-x-[21px]' : 'flex-1 content-between gap-y-[18px]',
+                  ])>
+                    <div @class([
+                        'w-[64px] h-[64px] rounded-full bg-white p-[7px] shadow-[0_7px_16px_rgba(170,186,213,0.25)] flex items-center justify-center shrink-0',
+                        'row-span-2 self-center' => $isSpanFull,
+                    ])>
                       <div class="w-full h-full rounded-full {{ $iconBg }} flex items-center justify-center p-2">
                         @if(!empty($wCard['icon']))
-                          <x-image :src="$wCard['icon']" :alt="$wCard['title'] ?? ''" sizes="32px" :placeholder="false" class="w-[30px] h-[30px] object-contain" />
+                          <x-image :src="$wCard['icon']" :alt="$wCard['title'] ?? ''" sizes="34px" :placeholder="false" class="w-[32px] h-[32px] object-contain" />
                         @endif
                       </div>
                     </div>
-                    <h3 class="text-base font-bold leading-snug text-black flex-1">
+
+                    <h3 @class([
+                        'text-base font-bold leading-snug text-black',
+                        'self-end' => $isSpanFull,
+                    ])>
                       {{ $wCard['title'] ?? '' }}
                     </h3>
-                  </div>
 
-                  <p class="relative z-10 text-[13px] font-normal leading-[18px] text-black">
-                    {{ $wCard['description'] ?? '' }}
-                  </p>
+                    <p @class([
+                        'text-[13px] font-normal leading-[18px] text-black',
+                        $isSpanFull ? 'self-start' : 'col-span-2 self-end',
+                    ])>
+                      {{ $wCard['description'] ?? '' }}
+                    </p>
+                  </div>
 
                   <div class="absolute bottom-0 inset-x-0 h-[7px]" style="background-color: {{ $barColor }};"></div>
                 </div>
