@@ -225,12 +225,12 @@
                     @endif
                   </div>
 
-                  <div class="w-full text-left text-[13px] leading-[18px] text-black">
+                  <div class="w-full text-left flex flex-col gap-1.5 text-[13px] leading-[18px] text-black">
                     @if(!empty($story['partner_name']))
-                      <span class="font-bold">{{ $story['partner_name'] }}</span>
+                      <h3 class="font-bold text-[13.5px] leading-[19px]">{{ $story['partner_name'] }}</h3>
                     @endif
                     @if(!empty($story['summary']))
-                      <span class="font-normal"> {{ $story['summary'] }}</span>
+                      <p class="font-normal">{{ $story['summary'] }}</p>
                     @endif
                   </div>
                 </div>
@@ -305,7 +305,7 @@
           $iconBg = $isOrange ? 'bg-[#ED7F22]/10' : 'bg-[#04B1C7]/10';
           $hoverShadow = $isOrange ? 'hover:shadow-[0_16px_36px_rgba(237,127,34,0.16)]' : 'hover:shadow-[0_16px_36px_rgba(4,177,199,0.16)]';
         @endphp
-        <div class="partner-grow-card w-full sm:w-[240px] h-[290px] rounded-[20px] p-[10px] bg-black/[0.02] border border-white shadow-[0_12px_28px_rgba(188,196,215,0.22)] {{ $hoverShadow }} hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex flex-col group">
+        <div class="partner-grow-card w-full sm:w-[240px] min-h-[308px] sm:h-[308px] rounded-[20px] p-[10px] bg-black/[0.02] border border-white shadow-[0_12px_28px_rgba(188,196,215,0.22)] {{ $hoverShadow }} hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex flex-col group">
           <div class="w-full flex-1 rounded-[10px] p-[21px] bg-gradient-to-b from-white from-[46%] to-[#F0F5FF] relative overflow-hidden flex flex-col items-center text-center gap-[10px]">
             <div class="absolute top-0 inset-x-0 h-[7px]" style="background-color: {{ $barColor }};"></div>
 
@@ -317,7 +317,7 @@
             </p>
 
             <!-- Floating Circular Icon Badge -->
-            <div class="absolute left-1/2 -translate-x-1/2 top-[151px] z-20 w-[64px] h-[64px] rounded-full bg-white p-[7px] shadow-[0_7px_14px_rgba(170,186,213,0.28)] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+            <div class="absolute left-1/2 -translate-x-1/2 top-[168px] z-20 w-[64px] h-[64px] rounded-full bg-white p-[7px] shadow-[0_7px_14px_rgba(170,186,213,0.28)] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
               <div class="w-full h-full rounded-full {{ $iconBg }} flex items-center justify-center p-2">
                 @if(!empty($gCard['icon']))
                   <x-image :src="$gCard['icon']" :alt="$gCard['title'] ?? 'Program Pillar'" sizes="32px" :placeholder="false" class="w-[28px] h-[28px] object-contain" />
@@ -326,7 +326,7 @@
             </div>
 
             <!-- Bottom Curved Lines -->
-            <img src="{{ theme_asset('images/why-card-arcs.svg') }}" alt="" class="absolute left-1/2 -translate-x-1/2 top-[181px] w-[383px] max-w-none pointer-events-none select-none z-10 opacity-90" />
+            <img src="{{ theme_asset('images/why-card-arcs.svg') }}" alt="" class="absolute left-1/2 -translate-x-1/2 top-[198px] w-[383px] max-w-none pointer-events-none select-none z-10 opacity-90" />
           </div>
         </div>
       @endforeach
