@@ -2,15 +2,15 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Admin\Concerns\InteractsWithMediaModal;
 use App\Models\Media;
-use App\Services\MediaService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class TiptapMediaPicker extends Component
 {
-    use WithFileUploads, WithPagination;
+    use InteractsWithMediaModal, WithFileUploads, WithPagination;
 
     // Modal state
     public bool $showModal = false;
@@ -26,8 +26,12 @@ class TiptapMediaPicker extends Component
 
     public ?array $selectedMedia = null;
 
+    public array $selectedMediaIds = [];
+
     // Upload state
     public $uploadFile = null;
+
+    public array $uploadFiles = [];
 
     public bool $uploading = false;
 
@@ -52,8 +56,11 @@ class TiptapMediaPicker extends Component
         $this->showModal = true;
         $this->activeTab = 'library';
         $this->search = '';
+        $this->resetPage();
         $this->selectedMediaId = null;
+        $this->selectedMediaIds = [];
         $this->selectedMedia = null;
+        $this->loadInspectorFromMediaId(null);
         $this->requestingField = $field;
     }
 
@@ -65,24 +72,27 @@ class TiptapMediaPicker extends Component
     public function closeModal()
     {
         $this->showModal = false;
-        $this->reset(['uploadFile', 'uploading', 'selectedMediaId', 'selectedMedia']);
+        $this->reset([
+            'uploadFile',
+            'uploadFiles',
+            'uploading',
+            'selectedMediaId',
+            'selectedMediaIds',
+            'selectedMedia',
+            'selectedMediaDetails',
+            'detailAltText',
+            'detailTitle',
+            'detailDescription',
+            'detailsSaved',
+        ]);
     }
 
     public function selectMedia(int $mediaId)
     {
-        $media = Media::find($mediaId);
-        if ($media) {
-            $this->selectedMediaId = $mediaId;
-            $this->selectedMedia = [
-                'id' => $media->id,
-                'path' => $media->path,
-                'webp_path' => $media->webp_path,
-                'url' => $media->url,
-                'webp_url' => $media->webp_url,
-                'original_filename' => $media->original_filename,
-                'alt_text' => $media->alt_text,
-            ];
-        }
+        $this->selectedMediaIds = [$mediaId];
+        $this->selectedMediaId = $mediaId;
+        $this->loadInspectorFromMediaId($mediaId);
+        $this->selectedMedia = $this->selectedMediaDetails;
     }
 
     public function confirmSelection()
@@ -108,57 +118,35 @@ class TiptapMediaPicker extends Component
         $this->closeModal();
     }
 
+    public function updatedUploadFiles(): void
+    {
+        if (! empty($this->uploadFiles)) {
+            $this->uploadAndSelect();
+        }
+    }
+
+    public function updatedUploadFile(): void
+    {
+        if ($this->uploadFile) {
+            $this->uploadAndSelect();
+        }
+    }
+
     public function uploadAndSelect()
     {
-        if (! $this->uploadFile) {
-            session()->flash('tiptap-picker-error', 'Please select a file to upload.');
-
-            return;
+        $filesToUpload = [];
+        if (! empty($this->uploadFiles)) {
+            $filesToUpload = is_array($this->uploadFiles) ? $this->uploadFiles : [$this->uploadFiles];
+        } elseif ($this->uploadFile) {
+            $filesToUpload = [$this->uploadFile];
         }
 
-        if (! auth()->user()->can('media.upload')) {
-            session()->flash('tiptap-picker-error', 'You do not have permission to upload media.');
-
-            return;
-        }
-
-        $this->validate([
-            'uploadFile' => 'file|max:10240|mimes:jpg,jpeg,png,gif,webp,svg',
-        ]);
-
-        $this->uploading = true;
-
-        try {
-            $mediaService = app(MediaService::class);
-            $media = $mediaService->upload($this->uploadFile);
-
-            // Auto-select the uploaded media
-            $this->selectedMediaId = $media->id;
-            $this->selectedMedia = [
-                'id' => $media->id,
-                'path' => $media->path,
-                'webp_path' => $media->webp_path,
-                'url' => $media->url,
-                'webp_url' => $media->webp_url,
-                'original_filename' => $media->original_filename,
-                'alt_text' => $media->alt_text,
-            ];
-
-            // Switch to library tab to show selection
-            $this->activeTab = 'library';
-            $this->reset(['uploadFile', 'uploading']);
-
-            session()->flash('tiptap-picker-success', 'File uploaded successfully.');
-        } catch (\Exception $e) {
-            \Log::error('TipTap media picker upload error: '.$e->getMessage());
-            session()->flash('tiptap-picker-error', 'Upload failed: '.$e->getMessage());
-            $this->uploading = false;
-        }
+        $this->processImmediateUpload($filesToUpload, 'jpg,jpeg,png,gif,webp,svg', false);
     }
 
     public function clearUpload()
     {
-        $this->reset(['uploadFile', 'uploading']);
+        $this->reset(['uploadFile', 'uploadFiles', 'uploading']);
     }
 
     public function updatingSearch()
@@ -182,13 +170,14 @@ class TiptapMediaPicker extends Component
             });
         }
 
-        return $query->orderBy('created_at', 'desc')->paginate(18);
+        return $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(24);
     }
 
     public function render()
     {
         return view('livewire.admin.media-picker', [
             'mediaItems' => $this->media,
+            'isTiptap' => true,
         ]);
     }
 }
