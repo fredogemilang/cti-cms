@@ -1,0 +1,26 @@
+{
+    "name": "Partner Success Stories",
+    "slug": "partner-stories",
+    "version": "1.0.0",
+    "description": "Manage YouTube-backed Partner Success Stories displayed on the Partner Program page, pulling thumbnails into Media Library with Read More links pointing to YouTube.",
+    "author": "CSI",
+    "namespace": "Plugins\\PartnerStories",
+    "provider": "Plugins\\PartnerStories\\Providers\\PartnerStoriesServiceProvider",
+    "permissions": {
+        "resources": [
+            {
+                "module": "partner-stories",
+                "actions": [
+                    "view",
+                    "edit"
+                ],
+                "icon": "smart_display",
+                "description": "Manage Partner Success Stories & YouTube Links"
+            }
+        ]
+    },
+    "requires": {
+        "php": ">=8.2",
+        "cms": ">=1.0"
+    }
+}
