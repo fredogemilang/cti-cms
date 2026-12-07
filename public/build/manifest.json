@@ -173,7 +173,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-DK5CXwXP.css",
+    "file": "assets/app-B4e6TKB2.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -188,7 +188,7 @@
     "isEntry": true
   },
   "themes/csi/assets/css/theme.css": {
-    "file": "assets/theme-jr3O49Bz.css",
+    "file": "assets/theme-BxW67wSz.css",
     "src": "themes/csi/assets/css/theme.css",
     "isEntry": true,
     "name": "theme",

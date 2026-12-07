@@ -38,6 +38,16 @@
     }
 
     $defaultTabKey = $solutionsTabs[0]['tab_key'] ?? 'default';
+
+    $brandLogoData = ! empty($brandLogo) ? app(\App\Services\ResponsiveImageService::class)->build($brandLogo, 'md', '220px') : [];
+    $brandW = (int) ($brandLogoData['width'] ?? 0);
+    $brandH = (int) ($brandLogoData['height'] ?? 0);
+    $brandRatio = ($brandW > 0 && $brandH > 0) ? ($brandW / $brandH) : null;
+    $brandLogoHeightClass = match (true) {
+        $brandRatio !== null && $brandRatio < 2.2 => 'h-[44px]',
+        $brandRatio !== null && $brandRatio < 3.6 => 'h-[36px]',
+        default => 'h-[30px]',
+    };
 @endphp
 
 <!-- ========================================================================= -->
@@ -58,8 +68,8 @@
         <!-- Left Brand Identity & Pitch -->
         <div id="alliance-hero-text" class="lg:col-span-6 flex flex-col gap-[18px] items-start text-left py-[10px]">
           @if(!empty($brandLogo))
-            <div class="h-[29px] flex items-center">
-              <x-image :src="$brandLogo" :alt="$entryTitle" loading="eager" sizes="180px" :placeholder="false" class="h-[29px] w-auto max-w-[180px] object-contain" />
+            <div class="min-h-[30px] flex items-center">
+              <x-image :src="$brandLogo" :alt="$entryTitle" loading="eager" sizes="220px" :placeholder="false" class="{{ $brandLogoHeightClass }} w-auto max-w-[220px] object-contain" />
             </div>
           @else
             <span class="text-xl font-bold text-black">{{ $entryTitle }}</span>
@@ -107,8 +117,8 @@
           </h2>
         @endif
 
-        <div class="flex flex-col lg:flex-row gap-[21px] items-stretch">
-          <!-- Left 2x2 Feature Cards Grid -->
+        <div class="flex flex-col lg:flex-row gap-[21px] items-start">
+          <!-- Left Feature Cards Grid -->
           @if(!empty($whyCards))
           <div class="w-full lg:w-[60%] max-w-[715px] grid grid-cols-1 sm:grid-cols-2 gap-[12px]">
             @foreach($whyCards as $idx => $wCard)
@@ -124,12 +134,15 @@
                   $hoverShadow,
                   $isSpanFull ? 'sm:col-span-2 min-h-[137px]' : 'min-h-[205px]',
               ])>
-                <div class="w-full flex-1 rounded-[10px] border border-white p-[21px] {{ $isSpanFull ? 'pb-[28px]' : 'pb-[26px]' }} bg-gradient-to-b from-[#F0F5FF] to-white to-[54%] relative overflow-hidden flex flex-col justify-center text-left">
+                <div @class([
+                    'w-full flex-1 rounded-[10px] border border-white p-[21px] bg-gradient-to-b from-[#F0F5FF] to-white to-[54%] relative overflow-hidden flex flex-col text-left',
+                    $isSpanFull ? 'pb-[28px] justify-center' : 'pb-[26px] justify-start',
+                ])>
                   <img src="{{ theme_asset('images/alliances/card-arc-top.svg') }}" alt="" class="absolute left-1/2 -translate-x-1/2 -top-[215px] w-[413px] max-w-none -scale-y-100 pointer-events-none select-none opacity-80" />
 
                   <div @class([
-                      'relative z-10 w-full grid grid-cols-[64px_1fr] gap-x-[18px] items-center',
-                      $isSpanFull ? 'gap-y-[8px] sm:gap-x-[21px]' : 'flex-1 content-between gap-y-[18px]',
+                      'relative z-10 w-full grid grid-cols-[64px_1fr] gap-x-[18px]',
+                      $isSpanFull ? 'items-center gap-y-[8px] sm:gap-x-[21px]' : 'items-center content-start gap-y-[18px]',
                   ])>
                     <div @class([
                         'w-[64px] h-[64px] rounded-full bg-white p-[7px] shadow-[0_7px_16px_rgba(170,186,213,0.25)] flex items-center justify-center shrink-0',
@@ -151,7 +164,7 @@
 
                     <p @class([
                         'text-[13px] font-normal leading-[18px] text-black',
-                        $isSpanFull ? 'self-start' : 'col-span-2 self-end',
+                        $isSpanFull ? 'self-start' : 'col-span-2 self-start',
                     ])>
                       {{ $wCard['description'] ?? '' }}
                     </p>
@@ -165,11 +178,11 @@
           @endif
 
           <!-- Divider Line -->
-          <div class="hidden lg:block w-[2px] rounded-full bg-[#E4EBFA] shrink-0"></div>
+          <div class="hidden lg:block w-[2px] self-stretch rounded-full bg-[#E4EBFA] shrink-0"></div>
 
           <!-- Right Key Features Highlight Card -->
           @if(!empty($featuresList))
-          <div id="alliance-features-card" class="flex-1 rounded-[20px] p-[5px] border border-white/10 flex flex-col"
+          <div id="alliance-features-card" class="w-full lg:w-auto flex-1 rounded-[20px] p-[5px] border border-white/10 flex flex-col"
                style="background: linear-gradient(90deg, #04B1C7 35%, #2296E4 70%);">
             <div class="relative flex-1 rounded-[15px] overflow-hidden p-[5px] pt-[52px] flex flex-col justify-end bg-[#07192F]">
               @if(!empty($featuresBgImage))
