@@ -24,16 +24,14 @@
   <!-- ========================================================================= -->
   <!-- 1. HERO HEADER (Above-the-Fold LCP Safe)                                  -->
   <!-- ========================================================================= -->
-  <section id="solutions-archive-hero" class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[52px] pb-[48px]">
+  <section id="solutions-archive-hero" class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[56px] pb-[48px]">
     <div class="flex flex-col gap-[18px] items-center text-center w-full">
-      <x-seo-breadcrumbs :entity="$postType" class="mb-2 justify-center" />
-
-      <h1 id="solutions-archive-title" class="text-[36px] sm:text-[42px] xl:text-[46px] font-bold leading-[1.22] pb-1 bg-gradient-to-r from-[#04B1C7] from-[40%] to-[#2296E4] bg-clip-text text-transparent">
+      <h1 id="solutions-archive-title" class="text-[44px] leading-[1.2] sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[72px] font-extrabold pb-3 sm:pb-3 lg:pb-4 max-w-[1100px] text-center bg-gradient-to-r from-[#04B1C7] via-[#04B1C7] to-[#2296E4] bg-clip-text text-transparent tracking-tight">
         {{ $archiveTitle }}
       </h1>
 
-      <p id="solutions-archive-subtitle" class="text-base sm:text-[18px] leading-[26px] text-black font-normal max-w-[720px]">
-        {{ $archiveSubtitle }}
+      <p id="solutions-archive-subtitle" class="text-base sm:text-[18px] leading-[26px] text-black font-normal max-w-[720px] [&_br]:hidden lg:[&_br]:inline">
+        {!! \Themes\Csi\Support\CsiDataProvider::formatSmartBreaks($archiveSubtitle) !!}
       </p>
     </div>
   </section>
@@ -68,68 +66,69 @@
                 $solUrl = $sol->getUrl($currentLocale);
             @endphp
             <div class="flex flex-col w-full">
-              <div class="h-px w-full bg-[#E4EBFA]"></div>
+              <div class="h-px w-full bg-[#E4EBFA] transition-opacity duration-300"
+                   :class="(activeSolution === {{ $idx }} || activeSolution === {{ $idx - 1 }}) ? 'opacity-0' : 'opacity-100'"></div>
 
-              <button type="button"
-                      @click="activeSolution = (activeSolution === {{ $idx }} ? -1 : {{ $idx }})"
-                      :aria-expanded="(activeSolution === {{ $idx }}).toString()"
-                      class="w-full flex items-start justify-between gap-4 px-[18px] py-[18px] text-left cursor-pointer group focus:outline-none">
-                <span class="text-[16px] font-bold leading-snug text-black group-hover:text-[#04B1C7] transition-colors duration-300 flex-1"
-                      :class="activeSolution === {{ $idx }} ? 'text-[#04B1C7]' : ''">
-                  {{ $solTitle }}
-                </span>
+              <div class="rounded-[12px] transition-all duration-300"
+                   :class="activeSolution === {{ $idx }} ? 'bg-gradient-to-br from-[#ECF9FC] via-[#F2FCFD] to-[#E9F9F4]' : 'bg-transparent'">
+                <button type="button"
+                        @click="activeSolution = (activeSolution === {{ $idx }} ? -1 : {{ $idx }})"
+                        :aria-expanded="(activeSolution === {{ $idx }}).toString()"
+                        class="w-full flex items-center justify-between gap-4 px-[22px] text-left cursor-pointer group focus:outline-none transition-[padding] duration-300"
+                        :class="activeSolution === {{ $idx }} ? 'pt-[20px] pb-[10px]' : 'py-[18px]'">
+                  <span class="text-[16px] font-bold leading-snug transition-colors duration-300 flex-1"
+                        :class="activeSolution === {{ $idx }} ? 'text-[#04B1C7]' : 'text-black group-hover:text-[#04B1C7]'">
+                    {{ $solTitle }}
+                  </span>
 
-                <span class="shrink-0 w-[30px] h-[30px] flex items-center justify-center text-[#1E293B] transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                      :class="activeSolution === {{ $idx }} ? 'rotate-45 text-[#04B1C7]' : 'rotate-0'">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-                  </svg>
-                </span>
-              </button>
+                  <span class="shrink-0 w-[30px] h-[30px] flex items-center justify-center text-[#1E293B]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14"
+                            class="origin-center transition-all duration-300 ease-out"
+                            :class="activeSolution === {{ $idx }} ? 'scale-y-0 opacity-0' : 'scale-y-100 opacity-100'"/>
+                    </svg>
+                  </span>
+                </button>
 
-              <div :aria-hidden="(activeSolution !== {{ $idx }}).toString()"
-                   class="grid transition-[grid-template-rows,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                   :class="activeSolution === {{ $idx }} ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'">
-                <div class="overflow-hidden min-h-0">
-                  <div class="px-[18px] pb-[20px] flex flex-col gap-3 items-start transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                       :class="activeSolution === {{ $idx }} ? 'translate-y-0' : '-translate-y-1.5'">
-                    @if($solDesc !== '')
-                      <p class="text-[13px] font-normal leading-[19px] text-black">
-                        {{ $solDesc }}
-                      </p>
-                    @endif
-                    @if(count($solBullets) > 0)
-                      <ul class="space-y-1.5 text-[13px] leading-[19px] text-black/85 list-disc pl-4">
-                        @foreach($solBullets as $bullet)
-                          @php
-                              $bullet = ltrim($bullet, "-• \t");
-                              $hasLabel = str_contains($bullet, ':');
-                              [$bulletLabel, $bulletBody] = $hasLabel ? array_map('trim', explode(':', $bullet, 2)) : ['', $bullet];
-                          @endphp
-                          <li>
-                            @if($hasLabel && $bulletLabel !== '')
-                              <strong class="font-semibold text-black">{{ $bulletLabel }}:</strong> {{ $bulletBody }}
-                            @else
-                              {{ $bullet }}
-                            @endif
-                          </li>
-                        @endforeach
-                      </ul>
-                    @endif
-                    <a href="{{ $solUrl }}"
-                       :tabindex="activeSolution === {{ $idx }} ? 0 : -1"
-                       class="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#ED7F22] hover:text-[#d86f1b] hover:underline transition-colors">
-                      <span>{{ $solCta }}</span>
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                      </svg>
-                    </a>
+                <div :aria-hidden="(activeSolution !== {{ $idx }}).toString()"
+                     class="grid transition-[grid-template-rows,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                     :class="activeSolution === {{ $idx }} ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'">
+                  <div class="overflow-hidden min-h-0">
+                    <div class="px-[22px] pb-[22px] flex flex-col gap-[14px] items-start transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                         :class="activeSolution === {{ $idx }} ? 'translate-y-0' : '-translate-y-1.5'">
+                      @if($solDesc !== '')
+                        <p class="text-[13.5px] sm:text-[14px] font-normal leading-[21px] text-black">
+                          {{ $solDesc }}
+                        </p>
+                      @endif
+                      @if(count($solBullets) > 0)
+                        <ul class="space-y-2.5 text-[13.5px] sm:text-[14px] leading-[20px] text-black w-full">
+                          @foreach($solBullets as $bullet)
+                            <li class="flex items-start gap-3">
+                              <img src="{{ theme_asset('images/alliances/feature-check.svg') }}" alt="" class="w-[16px] h-[16px] shrink-0 mt-[2px]" />
+                              <span>{{ ltrim($bullet, "-• \t") }}</span>
+                            </li>
+                          @endforeach
+                        </ul>
+                      @endif
+                      <a href="{{ $solUrl }}"
+                         :tabindex="activeSolution === {{ $idx }} ? 0 : -1"
+                         class="inline-flex items-center gap-2 text-[13.5px] sm:text-[14px] font-medium text-[#04B1C7] hover:text-[#038d9f] hover:underline transition-colors pt-1 group/cta">
+                        <span>{{ $solCta }}</span>
+                        <svg class="w-[18px] h-[18px] group-hover/cta:translate-x-0.5 transition-transform" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2">
+                          <circle cx="9" cy="9" r="7.5" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 9h5m0 0L9.25 6.75M11.5 9l-2.25 2.25" />
+                        </svg>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           @endforeach
-          <div class="h-px w-full bg-[#E4EBFA]"></div>
+          <div class="h-px w-full bg-[#E4EBFA] transition-opacity duration-300"
+               :class="activeSolution === {{ $solutionItems->count() - 1 }} ? 'opacity-0' : 'opacity-100'"></div>
         </div>
 
         <!-- Right Visual Panel -->
