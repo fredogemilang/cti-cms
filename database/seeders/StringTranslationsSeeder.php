@@ -92,8 +92,8 @@ class StringTranslationsSeeder extends Seeder
             'alliances_archive.hero_subtitle' => [
                 'group' => 'alliances_archive',
                 'key' => 'hero_subtitle',
-                'default' => 'Through collaborations with leading global technology providers, we strengthen our product capabilities and integrate cutting-edge technologies into our solutions.',
-                'en' => 'Through collaborations with leading global technology providers, we strengthen our product capabilities and integrate cutting-edge technologies into our solutions.',
+                'default' => "Through collaborations with leading global technology providers,\nwe strengthen our product capabilities and integrate cutting-edge technologies into our solutions.",
+                'en' => "Through collaborations with leading global technology providers,\nwe strengthen our product capabilities and integrate cutting-edge technologies into our solutions.",
                 'id' => 'Melalui kemitraan dengan penyedia teknologi global, kami menghadirkan produk dengan kapabilitas yang lebih kuat serta solusi yang didukung teknologi terkini.',
             ],
             'alliances_archive.partners_heading' => [

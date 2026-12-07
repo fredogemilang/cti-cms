@@ -30,8 +30,8 @@
         {{ $archiveTitle }}
       </h1>
 
-      <p id="alliances-archive-subtitle" class="font-normal text-[16px] sm:text-[18px] leading-[26px] text-black max-w-[624px]">
-        {{ $archiveSubtitle }}
+      <p id="alliances-archive-subtitle" class="font-normal text-[16px] sm:text-[18px] leading-[26px] text-black max-w-[624px] [&_br]:hidden sm:[&_br]:inline">
+        {!! \Themes\Csi\Support\CsiDataProvider::formatSmartBreaks($archiveSubtitle) !!}
       </p>
     </div>
   </section>
