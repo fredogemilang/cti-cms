@@ -3,11 +3,6 @@
 @section('content')
 @php
     $isId = app()->getLocale() === 'id';
-    $homeLabel = t('nav.home', $isId ? 'Beranda' : 'Home');
-    $breadcrumbItems = [
-        ['name' => $homeLabel, 'url' => localized_url('/')],
-        ['name' => $pageTitle, 'url' => url()->current()],
-    ];
     $emptyTitle = $isId ? 'Katalog Reward Partner Sedang Disiapkan' : 'Partner Reward Catalog Is Coming Soon';
     $emptyDesc = $isId
         ? 'Tim kami sedang memperbarui edisi katalog reward terbaru. Silakan kembali beberapa saat lagi atau hubungi tim kami.'
@@ -23,9 +18,7 @@
   {{-- 1. HERO HEADER --}}
   <section id="catalog-hero" class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[56px] pb-[40px]">
     <div class="flex flex-col items-center text-center gap-[16px]">
-      <x-seo-breadcrumbs :custom-items="$breadcrumbItems" class="mb-1 justify-center" />
-
-      <h1 id="catalog-hero-title" class="text-[34px] sm:text-[42px] xl:text-[46px] font-bold leading-[1.2] pb-1 bg-gradient-to-r from-[#04B1C7] from-[40%] to-[#2296E4] bg-clip-text text-transparent">
+      <h1 id="catalog-hero-title" class="text-[44px] leading-[1.2] sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[72px] font-extrabold pb-3 sm:pb-3 lg:pb-4 max-w-[1100px] text-center bg-gradient-to-r from-[#04B1C7] via-[#04B1C7] to-[#2296E4] bg-clip-text text-transparent tracking-tight">
         {{ $pageTitle }}
       </h1>
 
