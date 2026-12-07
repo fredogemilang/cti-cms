@@ -74,7 +74,7 @@
     $bannerHighlight = $page->block('banner_highlight', '');
     $bannerCta = $page->buttonBlock('banner_cta', [
         'text' => 'Find Out More',
-        'url' => '/#solutions',
+        'url' => '/solutions/',
         'target' => '_self',
     ]);
 
@@ -409,7 +409,7 @@
 
         @if(!empty($bannerCta['text']))
           <div class="lg:w-[341px] shrink-0 p-[10px] sm:p-[18px] flex items-center justify-center">
-            <a href="{{ $resolveButtonHref($bannerCta['url'] ?? '/#solutions') }}" target="{{ $bannerCta['target'] ?? '_self' }}"
+            <a href="{{ $resolveButtonHref($bannerCta['url'] ?? '/solutions/') }}" target="{{ $bannerCta['target'] ?? '_self' }}"
                class="w-full h-full min-h-[110px] rounded-[20px] p-[10px] bg-white/36 border-[0.5px] border-white flex group transition-transform duration-300 hover:scale-[1.02]">
               <div class="flex-1 rounded-[10px] p-[18px] flex items-center justify-center gap-[10px]"
                    style="background: linear-gradient(110deg, #D3F5FA 0%, #FFFFFF 50%, #FFEFE2 100%);">

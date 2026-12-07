@@ -585,7 +585,7 @@
                     "label": "Bottom Banner Button",
                     "default": {
                         "text": "Find Out More",
-                        "url": "/#solutions",
+                        "url": "/solutions/",
                         "target": "_self"
                     }
                 }
