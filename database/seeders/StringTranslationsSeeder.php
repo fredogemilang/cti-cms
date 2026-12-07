@@ -278,6 +278,20 @@ class StringTranslationsSeeder extends Seeder
                 'en' => 'Popular:',
                 'id' => 'Pencarian populer:',
             ],
+            'contact.heading' => [
+                'group' => 'contact',
+                'key' => 'heading',
+                'default' => 'Let’s Build Better IT Together',
+                'en' => 'Let’s Build Better IT Together',
+                'id' => 'Butuh Solusi IT yang Tepat untuk Bisnis?',
+            ],
+            'contact.subtitle' => [
+                'group' => 'contact',
+                'key' => 'subtitle',
+                'default' => 'Planning an IT project? Our team at Converion Informatica can help find the right technology to support it.',
+                'en' => 'Planning an IT project? Our team at Converion Informatica can help find the right technology to support it.',
+                'id' => 'Tim Converion Informatica siap membantu Anda memilih teknologi yang sesuai dengan kebutuhan dan rencana bisnis.',
+            ],
         ];
 
         foreach ($translations as $item) {

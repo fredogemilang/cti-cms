@@ -17,7 +17,7 @@
           {{ t('contact.heading', 'Let’s Build Better IT Together') }}
         </h2>
         <p id="contact-subtitle" class="mt-2 text-base text-slate-600 leading-relaxed">
-          {{ t('contact.subtitle', 'Planning an IT project? Our team at Converion is ready to help you find the right technology for your business.') }}
+          {{ t('contact.subtitle', 'Planning an IT project? Our team at Converion Informatica can help find the right technology to support it.') }}
         </p>
 
         @include('csi::partials.tailwind-form', ['form' => $resolvedForm])
