@@ -235,20 +235,30 @@
         @endif
 
         @php
-          $stepOffsets = count($converionCards) >= 5
-            ? [
-                'lg:ml-0',
-                'lg:ml-[9%]',
-                'lg:ml-[18%]',
-                'lg:ml-[27%]',
-                'lg:ml-[36%]',
-              ]
-            : [
-                'lg:ml-0',
-                'lg:ml-[14%]',
-                'lg:ml-[28%]',
-                'lg:ml-[42%]',
-              ];
+          $stepLayout = match (true) {
+              count($converionCards) === 1 => [
+                  'width' => 'lg:w-full',
+                  'offsets' => ['lg:ml-0'],
+              ],
+              count($converionCards) === 2 => [
+                  'width' => 'lg:w-[88%]',
+                  'offsets' => ['lg:ml-0', 'lg:ml-[12%]'],
+              ],
+              count($converionCards) === 3 => [
+                  'width' => 'lg:w-[82%]',
+                  'offsets' => ['lg:ml-0', 'lg:ml-[9%]', 'lg:ml-[18%]'],
+              ],
+              count($converionCards) === 4 => [
+                  'width' => 'lg:w-[64%]',
+                  'offsets' => ['lg:ml-0', 'lg:ml-[12%]', 'lg:ml-[24%]', 'lg:ml-[36%]'],
+              ],
+              default => [
+                  'width' => 'lg:w-[64%]',
+                  'offsets' => ['lg:ml-0', 'lg:ml-[9%]', 'lg:ml-[18%]', 'lg:ml-[27%]', 'lg:ml-[36%]'],
+              ],
+          };
+          $stepWidthClass = $stepLayout['width'];
+          $stepOffsets = $stepLayout['offsets'];
         @endphp
 
         <div class="flex flex-col gap-[12px] w-full">
@@ -258,7 +268,7 @@
               $badgeColor = $isOrange ? 'bg-[#ED7F22]' : 'bg-[#04B1C7]';
               $offsetClass = $stepOffsets[$idx % count($stepOffsets)] ?? 'lg:ml-0';
             @endphp
-            <div class="alliance-step-card {{ $offsetClass }} w-full lg:w-[675px] max-w-full rounded-[20px] border border-[#E4EBFA] p-[21px] flex items-center gap-[21px] text-left shadow-[0_6px_22px_rgba(145,165,197,0.08)] hover:-translate-y-0.5 transition-[box-shadow,translate] duration-300"
+            <div class="alliance-step-card {{ $offsetClass }} w-full {{ $stepWidthClass }} rounded-[20px] border border-[#E4EBFA] p-[21px] flex items-center gap-[21px] text-left shadow-[0_6px_22px_rgba(145,165,197,0.08)] hover:-translate-y-0.5 transition-[box-shadow,translate] duration-300"
                  style="background: linear-gradient(133deg, #D3F5FA 0%, #FFFFFF 25%, #FFFFFF 75%, #FFEFE2 100%);">
               <div class="w-[50px] h-[50px] rounded-[10px] {{ $badgeColor }} p-[9px] shadow-[0_8px_18px_rgba(170,186,213,0.3)] flex items-center justify-center shrink-0">
                 @if(!empty($cCard['icon']))
