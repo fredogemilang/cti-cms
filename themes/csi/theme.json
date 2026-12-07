@@ -91,6 +91,16 @@
                     "default": "Comprehensive Solutions for Your Business"
                 },
                 {
+                    "name": "solutions_cta",
+                    "type": "button",
+                    "label": "Comprehensive Solutions Button",
+                    "default": {
+                        "text": "Explore all solutions",
+                        "url": "/solutions",
+                        "target": "_self"
+                    }
+                },
+                {
                     "name": "alliances_title",
                     "type": "text",
                     "label": "Technology Alliances Title",

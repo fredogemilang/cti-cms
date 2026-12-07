@@ -20,6 +20,11 @@
     $heroVideoBadgeText = $page->block('hero_video_badge_text', 'Discover Converion Solution Informatica');
 
     $solutionsTitle = $page->block('solutions_title', 'Comprehensive Solutions for Your Business');
+    $solutionsCta = $page->buttonBlock('solutions_cta', [
+        'text' => app()->getLocale() === 'id' ? 'Lihat semua solusi' : 'Explore all solutions',
+        'url' => app()->getLocale() === 'id' ? '/solusi' : '/solutions',
+        'target' => '_self',
+    ]);
 
     $alliancesTitle = $page->block('alliances_title', 'Technology Alliances');
     $alliancesSubtitle = $page->block('alliances_subtitle', '');
@@ -176,6 +181,20 @@
         </a>
       @endforeach
     </div>
+
+    @if(!empty($solutionsCta['text']))
+      @php
+        $rawSolutionsUrl = $solutionsCta['url'] ?? (app()->getLocale() === 'id' ? '/solusi' : '/solutions');
+        $resolvedSolutionsUrl = str_starts_with($rawSolutionsUrl, '/') && ! str_starts_with($rawSolutionsUrl, '//')
+            ? (str_starts_with($rawSolutionsUrl, '/#') ? localized_url('/').substr($rawSolutionsUrl, 1) : localized_url($rawSolutionsUrl))
+            : $rawSolutionsUrl;
+      @endphp
+      <div class="mt-10 flex justify-center">
+        <a id="solutions-cta" href="{{ $resolvedSolutionsUrl }}" target="{{ $solutionsCta['target'] ?? '_self' }}" class="bg-[#ED7F22] hover:bg-[#d86f1b] text-white font-bold text-sm px-6 py-2.5 rounded-[6px] shadow-sm transition-all inline-block">
+          {{ $solutionsCta['text'] }}
+        </a>
+      </div>
+    @endif
   </div>
 </section>
 
