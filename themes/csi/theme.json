@@ -213,7 +213,7 @@
                     "label": "Intro Primary Button",
                     "default": {
                         "text": "Our Solutions",
-                        "url": "/#solutions",
+                        "url": "/solutions",
                         "target": "_self"
                     }
                 },

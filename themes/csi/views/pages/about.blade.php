@@ -10,8 +10,8 @@
     $introHeading = $page->block('intro_heading', 'Converion Informatica, Established in 2026');
     $introBody = $page->block('intro_body', '');
     $introPrimaryCta = $page->buttonBlock('intro_primary_cta', [
-        'text' => 'Our Solutions',
-        'url' => '/#solutions',
+        'text' => app()->getLocale() === 'id' ? 'Solusi Kami' : 'Our Solutions',
+        'url' => app()->getLocale() === 'id' ? '/solusi' : '/solutions',
         'target' => '_self',
     ]);
     $introSecondaryCta = $page->buttonBlock('intro_secondary_cta', [
@@ -73,7 +73,7 @@
         <div class="flex flex-wrap gap-[21px] items-center pt-1">
           @if(!empty($introPrimaryCta['text']))
             @php
-              $pUrl = $introPrimaryCta['url'] ?? '/#solutions';
+              $pUrl = $introPrimaryCta['url'] ?? (app()->getLocale() === 'id' ? '/solusi' : '/solutions');
               $pHref = str_starts_with($pUrl, '/#') ? localized_url('/').substr($pUrl, 1) : (str_starts_with($pUrl, '/') ? localized_url($pUrl) : $pUrl);
             @endphp
             <a href="{{ $pHref }}" target="{{ $introPrimaryCta['target'] ?? '_self' }}"
