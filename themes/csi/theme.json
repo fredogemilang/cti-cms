@@ -70,7 +70,7 @@
                     "name": "hero_video_url",
                     "type": "text",
                     "label": "Hero Video Link (YouTube URL or ID)",
-                    "default": "https://www.youtube.com/watch?v=C3w39WEDYeg"
+                    "default": "https://youtu.be/4aqRiToBSh8?si=-KGgs8oOF_nMYDwi"
                 },
                 {
                     "name": "hero_video_thumbnail",
@@ -196,26 +196,10 @@
                     }
                 },
                 {
-                    "name": "hero_subtitle",
-                    "type": "textarea",
-                    "label": "Hero Subtitle",
-                    "default": "More than a Value-Added Distributor, Converion is your trusted IT solutions partner for building reliable, scalable, and secure technology foundations that support your business today and into the future."
-                },
-                {
-                    "name": "hero_cta",
-                    "type": "button",
-                    "label": "Hero CTA Button",
-                    "default": {
-                        "text": "Consult with Our Expert",
-                        "url": "#contact",
-                        "target": "_self"
-                    }
-                },
-                {
                     "name": "intro_heading",
                     "type": "text",
                     "label": "Intro Heading",
-                    "default": "Converion, Established in 2026"
+                    "default": "Converion Informatica, Established in 2026"
                 },
                 {
                     "name": "intro_body",

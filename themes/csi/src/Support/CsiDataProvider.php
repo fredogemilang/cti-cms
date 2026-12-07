@@ -48,7 +48,7 @@ class CsiDataProvider
     /**
      * Extract a YouTube video ID from a full URL, short URL, embed URL, or bare ID.
      */
-    public static function extractYoutubeId(?string $input, string $fallback = 'C3w39WEDYeg'): string
+    public static function extractYoutubeId(?string $input, string $fallback = '4aqRiToBSh8'): string
     {
         $raw = trim((string) $input);
         if ($raw === '') {

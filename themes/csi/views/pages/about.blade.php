@@ -6,14 +6,8 @@
         'prefix' => 'Converging Technology,',
         'main' => 'Connecting Business',
     ]);
-    $heroSubtitle = $page->block('hero_subtitle', '');
-    $heroCta = $page->buttonBlock('hero_cta', [
-        'text' => 'Consult with Our Expert',
-        'url' => '#contact',
-        'target' => '_self',
-    ]);
 
-    $introHeading = $page->block('intro_heading', 'Converion, Established in 2026');
+    $introHeading = $page->block('intro_heading', 'Converion Informatica, Established in 2026');
     $introBody = $page->block('intro_body', '');
     $introPrimaryCta = $page->buttonBlock('intro_primary_cta', [
         'text' => 'Our Solutions',
@@ -59,21 +53,6 @@
         @endif
         {{ $heroTitle['main'] ?? '' }}
       </h1>
-
-      @if(!empty($heroSubtitle))
-        <p id="about-hero-subtitle" class="text-base sm:text-[18px] leading-[26px] text-black max-w-[860px] font-normal">
-          {!! nl2br(e($heroSubtitle)) !!}
-        </p>
-      @endif
-
-      @if(!empty($heroCta['text']))
-        <div id="about-hero-cta" class="pt-1 flex justify-center">
-          <a href="{{ $heroCta['url'] ?? '#contact' }}" target="{{ $heroCta['target'] ?? '_self' }}"
-             class="bg-[#ED7F22] hover:bg-[#d86f1b] text-white font-semibold text-base px-[21px] py-[16px] rounded-[6px] transition-colors leading-none inline-block shadow-sm">
-            {{ $heroCta['text'] }}
-          </a>
-        </div>
-      @endif
     </div>
 
     <!-- Split Company Intro -->

@@ -14,8 +14,8 @@
         'url' => '#contact',
         'target' => '_self',
     ]);
-    $heroVideoUrl = $page->block('hero_video_url', 'https://www.youtube.com/watch?v=C3w39WEDYeg');
-    $youtubeVideoId = CsiDataProvider::extractYoutubeId($heroVideoUrl, 'C3w39WEDYeg');
+    $heroVideoUrl = $page->block('hero_video_url', 'https://youtu.be/4aqRiToBSh8?si=-KGgs8oOF_nMYDwi');
+    $youtubeVideoId = CsiDataProvider::extractYoutubeId($heroVideoUrl, '4aqRiToBSh8');
     $heroVideoThumbnail = $page->block('hero_video_thumbnail', '');
     $heroVideoBadgeText = $page->block('hero_video_badge_text', 'Discover Converion Solution Informatica');
 

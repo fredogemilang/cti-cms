@@ -493,7 +493,7 @@ onReady(() => {
   const heroVideoModal = document.getElementById('hero-video-modal');
   const heroVideoContainer = document.getElementById('hero-video-iframe-container');
   const heroVideoClose = document.getElementById('hero-video-close');
-  const youtubeVideoId = csiData.youtubeVideoId || 'C3w39WEDYeg';
+  const youtubeVideoId = csiData.youtubeVideoId || '4aqRiToBSh8';
 
   function openHeroVideo() {
     if (!heroVideoModal || !heroVideoContainer) return;
