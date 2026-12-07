@@ -111,10 +111,11 @@ class PrivacyPolicyPageTest extends TestCase
         $resEn->assertSee('Introduction &amp; Scope', false);
         $resEn->assertSee('Policy Contents');
         $resEn->assertSee('Personal Data We Collect');
-        $resEn->assertSee('Identifiable Data');
+        $resEn->assertSee('Identifiable Information');
         $resEn->assertSee('Technical Information');
-        $resEn->assertSee('Usage Metrics');
+        $resEn->assertSee('Usage Data');
         $resEn->assertSee('Clause');
+        $resEn->assertSee('Previous Clause');
         $resEn->assertSee('Next Clause');
         // Cloudflare Email Obfuscation protection: no plaintext email / mailto link in raw HTML
         $resEn->assertDontSee('legal@computradetech.com', false);
@@ -134,7 +135,9 @@ class PrivacyPolicyPageTest extends TestCase
         $this->assertStringContainsString('Kebijakan Privasi', $idHtml);
         $this->assertStringContainsString('Pendahuluan &amp; Ruang Lingkup', $idHtml);
         $this->assertStringContainsString('Data Pribadi yang Kami Kumpulkan', $idHtml);
-        $this->assertStringContainsString('Klausul Berikutnya', $idHtml);
+        $this->assertStringContainsString('Informasi Identitas', $idHtml);
+        $this->assertStringContainsString('Bagian Sebelumnya', $idHtml);
+        $this->assertStringContainsString('Bagian Selanjutnya', $idHtml);
         $this->assertStringNotContainsString('legal@computradetech.com', $idHtml);
         $this->assertStringContainsString(base64_encode('legal@computradetech.com'), $idHtml);
     }

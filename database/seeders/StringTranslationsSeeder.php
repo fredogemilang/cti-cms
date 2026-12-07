@@ -150,14 +150,14 @@ class StringTranslationsSeeder extends Seeder
                 'key' => 'next_clause',
                 'default' => 'Next Clause',
                 'en' => 'Next Clause',
-                'id' => 'Klausul Berikutnya',
+                'id' => 'Bagian Selanjutnya',
             ],
             'privacy_page.prev_clause' => [
                 'group' => 'privacy_page',
                 'key' => 'prev_clause',
-                'default' => 'Previous',
-                'en' => 'Previous',
-                'id' => 'Sebelumnya',
+                'default' => 'Previous Clause',
+                'en' => 'Previous Clause',
+                'id' => 'Bagian Sebelumnya',
             ],
             'privacy_page.back_to_first' => [
                 'group' => 'privacy_page',

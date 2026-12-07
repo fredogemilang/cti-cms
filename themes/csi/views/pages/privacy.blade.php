@@ -299,7 +299,7 @@
                     @click="prevClause()"
                     class="inline-flex items-center justify-center gap-2 px-[15px] py-[10px] rounded-[6px] border border-[#E4EBFA] hover:border-[#04B1C7] text-[14px] font-medium text-[#213C41] transition-colors cursor-pointer">
               <img src="{{ theme_asset('images/privacy/chevron-next.svg') }}" alt="" class="w-[5px] h-[9px] invert opacity-70" />
-              <span>{{ t('privacy_page.prev_clause', 'Previous') }}</span>
+              <span>{{ t('privacy_page.prev_clause', 'Previous Clause') }}</span>
             </button>
 
             <button type="button"
