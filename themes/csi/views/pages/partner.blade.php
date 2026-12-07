@@ -302,7 +302,7 @@
     </div>
 
     <!-- 4 + 3 Centered Card Grid -->
-    <div class="w-full max-w-[1040px] flex flex-wrap justify-center gap-[16px]">
+    <div class="w-full max-w-[1040px] flex flex-wrap justify-center items-stretch gap-[16px]">
       @foreach($growCards as $idx => $gCard)
         @php
           $barColor = !empty($gCard['accent_color']) ? $gCard['accent_color'] : ($idx % 2 === 0 ? '#04B1C7' : '#ED7F22');
@@ -310,28 +310,31 @@
           $iconBg = $isOrange ? 'bg-[#ED7F22]/10' : 'bg-[#04B1C7]/10';
           $hoverShadow = $isOrange ? 'hover:shadow-[0_16px_36px_rgba(237,127,34,0.16)]' : 'hover:shadow-[0_16px_36px_rgba(4,177,199,0.16)]';
         @endphp
-        <div class="partner-grow-card w-full sm:w-[240px] min-h-[308px] sm:h-[308px] rounded-[20px] p-[10px] bg-black/[0.02] border border-white shadow-[0_12px_28px_rgba(188,196,215,0.22)] {{ $hoverShadow }} hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex flex-col group">
-          <div class="w-full flex-1 rounded-[10px] p-[21px] bg-gradient-to-b from-white from-[46%] to-[#F0F5FF] relative overflow-hidden flex flex-col items-center text-center gap-[10px]">
+        <div class="partner-grow-card w-full sm:w-[240px] rounded-[20px] p-[10px] bg-black/[0.02] border border-white shadow-[0_12px_28px_rgba(188,196,215,0.22)] {{ $hoverShadow }} hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex flex-col group">
+          <div class="w-full flex-1 rounded-[10px] px-4 pt-6 pb-8 bg-gradient-to-b from-white from-[46%] to-[#F0F5FF] relative overflow-hidden flex flex-col justify-between items-center text-center">
             <div class="absolute top-0 inset-x-0 h-[7px]" style="background-color: {{ $barColor }};"></div>
 
-            <h3 class="relative z-10 text-[14px] font-bold leading-[18px] text-black">
-              {{ $gCard['title'] ?? '' }}
-            </h3>
-            <p class="relative z-10 text-[13px] font-normal leading-[18px] text-black">
-              {{ $gCard['description'] ?? '' }}
-            </p>
-
-            <!-- Floating Circular Icon Badge -->
-            <div class="absolute left-1/2 -translate-x-1/2 top-[168px] z-20 w-[64px] h-[64px] rounded-full bg-white p-[7px] shadow-[0_7px_14px_rgba(170,186,213,0.28)] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-              <div class="w-full h-full rounded-full {{ $iconBg }} flex items-center justify-center p-2">
-                @if(!empty($gCard['icon']))
-                  <x-image :src="$gCard['icon']" :alt="$gCard['title'] ?? 'Program Pillar'" sizes="32px" :placeholder="false" class="w-[28px] h-[28px] object-contain" />
-                @endif
-              </div>
+            <div class="relative z-10 w-full">
+              <h3 class="text-[16px] font-bold leading-snug text-black sm:min-h-[44px] flex items-center justify-center">
+                {{ $gCard['title'] ?? '' }}
+              </h3>
+              <p class="text-[13px] font-normal leading-[18px] text-black/90 mt-2">
+                {{ $gCard['description'] ?? '' }}
+              </p>
             </div>
 
-            <!-- Bottom Curved Lines -->
-            <img src="{{ theme_asset('images/why-card-arcs.svg') }}" alt="" class="absolute left-1/2 -translate-x-1/2 top-[198px] w-[383px] max-w-none pointer-events-none select-none z-10 opacity-90" />
+            <!-- Bottom Circular Icon Badge + Curved Arcs -->
+            <div class="relative w-full flex flex-col items-center mt-7 mb-1">
+              <div class="relative z-20 w-[64px] h-[64px] rounded-full bg-white p-[7px] shadow-[0_7px_14px_rgba(170,186,213,0.28)] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                <div class="w-full h-full rounded-full {{ $iconBg }} flex items-center justify-center p-2">
+                  @if(!empty($gCard['icon']))
+                    <x-image :src="$gCard['icon']" :alt="$gCard['title'] ?? 'Program Pillar'" sizes="32px" :placeholder="false" class="w-[28px] h-[28px] object-contain" />
+                  @endif
+                </div>
+              </div>
+
+              <img src="{{ theme_asset('images/why-card-arcs.svg') }}" alt="" class="absolute left-1/2 -translate-x-1/2 top-[42px] w-[383px] max-w-none pointer-events-none select-none z-10 opacity-90" />
+            </div>
           </div>
         </div>
       @endforeach
