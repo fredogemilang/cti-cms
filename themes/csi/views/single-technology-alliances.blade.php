@@ -56,7 +56,7 @@
 
     $escapedHeadline = e((string) $heroHeadline);
     $noHyphenSplitHeadline = preg_replace(
-        '/(?<!\S)([^\s-]+(?:-[^\s-,.;:!?]+)+)(?=[,.;:!?]*(?:\s|$))/u',
+        '/(?<!\S)([^\s-]+(?:-[^\s,.;:!?-]+)+)(?=[,.;:!?]*(?:\s|$))/u',
         '<span class="whitespace-nowrap">$1</span>',
         $escapedHeadline
     ) ?? $escapedHeadline;
