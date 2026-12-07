@@ -186,7 +186,7 @@
                      @if($panelKey !== -1) x-cloak @endif
                      class="absolute inset-0 w-full h-full">
                   @if($panelVendors->count() > 0)
-                    <div class="w-full h-full flex items-center justify-center p-5 sm:p-7 overflow-y-auto">
+                    <div class="w-full h-full flex items-start justify-start p-5 sm:p-7 overflow-y-auto">
                       <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-5 sm:gap-y-6 items-center justify-items-center">
                         @foreach($panelVendors as $vendor)
                           @php
