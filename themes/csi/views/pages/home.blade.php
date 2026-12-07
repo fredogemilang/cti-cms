@@ -352,12 +352,12 @@
             $iconBg = $isOrangeCard ? 'bg-[#ED7F22]/10' : 'bg-[#04B1C7]/10';
           @endphp
           <div class="why-card rounded-[20px] p-2.5 bg-white/40 border border-white/80 shadow-[0_8px_24px_rgba(79,161,155,0.08)] {{ $hoverClass }} hover:-translate-y-1 transition-[box-shadow,border-color,translate] duration-300 flex flex-col group">
-            <div class="w-full flex-1 rounded-[10px] px-3.5 pt-7 pb-8 bg-gradient-to-b from-white via-white to-[#F0F5FF] border border-white/60 relative overflow-hidden flex flex-col justify-between items-center text-center">
+            <div class="w-full flex-1 rounded-[10px] px-3 pt-7 pb-8 bg-gradient-to-b from-white via-white to-[#F0F5FF] border border-white/60 relative overflow-hidden flex flex-col justify-between items-center text-center">
               <div class="absolute top-0 inset-x-0 h-[7px]" style="background-color: {{ $accent }};"></div>
 
               <div class="relative z-10 w-full">
-                <h4 class="text-[14px] font-bold text-slate-900 leading-[18px]">{{ $card['title'] ?? '' }}</h4>
-                <p class="text-[13px] text-[#475467] font-normal leading-[18px] mt-2.5 px-1">
+                <h4 class="text-[16px] font-bold text-black leading-snug lg:min-h-[44px] flex items-center justify-center">{{ $card['title'] ?? '' }}</h4>
+                <p class="text-[13px] text-black/90 font-normal leading-[18px] mt-2 px-0.5">
                   {{ $card['description'] ?? '' }}
                 </p>
               </div>
