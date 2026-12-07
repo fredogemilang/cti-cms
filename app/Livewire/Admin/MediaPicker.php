@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Admin\Concerns\InteractsWithMediaModal;
 use App\Models\Media;
-use App\Services\MediaService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -14,7 +14,7 @@ use Livewire\WithPagination;
  */
 class MediaPicker extends Component
 {
-    use WithFileUploads, WithPagination;
+    use InteractsWithMediaModal, WithFileUploads, WithPagination;
 
     // Configuration
     public string $field = '';
@@ -82,6 +82,12 @@ class MediaPicker extends Component
         $this->showModal = $showModal;
         $this->showTrigger = $showModal ? false : $showTrigger;
         $this->loadMediaFromValue();
+        if ($this->showModal && $this->selectedMediaId) {
+            if (! $this->multiple) {
+                $this->selectedMediaIds = [$this->selectedMediaId];
+            }
+            $this->loadInspectorFromMediaId($this->selectedMediaId);
+        }
     }
 
     public function updatedValue(): void
@@ -141,16 +147,28 @@ class MediaPicker extends Component
         $this->showModal = true;
         $this->activeTab = 'library';
         $this->search = '';
+        $this->resetPage();
         $this->selectedMediaIds = [];
         if ($this->selectedMediaId && ! $this->multiple) {
             $this->selectedMediaIds = [$this->selectedMediaId];
         }
+        $this->loadInspectorFromMediaId($this->selectedMediaId);
     }
 
     public function closeModal()
     {
         $this->showModal = false;
-        $this->reset(['uploadFile', 'uploadFiles', 'uploading', 'selectedMediaIds']);
+        $this->reset([
+            'uploadFile',
+            'uploadFiles',
+            'uploading',
+            'selectedMediaIds',
+            'selectedMediaDetails',
+            'detailAltText',
+            'detailTitle',
+            'detailDescription',
+            'detailsSaved',
+        ]);
         $this->dispatch('media-picker-closed');
     }
 
@@ -159,23 +177,19 @@ class MediaPicker extends Component
         if ($this->multiple) {
             if (in_array($mediaId, $this->selectedMediaIds, true)) {
                 $this->selectedMediaIds = array_values(array_filter($this->selectedMediaIds, fn ($id) => $id !== $mediaId));
+                $focusId = ! empty($this->selectedMediaIds) ? (int) end($this->selectedMediaIds) : null;
             } else {
                 $this->selectedMediaIds[] = $mediaId;
+                $focusId = $mediaId;
             }
+            $this->selectedMediaId = $focusId;
+            $this->loadInspectorFromMediaId($focusId);
+            $this->selectedMedia = $this->selectedMediaDetails;
         } else {
             $this->selectedMediaIds = [$mediaId];
-            $media = Media::find($mediaId);
-            if ($media) {
-                $this->selectedMediaId = $mediaId;
-                $this->selectedMedia = [
-                    'id' => $media->id,
-                    'path' => $media->path,
-                    'webp_path' => $media->webp_path,
-                    'url' => $media->url,
-                    'webp_url' => $media->webp_url,
-                    'original_filename' => $media->original_filename,
-                ];
-            }
+            $this->selectedMediaId = $mediaId;
+            $this->loadInspectorFromMediaId($mediaId);
+            $this->selectedMedia = $this->selectedMediaDetails;
         }
     }
 
@@ -256,69 +270,34 @@ class MediaPicker extends Component
         $this->dispatch('media-removed', field: $this->field);
     }
 
+    public function updatedUploadFiles(): void
+    {
+        if (! empty($this->uploadFiles)) {
+            $this->uploadAndSelect();
+        }
+    }
+
+    public function updatedUploadFile(): void
+    {
+        if ($this->uploadFile) {
+            $this->uploadAndSelect();
+        }
+    }
+
     public function uploadAndSelect()
     {
         $filesToUpload = [];
         if (! empty($this->uploadFiles)) {
-            $filesToUpload = $this->uploadFiles;
+            $filesToUpload = is_array($this->uploadFiles) ? $this->uploadFiles : [$this->uploadFiles];
         } elseif ($this->uploadFile) {
             $filesToUpload = [$this->uploadFile];
         }
 
-        if (empty($filesToUpload)) {
-            session()->flash('picker-error', 'Please select at least one file to upload.');
-
-            return;
-        }
-
-        if (! auth()->user()->can('media.upload')) {
-            session()->flash('picker-error', 'You do not have permission to upload media.');
-
-            return;
-        }
-
-        $this->validate([
-            'uploadFiles.*' => 'file|max:10240|mimes:jpg,jpeg,png,gif,webp,svg,pdf,doc,docx,xls,xlsx,zip,rar',
-            'uploadFile' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,webp,svg,pdf,doc,docx,xls,xlsx,zip,rar',
-        ]);
-
-        $this->uploading = true;
-
-        try {
-            $mediaService = app(MediaService::class);
-            $uploadedMediaIds = [];
-            $lastMedia = null;
-
-            foreach ($filesToUpload as $file) {
-                $media = $mediaService->upload($file);
-                $uploadedMediaIds[] = $media->id;
-                $lastMedia = $media;
-            }
-
-            if ($this->multiple) {
-                $this->selectedMediaIds = array_values(array_unique(array_merge($this->selectedMediaIds, $uploadedMediaIds)));
-            } elseif ($lastMedia) {
-                $this->selectedMediaId = $lastMedia->id;
-                $this->selectedMedia = [
-                    'id' => $lastMedia->id,
-                    'path' => $lastMedia->path,
-                    'webp_path' => $lastMedia->webp_path,
-                    'url' => $lastMedia->url,
-                    'webp_url' => $lastMedia->webp_url,
-                    'original_filename' => $lastMedia->original_filename,
-                ];
-            }
-
-            // Switch to library tab to show selections
-            $this->activeTab = 'library';
-            $this->reset(['uploadFile', 'uploadFiles', 'uploading']);
-
-            session()->flash('picker-success', count($filesToUpload).' file(s) uploaded successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Media picker upload error: '.$e->getMessage());
-            session()->flash('picker-error', 'Upload failed: '.$e->getMessage());
-            $this->uploading = false;
-        }
+        $this->processImmediateUpload(
+            $filesToUpload,
+            'jpg,jpeg,png,gif,webp,svg,pdf,doc,docx,xls,xlsx,zip,rar',
+            $this->multiple
+        );
     }
 
     public function clearUpload()
@@ -351,7 +330,7 @@ class MediaPicker extends Component
             });
         }
 
-        return $query->orderBy('created_at', 'desc')->paginate(18);
+        return $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(24);
     }
 
     public function render()
