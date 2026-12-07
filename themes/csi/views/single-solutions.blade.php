@@ -104,7 +104,7 @@
 
       <div class="flex flex-col lg:flex-row items-start justify-between gap-[36px] w-full py-[10px]">
         <!-- Left Accordion Column -->
-        <div class="w-full lg:w-[590px] shrink-0 flex flex-col">
+        <div class="w-full lg:flex-1 lg:max-w-[590px] min-w-0 flex flex-col">
           @foreach($modules as $idx => $mod)
             <div class="solution-module-item flex flex-col w-full">
               <div class="h-px w-full bg-[#E4EBFA] transition-opacity duration-300"
@@ -172,9 +172,9 @@
               ];
           }
         @endphp
-        <div class="w-full lg:flex-1 lg:max-w-[574px] lg:sticky lg:top-[112px]">
+        <div class="w-full lg:flex-1 lg:max-w-[574px] min-w-0 lg:sticky lg:top-[112px]">
           <div class="backdrop-blur-[25px] bg-[rgba(209,219,229,0.5)] border border-white rounded-[20px] p-[14px] shadow-[0_20px_50px_rgba(148,163,184,0.18)]">
-            <div class="relative w-full h-[320px] sm:h-[380px] lg:h-[410px] rounded-[12px] overflow-hidden bg-gradient-to-br from-white via-[#F6FBFF] to-[#E6F8FC] border border-white/80">
+            <div class="relative w-full aspect-[4/3] rounded-[12px] overflow-hidden bg-gradient-to-br from-white via-[#F6FBFF] to-[#E6F8FC] border border-white/80">
               @foreach($logoPanels as $panel)
                 @php
                   $panelKey = $panel['key'];
@@ -186,8 +186,8 @@
                      @if($panelKey !== -1) x-cloak @endif
                      class="absolute inset-0 w-full h-full">
                   @if($panelVendors->count() > 0)
-                    <div class="w-full h-full flex items-start justify-start p-5 sm:p-7 overflow-y-auto">
-                      <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-5 sm:gap-y-6 items-center justify-items-center">
+                    <div class="w-full h-full flex items-start justify-start p-4 sm:p-6 lg:p-7 overflow-y-auto">
+                      <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-4 sm:gap-y-6 items-center justify-items-center">
                         @foreach($panelVendors as $vendor)
                           @php
                               $vendorName = $vendor->getTranslation('title', $currentLocale) ?? $vendor->title;
@@ -196,14 +196,15 @@
                           @endphp
                           <a href="{{ $vendorUrl }}"
                              :tabindex="activeModule === {{ $panelKey }} ? 0 : -1"
-                             class="group/vendor w-full flex items-center justify-center p-2 rounded-[10px] hover:bg-white/80 hover:scale-105 hover:shadow-[0_6px_18px_rgba(4,177,199,0.12)] transition-all duration-200"
+                             class="group/vendor w-full min-w-0 flex items-center justify-center p-1.5 sm:p-2 rounded-[10px] hover:bg-white/80 hover:scale-105 hover:shadow-[0_6px_18px_rgba(4,177,199,0.12)] transition-all duration-200"
                              title="{{ $vendorName }}"
                              aria-label="{{ $vendorName }}">
                             @if(!empty($vendorLogo))
                               <img src="{{ resolve_block_asset($vendorLogo) }}"
                                    alt="{{ $vendorName }}"
                                    loading="lazy"
-                                   class="max-h-[34px] max-w-[110px] w-auto h-auto object-contain" />
+                                   style="max-width: min(100%, 110px);"
+                                   class="max-h-[28px] sm:max-h-[32px] xl:max-h-[34px] max-w-full w-auto h-auto object-contain" />
                             @else
                               <span class="text-xs font-bold text-slate-800 group-hover/vendor:text-[#04B1C7] transition-colors text-center">
                                 {{ $vendorName }}
