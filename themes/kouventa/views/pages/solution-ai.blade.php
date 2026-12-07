@@ -195,7 +195,7 @@
         }
 
         // Intercept internal tab clicks from header/mobile menu while already on this page (same locale only)
-        const nonDefaultLocales = @json(array_values(array_filter(available_locales(), fn($l) => $l !== setting('default_locale', config('app.locale', 'en')))));
+        const nonDefaultLocales = {!! json_encode(array_values(array_filter(available_locales(), fn($l) => $l !== setting('default_locale', config('app.locale', 'en'))))) !!};
         const getLocalePrefix = (p) => {
             const m = p.match(/^\/([a-z]{2})(?:\/|$)/i);
             return (m && nonDefaultLocales.includes(m[1].toLowerCase())) ? m[1].toLowerCase() : '';
