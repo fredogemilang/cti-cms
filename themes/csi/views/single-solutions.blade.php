@@ -78,11 +78,9 @@
   <img src="{{ theme_asset('images/hero-glow-layer.png') }}" alt="" class="pointer-events-none select-none absolute left-[calc(50%+180px)] -translate-x-1/2 top-[110px] w-[897px] max-w-none h-[427px] opacity-50 blur-[100px] -scale-y-100 rotate-180 z-0" />
 
   <!-- 1. HERO HEADER (Above-the-Fold LCP Safe) -->
-  <section id="solution-hero" class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[52px] pb-[48px]">
+  <section id="solution-hero" class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[56px] pb-[48px]">
     <div class="flex flex-col items-center text-center gap-[18px] w-full">
-      <x-seo-breadcrumbs :entity="$entry" class="mb-2 justify-center" />
-
-      <h1 id="solution-hero-title" class="text-[36px] sm:text-[42px] xl:text-[46px] font-bold leading-[1.22] pb-1 bg-gradient-to-r from-[#04B1C7] from-[40%] to-[#2296E4] bg-clip-text text-transparent">
+      <h1 id="solution-hero-title" class="text-[44px] leading-[1.2] sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[72px] font-extrabold pb-3 sm:pb-3 lg:pb-4 max-w-[1100px] text-center bg-gradient-to-r from-[#04B1C7] via-[#04B1C7] to-[#2296E4] bg-clip-text text-transparent tracking-tight">
         {{ $entryTitle }}
       </h1>
 
@@ -160,7 +158,7 @@
           $logoPanels = [
               [
                   'key' => -1,
-                  'vendors' => $vendorsById->values(),
+                  'vendors' => ! empty($defaultModulesImage) ? collect() : $vendorsById->values(),
                   'image' => $defaultModulesImage,
                   'alt' => $entryTitle,
               ],

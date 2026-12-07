@@ -26,7 +26,7 @@
   <!-- ========================================================================= -->
   <section id="alliances-archive-hero" class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[60px] pb-[60px]">
     <div class="flex flex-col gap-[18px] items-center text-center w-full">
-      <h1 id="alliances-archive-title" class="font-bold text-[36px] sm:text-[46px] leading-[1.28] pb-1 bg-gradient-to-r from-[#04B1C7] from-[40%] to-[#2296E4] bg-clip-text text-transparent">
+      <h1 id="alliances-archive-title" class="text-[44px] leading-[1.2] sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[72px] font-extrabold pb-3 sm:pb-3 lg:pb-4 max-w-[1100px] text-center bg-gradient-to-r from-[#04B1C7] via-[#04B1C7] to-[#2296E4] bg-clip-text text-transparent tracking-tight">
         {{ $archiveTitle }}
       </h1>
 

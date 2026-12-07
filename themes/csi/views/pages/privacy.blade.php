@@ -54,10 +54,8 @@
   <!-- ========================================================================= -->
   <section id="privacy-hero" class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[52px] pb-[44px] sm:py-[60px]">
     <div class="flex flex-col gap-[18px] items-center text-center w-full">
-      <x-seo-breadcrumbs :entity="$page" class="mb-1 justify-center" />
-
       <h1 id="privacy-hero-title"
-          class="text-[34px] sm:text-[42px] xl:text-[46px] font-bold leading-[1.2] pb-1 bg-gradient-to-r from-[#04B1C7] from-[40%] to-[#2296E4] bg-clip-text text-transparent">
+          class="text-[44px] leading-[1.2] sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[72px] font-extrabold pb-3 sm:pb-3 lg:pb-4 max-w-[1100px] text-center bg-gradient-to-r from-[#04B1C7] via-[#04B1C7] to-[#2296E4] bg-clip-text text-transparent tracking-tight">
         {{ $heroTitle }}
       </h1>
 
