@@ -39,14 +39,19 @@
 
     $defaultTabKey = $solutionsTabs[0]['tab_key'] ?? 'default';
 
-    $brandLogoData = ! empty($brandLogo) ? app(\App\Services\ResponsiveImageService::class)->build($brandLogo, 'md', '220px') : [];
+    $brandLogoPath = (string) ($brandLogo ?? '');
+    $brandLogoIsSvg = str_ends_with(strtolower(parse_url($brandLogoPath, PHP_URL_PATH) ?: $brandLogoPath), '.svg');
+    $brandLogoData = (! $brandLogoIsSvg && $brandLogoPath !== '') ? app(\App\Services\ResponsiveImageService::class)->build($brandLogoPath, 'md', '280px') : [];
     $brandW = (int) ($brandLogoData['width'] ?? 0);
     $brandH = (int) ($brandLogoData['height'] ?? 0);
     $brandRatio = ($brandW > 0 && $brandH > 0) ? ($brandW / $brandH) : null;
-    $brandLogoHeightClass = match (true) {
-        $brandRatio !== null && $brandRatio < 2.2 => 'h-[44px]',
-        $brandRatio !== null && $brandRatio < 3.6 => 'h-[36px]',
-        default => 'h-[30px]',
+    $brandLogoSizeClass = match (true) {
+        $brandLogoIsSvg => 'h-auto w-auto max-w-full sm:max-w-[280px] max-h-[58px]',
+        $brandRatio !== null && $brandRatio < 2.2 => 'h-[54px] w-auto max-w-[260px]',
+        $brandRatio !== null && $brandRatio < 2.8 => 'h-[48px] w-auto max-w-[260px]',
+        $brandRatio !== null && $brandRatio < 4.3 => 'h-[40px] w-auto max-w-[260px]',
+        $brandRatio !== null && $brandRatio < 6.5 => 'h-[32px] w-auto max-w-[260px]',
+        default => 'h-[28px] w-auto max-w-[280px]',
     };
 @endphp
 
@@ -69,7 +74,7 @@
         <div id="alliance-hero-text" class="lg:col-span-6 flex flex-col gap-[18px] items-start text-left">
           @if(!empty($brandLogo))
             <div class="min-h-[30px] flex items-center">
-              <x-image :src="$brandLogo" :alt="$entryTitle" loading="eager" sizes="220px" :placeholder="false" class="{{ $brandLogoHeightClass }} w-auto max-w-[220px] object-contain" />
+              <x-image :src="$brandLogo" :alt="$entryTitle" loading="eager" sizes="280px" :placeholder="false" class="{{ $brandLogoSizeClass }} object-contain" />
             </div>
           @else
             <span class="text-xl font-bold text-black">{{ $entryTitle }}</span>
