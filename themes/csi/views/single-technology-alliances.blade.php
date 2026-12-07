@@ -53,6 +53,14 @@
         $brandRatio !== null && $brandRatio < 6.5 => 'h-[32px] w-auto max-w-[260px]',
         default => 'h-[28px] w-auto max-w-[280px]',
     };
+
+    $escapedHeadline = e((string) $heroHeadline);
+    $noHyphenSplitHeadline = preg_replace(
+        '/(?<!\S)([^\s-]+(?:-[^\s-,.;:!?]+)+)(?=[,.;:!?]*(?:\s|$))/u',
+        '<span class="whitespace-nowrap">$1</span>',
+        $escapedHeadline
+    ) ?? $escapedHeadline;
+    $formattedHeroHeadline = nl2br($noHyphenSplitHeadline, false);
 @endphp
 
 <!-- ========================================================================= -->
@@ -69,9 +77,9 @@
   <!-- HERO SECTION (Above-the-Fold LCP Safe) -->
   <section id="alliance-hero" class="relative z-10 py-[60px] bg-transparent">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px]">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-[60px] items-stretch">
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,560fr)_minmax(0,580fr)] gap-10 lg:gap-[60px] items-stretch">
         <!-- Left Brand Identity & Pitch -->
-        <div id="alliance-hero-text" class="lg:col-span-6 flex flex-col gap-[18px] items-start text-left">
+        <div id="alliance-hero-text" class="flex flex-col gap-[18px] items-start text-left">
           @if(!empty($brandLogo))
             <div class="min-h-[30px] flex items-center">
               <x-image :src="$brandLogo" :alt="$entryTitle" loading="eager" sizes="280px" :placeholder="false" class="{{ $brandLogoSizeClass }} object-contain" />
@@ -82,8 +90,8 @@
 
           <div class="h-px w-full bg-gradient-to-r from-[#04B1C7] to-[#268BE4]"></div>
 
-          <h1 id="alliance-hero-title" class="text-[34px] sm:text-[42px] xl:text-[46px] font-bold leading-[1.28] pb-1 bg-gradient-to-r from-[#04B1C7] to-[#268BE4] bg-clip-text text-transparent">
-            {{ $heroHeadline }}
+          <h1 id="alliance-hero-title" class="text-[34px] sm:text-[42px] xl:text-[46px] font-bold leading-[1.28] pb-1 bg-gradient-to-r from-[#04B1C7] to-[#268BE4] bg-clip-text text-transparent [&_br]:hidden lg:[&_br]:inline">
+            {!! $formattedHeroHeadline !!}
           </h1>
 
           @if(!empty($heroDescription))
@@ -94,7 +102,7 @@
         </div>
 
         <!-- Right Visual Artwork -->
-        <div id="alliance-hero-media" class="lg:col-span-6 lg:relative">
+        <div id="alliance-hero-media" class="lg:relative">
           <div class="w-full h-[260px] sm:h-[310px] lg:h-full lg:absolute lg:inset-0 rounded-[14px] overflow-hidden shadow-md bg-slate-100">
             @if(!empty($heroImage))
               <x-image id="alliance-hero-img" :src="$heroImage" :alt="$entryTitle" loading="eager" fetchpriority="high" sizes="(max-width: 1024px) 100vw, 580px" class="w-full h-full object-cover rounded-[14px] will-change-transform" />
