@@ -64,7 +64,7 @@
     </h1>
 
     @if(!empty($heroSubtitle))
-      <p id="hero-subtitle" class="mt-4 text-base sm:text-lg text-black max-w-[860px] leading-[24px] font-normal text-center">
+      <p id="hero-subtitle" class="mt-4 text-base sm:text-lg text-black max-w-[1160px] leading-[24px] font-normal text-center [&_br]:hidden xl:[&_br]:inline">
         {!! nl2br(e($heroSubtitle)) !!}
       </p>
     @endif

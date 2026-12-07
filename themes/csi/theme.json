@@ -54,7 +54,7 @@
                     "name": "hero_subtitle",
                     "type": "textarea",
                     "label": "Hero Subtitle",
-                    "default": "More than a Value-Added Distributor, Converion is your trusted IT solutions partner for building reliable, scalable, and secure technology foundations that support your business today and into the future."
+                    "default": "More than a Value-Added Distributor, Converion is your trusted IT solutions partner for building reliable, scalable,\nand secure technology foundations that support your business today and into the future."
                 },
                 {
                     "name": "hero_cta",
