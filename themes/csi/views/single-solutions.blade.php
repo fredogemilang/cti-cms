@@ -98,7 +98,7 @@
   @if(count($modules) > 0)
   <section id="solution-modules"
            class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] pt-[24px] pb-[64px]"
-           x-data="{ activeModule: 0 }">
+           x-data="{ activeModule: -1 }">
     <div class="flex flex-col items-center gap-[32px]">
       <h2 id="solution-modules-heading" class="text-[26px] sm:text-[32px] font-bold leading-[42px] text-black text-center max-w-[764px]">
         {{ $modulesHeading }}
@@ -110,7 +110,7 @@
           @foreach($modules as $idx => $mod)
             <div class="solution-module-item flex flex-col w-full">
               <div class="h-px w-full bg-[#E4EBFA] transition-opacity duration-300"
-                   :class="(activeModule === {{ $idx }} || activeModule === {{ $idx - 1 }}) ? 'opacity-0' : 'opacity-100'"></div>
+                   :class="(activeModule === {{ $idx }}{{ $idx > 0 ? ' || activeModule === '.($idx - 1) : '' }}) ? 'opacity-0' : 'opacity-100'"></div>
 
               <div class="rounded-[12px] transition-all duration-300"
                    :class="activeModule === {{ $idx }} ? 'bg-gradient-to-br from-[#ECF9FC] via-[#F2FCFD] to-[#E9F9F4]' : 'bg-transparent'">
@@ -155,55 +155,68 @@
                :class="activeModule === {{ count($modules) - 1 }} ? 'opacity-0' : 'opacity-100'"></div>
         </div>
 
-        <!-- Right Frosted Glass Product Logos Showcase -->
+        <!-- Right Frosted Glass Product Logos Showcase (4-Column Grid) -->
+        @php
+          $logoPanels = [
+              [
+                  'key' => -1,
+                  'vendors' => $vendorsById->values(),
+                  'image' => $defaultModulesImage,
+                  'alt' => $entryTitle,
+              ],
+          ];
+          foreach ($modules as $idx => $mod) {
+              $logoPanels[] = [
+                  'key' => $idx,
+                  'vendors' => collect($mod['related_ids'])->map(fn ($vid) => $vendorsById->get($vid))->filter()->values(),
+                  'image' => $mod['image'] ?: $defaultModulesImage,
+                  'alt' => $mod['title'],
+              ];
+          }
+        @endphp
         <div class="w-full lg:flex-1 lg:max-w-[574px] lg:sticky lg:top-[112px]">
           <div class="backdrop-blur-[25px] bg-[rgba(209,219,229,0.5)] border border-white rounded-[20px] p-[14px] shadow-[0_20px_50px_rgba(148,163,184,0.18)]">
             <div class="relative w-full h-[320px] sm:h-[380px] lg:h-[410px] rounded-[12px] overflow-hidden bg-gradient-to-br from-white via-[#F6FBFF] to-[#E6F8FC] border border-white/80">
-              @foreach($modules as $idx => $mod)
+              @foreach($logoPanels as $panel)
                 @php
-                    $modImg = $mod['image'] ?: $defaultModulesImage;
-                    $modVendors = collect($mod['related_ids'])->map(fn ($vid) => $vendorsById->get($vid))->filter()->values();
-                    $vendorCount = $modVendors->count();
-                    $logoCardWidthClass = match (true) {
-                        $vendorCount === 1 => 'w-full max-w-[220px]',
-                        $vendorCount <= 4 => 'w-[calc(50%-12px)] sm:w-[190px]',
-                        $vendorCount <= 6 => 'w-[calc(50%-12px)] sm:w-[calc(33.333%-16px)]',
-                        default => 'w-[calc(50%-12px)] sm:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)]',
-                    };
+                  $panelKey = $panel['key'];
+                  $panelVendors = $panel['vendors'];
+                  $panelImg = $panel['image'];
                 @endphp
-                <div x-show="activeModule === {{ $idx }} || (activeModule === -1 && {{ $idx }} === 0)"
+                <div x-show="activeModule === {{ $panelKey }}"
                      x-transition.opacity.duration.300ms
-                     @if($idx !== 0) x-cloak @endif
+                     @if($panelKey !== -1) x-cloak @endif
                      class="absolute inset-0 w-full h-full">
-                  @if($vendorCount > 0)
-                    <div class="w-full h-full flex flex-wrap items-center justify-center content-center gap-x-5 gap-y-6 sm:gap-x-6 sm:gap-y-8 p-6 sm:p-8 overflow-y-auto">
-                      @foreach($modVendors as $vendor)
-                        @php
-                            $vendorName = $vendor->getTranslation('title', $currentLocale) ?? $vendor->title;
-                            $vendorLogo = $vendor->getMeta('brand_logo') ?: $vendor->featured_image;
-                            $vendorUrl = $vendor->getUrl($currentLocale);
-                            $isSingleVendor = $vendorCount === 1;
-                        @endphp
-                        <a href="{{ $vendorUrl }}"
-                           :tabindex="(activeModule === {{ $idx }} || (activeModule === -1 && {{ $idx }} === 0)) ? 0 : -1"
-                           class="group/vendor {{ $logoCardWidthClass }} flex items-center justify-center px-3 py-2.5 rounded-[10px] hover:bg-white/80 hover:scale-105 hover:shadow-[0_6px_18px_rgba(4,177,199,0.12)] transition-all duration-200"
-                           title="{{ $vendorName }}"
-                           aria-label="{{ $vendorName }}">
-                          @if(!empty($vendorLogo))
-                            <img src="{{ resolve_block_asset($vendorLogo) }}"
-                                 alt="{{ $vendorName }}"
-                                 loading="lazy"
-                                 class="{{ $isSingleVendor ? 'max-h-[52px] max-w-[200px]' : 'max-h-[34px] max-w-[125px]' }} w-auto h-auto object-contain" />
-                          @else
-                            <span class="text-sm font-bold text-slate-800 group-hover/vendor:text-[#04B1C7] transition-colors text-center">
-                              {{ $vendorName }}
-                            </span>
-                          @endif
-                        </a>
-                      @endforeach
+                  @if($panelVendors->count() > 0)
+                    <div class="w-full h-full flex items-center justify-center p-5 sm:p-7 overflow-y-auto">
+                      <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-5 sm:gap-y-6 items-center justify-items-center">
+                        @foreach($panelVendors as $vendor)
+                          @php
+                              $vendorName = $vendor->getTranslation('title', $currentLocale) ?? $vendor->title;
+                              $vendorLogo = $vendor->getMeta('brand_logo') ?: $vendor->featured_image;
+                              $vendorUrl = $vendor->getUrl($currentLocale);
+                          @endphp
+                          <a href="{{ $vendorUrl }}"
+                             :tabindex="activeModule === {{ $panelKey }} ? 0 : -1"
+                             class="group/vendor w-full flex items-center justify-center p-2 rounded-[10px] hover:bg-white/80 hover:scale-105 hover:shadow-[0_6px_18px_rgba(4,177,199,0.12)] transition-all duration-200"
+                             title="{{ $vendorName }}"
+                             aria-label="{{ $vendorName }}">
+                            @if(!empty($vendorLogo))
+                              <img src="{{ resolve_block_asset($vendorLogo) }}"
+                                   alt="{{ $vendorName }}"
+                                   loading="lazy"
+                                   class="max-h-[34px] max-w-[110px] w-auto h-auto object-contain" />
+                            @else
+                              <span class="text-xs font-bold text-slate-800 group-hover/vendor:text-[#04B1C7] transition-colors text-center">
+                                {{ $vendorName }}
+                              </span>
+                            @endif
+                          </a>
+                        @endforeach
+                      </div>
                     </div>
-                  @elseif(!empty($modImg))
-                    <x-image :src="$modImg" :alt="$mod['title']" sizes="(max-width: 1024px) 100vw, 560px" :placeholder="false" class="w-full h-full object-cover" />
+                  @elseif(!empty($panelImg))
+                    <x-image :src="$panelImg" :alt="$panel['alt']" sizes="(max-width: 1024px) 100vw, 560px" :placeholder="false" class="w-full h-full object-cover" />
                   @endif
                 </div>
               @endforeach
