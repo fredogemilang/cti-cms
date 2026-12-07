@@ -76,6 +76,26 @@ class CsiDataProvider
     }
 
     /**
+     * Format text for responsive headings/descriptions: keeps hyphenated
+     * compounds unbroken and preserves newlines as <br> tags.
+     */
+    public static function formatSmartBreaks(?string $text): string
+    {
+        $escaped = e((string) $text);
+        if ($escaped === '') {
+            return '';
+        }
+
+        $withNonBreakingHyphens = preg_replace(
+            '/(?<!\S)([^\s\/-]+(?:-[^\s\/,.;:!?-]+)+)(?=[,.;:!?]*(?:\s|$))/u',
+            '<span class="whitespace-nowrap">$1</span>',
+            $escaped
+        ) ?? $escaped;
+
+        return nl2br($withNonBreakingHyphens, false);
+    }
+
+    /**
      * Query Client Logo CPT entries.
      *
      * @return Collection<int, array<string, mixed>>

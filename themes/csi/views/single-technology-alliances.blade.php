@@ -54,13 +54,8 @@
         default => 'h-[28px] w-auto max-w-[280px]',
     };
 
-    $escapedHeadline = e((string) $heroHeadline);
-    $noHyphenSplitHeadline = preg_replace(
-        '/(?<!\S)([^\s-]+(?:-[^\s,.;:!?-]+)+)(?=[,.;:!?]*(?:\s|$))/u',
-        '<span class="whitespace-nowrap">$1</span>',
-        $escapedHeadline
-    ) ?? $escapedHeadline;
-    $formattedHeroHeadline = nl2br($noHyphenSplitHeadline, false);
+    $formattedHeroHeadline = \Themes\Csi\Support\CsiDataProvider::formatSmartBreaks($heroHeadline);
+    $formattedHeroDescription = \Themes\Csi\Support\CsiDataProvider::formatSmartBreaks($heroDescription);
 @endphp
 
 <!-- ========================================================================= -->
@@ -95,8 +90,8 @@
           </h1>
 
           @if(!empty($heroDescription))
-            <p id="alliance-hero-desc" class="text-base sm:text-[18px] leading-[26px] text-black font-normal">
-              {{ $heroDescription }}
+            <p id="alliance-hero-desc" class="text-base sm:text-[18px] leading-[26px] text-black font-normal [&_br]:hidden lg:[&_br]:inline">
+              {!! $formattedHeroDescription !!}
             </p>
           @endif
         </div>

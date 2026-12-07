@@ -108,8 +108,8 @@
       </h1>
 
       @if(!empty($heroSubtitle))
-        <p id="partner-hero-subtitle" class="text-base sm:text-[18px] leading-[26px] text-black max-w-[942px] font-normal">
-          {!! nl2br(e($heroSubtitle)) !!}
+        <p id="partner-hero-subtitle" class="text-base sm:text-[18px] leading-[26px] text-black max-w-[942px] font-normal [&_br]:hidden lg:[&_br]:inline">
+          {!! \Themes\Csi\Support\CsiDataProvider::formatSmartBreaks($heroSubtitle) !!}
         </p>
       @endif
 

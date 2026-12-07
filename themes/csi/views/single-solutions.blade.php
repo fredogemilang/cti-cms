@@ -87,8 +87,8 @@
       </h1>
 
       @if($heroSubtitle !== '')
-        <p id="solution-hero-subtitle" class="text-base sm:text-[18px] leading-[26px] text-black font-normal max-w-[820px]">
-          {{ $heroSubtitle }}
+        <p id="solution-hero-subtitle" class="text-base sm:text-[18px] leading-[26px] text-black font-normal max-w-[820px] [&_br]:hidden lg:[&_br]:inline">
+          {!! \Themes\Csi\Support\CsiDataProvider::formatSmartBreaks($heroSubtitle) !!}
         </p>
       @endif
     </div>
