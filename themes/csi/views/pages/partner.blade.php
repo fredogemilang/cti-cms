@@ -214,16 +214,19 @@
               $realIdx = $idx % $realStoryCount;
               $barColor = !empty($story['accent_color']) ? $story['accent_color'] : ($realIdx % 2 === 0 ? '#ED7F22' : '#04B1C7');
               $storyHref = !empty($story['link_url']) ? $resolveButtonHref($story['link_url']) : '#contact';
+              $isExternalStoryUrl = str_starts_with($storyHref, 'http://') || str_starts_with($storyHref, 'https://');
             @endphp
             <div class="swiper-slide !w-[300px] !h-auto flex">
               <article class="partner-story-card w-[300px] min-h-[460px] rounded-[14px] p-[21px] pb-[26px] relative overflow-hidden flex flex-col justify-between gap-[10px] shadow-[0_6px_24px_rgba(0,0,0,0.04)] hover:-translate-y-1 transition-[box-shadow,translate] duration-300"
                        style="background: linear-gradient(109deg, #F9FBFF 1.5%, #FFF4EA 100%);">
                 <div class="flex flex-col gap-[21px] items-center w-full">
-                  <div class="w-full h-[169px] rounded-[5px] overflow-hidden bg-slate-100">
+                  <a href="{{ $storyHref }}"
+                     @if($isExternalStoryUrl) target="_blank" rel="noopener noreferrer" @endif
+                     class="block w-full h-[169px] rounded-[5px] overflow-hidden bg-slate-100 group">
                     @if(!empty($story['image']))
-                      <x-image :src="$story['image']" :alt="$story['partner_name'] ?? 'Partner Story'" sizes="260px" :placeholder="false" class="w-full h-full object-cover rounded-[5px]" />
+                      <x-image :src="$story['image']" :alt="$story['partner_name'] ?? 'Partner Story'" sizes="260px" :placeholder="false" class="w-full h-full object-cover rounded-[5px] transition-transform duration-300 group-hover:scale-105" />
                     @endif
-                  </div>
+                  </a>
 
                   <div class="w-full text-left flex flex-col gap-1.5 text-[13px] leading-[18px] text-black">
                     @if(!empty($story['partner_name']))
@@ -237,7 +240,9 @@
 
                 <div class="w-full flex flex-col gap-[10px] pt-2">
                   <div class="h-px w-full bg-[#ED7F22]"></div>
-                  <a href="{{ $storyHref }}" class="flex items-center justify-end gap-[5px] py-[5px] text-[13px] font-semibold text-[#ED7F22] hover:opacity-80 transition-opacity">
+                  <a href="{{ $storyHref }}"
+                     @if($isExternalStoryUrl) target="_blank" rel="noopener noreferrer" @endif
+                     class="flex items-center justify-end gap-[5px] py-[5px] text-[13px] font-semibold text-[#ED7F22] hover:opacity-80 transition-opacity">
                     <span>{{ $story['link_text'] ?: 'Read More' }}</span>
                     <img src="{{ theme_asset('images/arrow-right-circle.svg') }}" alt="" class="w-4 h-4 shrink-0" />
                   </a>

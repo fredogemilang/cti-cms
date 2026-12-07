@@ -132,6 +132,17 @@ class CsiDataProvider
      */
     public static function partnerStories(): Collection
     {
+        if (
+            function_exists('is_plugin_active')
+            && is_plugin_active('partner-stories')
+            && class_exists(\Plugins\PartnerStories\Support\PartnerStoriesStore::class)
+        ) {
+            $pluginStories = \Plugins\PartnerStories\Support\PartnerStoriesStore::publishedStories(app()->getLocale());
+            if ($pluginStories->isNotEmpty()) {
+                return $pluginStories;
+            }
+        }
+
         $cpt = CustomPostType::whereIn('slug', ['partner_story', 'partner-story', 'partner-stories', 'partner_stories'])
             ->where('is_active', true)
             ->first();
