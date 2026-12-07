@@ -64,9 +64,9 @@
   <!-- HERO SECTION (Above-the-Fold LCP Safe) -->
   <section id="alliance-hero" class="relative z-10 py-[60px] bg-transparent">
     <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px]">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-[60px] items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-[60px] items-stretch">
         <!-- Left Brand Identity & Pitch -->
-        <div id="alliance-hero-text" class="lg:col-span-6 flex flex-col gap-[18px] items-start text-left py-[10px]">
+        <div id="alliance-hero-text" class="lg:col-span-6 flex flex-col gap-[18px] items-start text-left">
           @if(!empty($brandLogo))
             <div class="min-h-[30px] flex items-center">
               <x-image :src="$brandLogo" :alt="$entryTitle" loading="eager" sizes="220px" :placeholder="false" class="{{ $brandLogoHeightClass }} w-auto max-w-[220px] object-contain" />
@@ -89,8 +89,8 @@
         </div>
 
         <!-- Right Visual Artwork -->
-        <div id="alliance-hero-media" class="lg:col-span-6">
-          <div class="w-full h-[260px] sm:h-[310px] lg:h-[331px] rounded-[14px] overflow-hidden shadow-md bg-slate-100">
+        <div id="alliance-hero-media" class="lg:col-span-6 lg:relative">
+          <div class="w-full h-[260px] sm:h-[310px] lg:h-full lg:absolute lg:inset-0 rounded-[14px] overflow-hidden shadow-md bg-slate-100">
             @if(!empty($heroImage))
               <x-image id="alliance-hero-img" :src="$heroImage" :alt="$entryTitle" loading="eager" fetchpriority="high" sizes="(max-width: 1024px) 100vw, 580px" class="w-full h-full object-cover rounded-[14px] will-change-transform" />
             @endif
