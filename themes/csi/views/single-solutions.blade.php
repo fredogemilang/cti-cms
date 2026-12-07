@@ -186,8 +186,8 @@
                      @if($panelKey !== -1) x-cloak @endif
                      class="absolute inset-0 w-full h-full">
                   @if($panelVendors->count() > 0)
-                    <div class="w-full h-full flex items-start justify-start p-4 sm:p-6 lg:p-7 overflow-y-auto">
-                      <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-4 sm:gap-y-6 items-center justify-items-center">
+                    <div class="w-full h-full flex items-start justify-start px-4 py-4 sm:px-6 sm:py-5 lg:px-7 overflow-y-auto">
+                      <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-2.5 sm:gap-y-3 items-stretch">
                         @foreach($panelVendors as $vendor)
                           @php
                               $vendorName = $vendor->getTranslation('title', $currentLocale) ?? $vendor->title;
@@ -196,14 +196,14 @@
                           @endphp
                           <a href="{{ $vendorUrl }}"
                              :tabindex="activeModule === {{ $panelKey }} ? 0 : -1"
-                             class="group/vendor w-full min-w-0 flex items-center justify-center p-1.5 sm:p-2 rounded-[10px] hover:bg-white/80 hover:scale-105 hover:shadow-[0_6px_18px_rgba(4,177,199,0.12)] transition-all duration-200"
+                             class="group/vendor w-full min-w-0 aspect-[4/3] flex items-center justify-center p-2.5 sm:p-3 rounded-[10px] hover:bg-white/85 hover:scale-105 hover:shadow-[0_6px_18px_rgba(4,177,199,0.12)] transition-all duration-200"
                              title="{{ $vendorName }}"
                              aria-label="{{ $vendorName }}">
                             @if(!empty($vendorLogo))
                               <img src="{{ resolve_block_asset($vendorLogo) }}"
                                    alt="{{ $vendorName }}"
                                    loading="lazy"
-                                   style="max-width: min(100%, 110px);"
+                                   style="max-width: min(100%, 104px);"
                                    class="max-h-[28px] sm:max-h-[32px] xl:max-h-[34px] max-w-full w-auto h-auto object-contain" />
                             @else
                               <span class="text-xs font-bold text-slate-800 group-hover/vendor:text-[#04B1C7] transition-colors text-center">
