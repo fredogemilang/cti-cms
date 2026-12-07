@@ -17,7 +17,7 @@
         'target' => '_self',
     ]);
 
-    $promoImage = $page->block('promo_image', '');
+    $promoImage = '';
     $promoTitle = $page->block('promo_title', 'Annual Partner Incentive Trip 2027');
     $promoDescription = $page->block('promo_description', '');
     $promoPeriod = $page->block('promo_period', '');

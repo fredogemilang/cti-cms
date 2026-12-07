@@ -430,12 +430,6 @@
                     }
                 },
                 {
-                    "name": "promo_image",
-                    "type": "media",
-                    "label": "Featured Promo Image",
-                    "default": ""
-                },
-                {
                     "name": "promo_title",
                     "type": "text",
                     "label": "Featured Promo Title",
