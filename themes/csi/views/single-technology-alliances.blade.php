@@ -327,7 +327,7 @@
     @endif
 
     @if(!empty($solutionsItems))
-    <div id="alliance-solutions-panels" class="w-full pt-1">
+    <div id="alliance-solutions-panels" class="grid grid-cols-1 w-full pt-1">
       @foreach($solutionsTabs as $tab)
         @php
           $tKey = $tab['tab_key'] ?? 'default';
@@ -337,8 +337,14 @@
           }
         @endphp
         <div x-show="activeTab === '{{ $tKey }}'"
-             x-transition.opacity.duration.250ms
-             class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[15px] w-full">
+             @if($tKey !== $defaultTabKey) x-cloak @endif
+             x-transition:enter="transition ease-out duration-250"
+             x-transition:enter-start="opacity-0 translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150 pointer-events-none"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="col-start-1 row-start-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[15px] w-full self-start">
           @foreach($matchingItems as $item)
             <div class="alliance-sol-item min-h-[156px] rounded-[10px] border border-[#04B1C7]/25 bg-white/65 px-3.5 py-3 flex flex-col items-center justify-between gap-2.5 hover:border-[#04B1C7] hover:-translate-y-1 transition-[box-shadow,border-color,translate] duration-300 shadow-xs"
                  title="{{ $item['product_name'] ?? $entryTitle }}">
