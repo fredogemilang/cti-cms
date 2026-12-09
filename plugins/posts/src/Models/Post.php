@@ -191,13 +191,12 @@ class Post extends Model
         $defaultLocale = static::defaultLocale();
 
         if ($locale === $defaultLocale) {
-            return $query->whereRaw("TRIM(COALESCE(title, '')) != ''");
+            return $query->whereNotNull('title')
+                ->whereRaw("TRIM(title) != ''");
         }
 
-        return $query->whereRaw(
-            "TRIM(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(translations, ?)), '')) != ''",
-            ["$.\"{$locale}\".title"]
-        );
+        return $query->whereNotNull("translations->{$locale}->title")
+            ->where("translations->{$locale}->title", '!=', '');
     }
 
     /**
@@ -206,18 +205,9 @@ class Post extends Model
     public static function hasPublishedLocale(?string $locale = null): bool
     {
         $locale ??= app()->getLocale();
-        $defaultLocale = static::defaultLocale();
 
         try {
-            $q = static::published();
-            if ($locale === $defaultLocale) {
-                return $q->whereRaw("TRIM(COALESCE(title, '')) != ''")->exists();
-            }
-
-            return $q->whereRaw(
-                "TRIM(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(translations, ?)), '')) != ''",
-                ["$.\"{$locale}\".title"]
-            )->exists();
+            return static::published()->forLocale($locale)->exists();
         } catch (\Throwable) {
             return false;
         }
