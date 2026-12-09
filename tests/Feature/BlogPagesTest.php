@@ -175,7 +175,7 @@ class BlogPagesTest extends TestCase
             'title' => 'From Transaction to Analysis: How OLTP Databases Scale with Business Growth',
             'slug' => 'dari-transaksi-ke-analisis-oltp-database',
             'excerpt' => 'Modern transactional systems need real-time HTAP scalability.',
-            'content' => '<h2>Why Do Databases Become More Complex</h2><p>Growing businesses outgrow single instances.</p><h3>Routing Every Transaction Path</h3><p>Sharding adds operational overhead.</p>',
+            'content' => '<h2>Why Do Databases Become More Complex</h2><p>Growing businesses outgrow <span style="font-style: italic">single</span> instances.</p><h3>Routing Every Transaction Path</h3><p>Sharding adds operational overhead.</p>',
             'author_id' => $author->id,
             'status' => 'published',
             'published_at' => now()->subDay(),
