@@ -3,7 +3,7 @@
 
     $labels = ['id' => 'ID', 'en' => 'EN', 'ja' => 'JP', 'fr' => 'FR', 'de' => 'DE', 'es' => 'ES'];
     $current = app()->getLocale();
-    $locales = available_locales();
+    $locales = function_exists('current_page_available_locales') ? current_page_available_locales() : available_locales();
 @endphp
 
 <div x-data="{ open: false }" class="relative inline-block" @click.away="open = false" {{ $attributes }}>

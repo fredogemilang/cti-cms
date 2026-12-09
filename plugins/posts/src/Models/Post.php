@@ -108,37 +108,149 @@ class Post extends Model
 
     public function hasTranslationForLocale(string $locale): bool
     {
-        $defaultLocale = function_exists('setting') ? setting('default_locale', config('app.locale', 'en')) : config('app.locale', 'en');
+        $defaultLocale = static::defaultLocale();
         if ($locale === $defaultLocale) {
-            return true;
+            return trim((string) parent::getAttribute('title')) !== ''
+                || trim((string) parent::getAttribute('content')) !== ''
+                || trim((string) parent::getAttribute('excerpt')) !== '';
         }
 
-        if (! empty($this->translations[$locale]) && is_array($this->translations[$locale]) && count(array_filter($this->translations[$locale])) > 0) {
-            return true;
+        $fields = $this->translations[$locale] ?? null;
+        if (! is_array($fields)) {
+            return false;
         }
 
-        $transSlug = $this->getTranslation('slug', $locale, false);
-        if (! empty($transSlug) && trim((string) $transSlug) !== '') {
-            return true;
+        return trim((string) ($fields['title'] ?? '')) !== ''
+            || trim((string) ($fields['content'] ?? '')) !== ''
+            || trim((string) ($fields['excerpt'] ?? '')) !== '';
+    }
+
+    /**
+     * Locales that actually contain translated/written content on this post.
+     *
+     * @return array<int, string>
+     */
+    public function availableTranslationLocales(): array
+    {
+        $locales = function_exists('available_locales') ? available_locales() : [static::defaultLocale()];
+
+        return array_values(array_filter(
+            $locales,
+            fn (string $loc): bool => $this->hasTranslationForLocale($loc)
+        ));
+    }
+
+    /**
+     * Display title with fallback to the first populated translation (useful when default locale is empty).
+     */
+    public function displayTitle(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        $val = trim((string) $this->getTranslation('title', $locale, fallback: false));
+        if ($val !== '') {
+            return $val;
         }
 
-        $transTitle = $this->getTranslation('title', $locale, false);
+        foreach ($this->availableTranslationLocales() as $altLoc) {
+            $altVal = trim((string) $this->getTranslation('title', $altLoc, fallback: false));
+            if ($altVal !== '') {
+                return $altVal;
+            }
+        }
 
-        return ! empty($transTitle) && trim((string) $transTitle) !== '';
+        return (string) parent::getAttribute('title');
+    }
+
+    /**
+     * Display excerpt with fallback to the first populated translation.
+     */
+    public function displayExcerpt(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        $val = trim((string) $this->getTranslation('excerpt', $locale, fallback: false));
+        if ($val !== '') {
+            return $val;
+        }
+
+        foreach ($this->availableTranslationLocales() as $altLoc) {
+            $altVal = trim((string) $this->getTranslation('excerpt', $altLoc, fallback: false));
+            if ($altVal !== '') {
+                return $altVal;
+            }
+        }
+
+        return (string) (parent::getAttribute('excerpt') ?? '');
+    }
+
+    /**
+     * Scope published posts that have actual content in the given locale.
+     */
+    public function scopeForLocale(Builder $query, ?string $locale = null): Builder
+    {
+        $locale ??= app()->getLocale();
+        $defaultLocale = static::defaultLocale();
+
+        if ($locale === $defaultLocale) {
+            return $query->whereRaw("TRIM(COALESCE(title, '')) != ''");
+        }
+
+        return $query->whereRaw(
+            "TRIM(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(translations, ?)), '')) != ''",
+            ["$.\"{$locale}\".title"]
+        );
+    }
+
+    /**
+     * Check whether any published post exists for a specific locale.
+     */
+    public static function hasPublishedLocale(?string $locale = null): bool
+    {
+        $locale ??= app()->getLocale();
+        $defaultLocale = static::defaultLocale();
+
+        try {
+            $q = static::published();
+            if ($locale === $defaultLocale) {
+                return $q->whereRaw("TRIM(COALESCE(title, '')) != ''")->exists();
+            }
+
+            return $q->whereRaw(
+                "TRIM(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(translations, ?)), '')) != ''",
+                ["$.\"{$locale}\".title"]
+            )->exists();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * First active locale with at least one published post (for fallback redirects/links).
+     */
+    public static function firstActiveArchiveLocale(): ?string
+    {
+        $locales = function_exists('available_locales') ? available_locales() : [static::defaultLocale()];
+        foreach ($locales as $loc) {
+            if (static::hasPublishedLocale($loc)) {
+                return $loc;
+            }
+        }
+
+        return null;
     }
 
     public function getUrl(?string $locale = null): string
     {
         $locale ??= app()->getLocale();
-        $defaultLocale = function_exists('setting') ? setting('default_locale', config('app.locale', 'en')) : config('app.locale', 'en');
+        $defaultLocale = static::defaultLocale();
 
-        // If requested locale is non-default and post DOES NOT have a translation for it, fallback to default locale URL
-        if ($locale !== $defaultLocale && ! $this->hasTranslationForLocale($locale)) {
-            $locale = $defaultLocale;
+        // If requested locale has no content on this post, fall back to the first populated locale
+        if (! $this->hasTranslationForLocale($locale)) {
+            $available = $this->availableTranslationLocales();
+            $locale = ! empty($available) ? $available[0] : $defaultLocale;
         }
 
         $prefix = ($locale !== $defaultLocale) ? '/'.$locale : '';
-        $slug = $this->getTranslation('slug', $locale, fallback: false) ?: $this->slug;
+        $slug = $this->getTranslation('slug', $locale, fallback: false) ?: parent::getAttribute('slug');
         $archiveSlug = 'blog-news';
         if (class_exists(Setting::class)) {
             $archiveSlug = Setting::getArchiveSlug($locale);

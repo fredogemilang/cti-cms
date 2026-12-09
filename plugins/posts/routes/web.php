@@ -88,16 +88,29 @@ Route::middleware(['web'])->group(function () {
     $localePattern = ! empty($nonDefaultLocales) ? implode('|', array_map('preg_quote', $nonDefaultLocales)) : '';
 
     $renderIndex = function (?string $locale = null, ?string $categoryOverride = null, ?string $tagOverride = null) use ($categoryBase, $tagBase) {
+        $selectedCategory = $categoryOverride ?: request('category');
+        $selectedTag = $tagOverride ?: request('tag');
+        $searchQuery = request('q') ?: request('search');
+
         if ($locale && in_array($locale, available_locales(), true)) {
             app()->setLocale($locale);
+        } elseif (! $locale) {
+            $defLocale = function_exists('default_locale') ? default_locale() : config('app.locale', 'en');
+            if (! Post::hasPublishedLocale($defLocale) && ($altLocale = Post::firstActiveArchiveLocale()) && $altLocale !== $defLocale) {
+                $locArchiveSlug = Setting::getArchiveSlug($altLocale);
+                $targetPath = "/{$altLocale}/{$locArchiveSlug}";
+                if ($selectedCategory) {
+                    $targetPath .= "/{$categoryBase}/{$selectedCategory}";
+                } elseif ($selectedTag) {
+                    $targetPath .= "/{$tagBase}/{$selectedTag}";
+                }
+                $qs = request()->getQueryString();
+                return redirect(trailing_slash_url(url($targetPath)).($qs ? '?'.$qs : ''), 302);
+            }
         }
 
         $perPage = (int) Setting::get('posts_per_page', 9);
         $dateFormat = Setting::get('date_format', 'M d, Y');
-
-        $selectedCategory = $categoryOverride ?: request('category');
-        $selectedTag = $tagOverride ?: request('tag');
-        $searchQuery = request('q') ?: request('search');
 
         // 301 Permanent Canonical Redirect ONLY for query string parameter requests (?category= or ?tag=)
         if (! request()->ajax() && ! request()->wantsJson() && request()->header('X-Requested-With') !== 'XMLHttpRequest') {
@@ -128,13 +141,15 @@ Route::middleware(['web'])->group(function () {
             }
         }
 
-        $featuredPosts = Post::where('status', 'published')
+        $activeLocale = app()->getLocale();
+        $featuredPosts = Post::published()
+            ->forLocale($activeLocale)
             ->where('is_featured', true)
             ->latest('published_at')
             ->take(4)
             ->get();
 
-        $postsQuery = Post::published()->latest('published_at');
+        $postsQuery = Post::published()->forLocale($activeLocale)->latest('published_at');
 
         if ($selectedCategory) {
             $postsQuery->whereHas('categories', function ($q) use ($selectedCategory) {

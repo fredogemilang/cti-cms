@@ -509,15 +509,20 @@ if (! function_exists('current_page_localized_url')) {
                     }
                 }
 
-                $targetSlug = Plugins\Posts\Models\Setting::getArchiveSlug($targetLocale);
+                $effectiveTarget = $targetLocale;
+                if (class_exists(Post::class) && ! Post::hasPublishedLocale($targetLocale)) {
+                    $effectiveTarget = Post::firstActiveArchiveLocale() ?? $targetLocale;
+                }
+
+                $targetSlug = Plugins\Posts\Models\Setting::getArchiveSlug($effectiveTarget);
                 $segments[0] = $targetSlug;
                 $newPath = implode('/', $segments);
 
-                if ($targetLocale === $defaultLocale && $hideDefault) {
+                if ($effectiveTarget === $defaultLocale && $hideDefault) {
                     return trailing_slash_url(url('/'.$newPath));
                 }
 
-                return trailing_slash_url(url('/'.$targetLocale.'/'.$newPath));
+                return trailing_slash_url(url('/'.$effectiveTarget.'/'.$newPath));
             }
         }
 
@@ -559,14 +564,48 @@ if (! function_exists('is_locale_available_for_current_page')) {
     {
         $defaultLocale = setting('default_locale', config('app.locale', 'en'));
 
-        // Default locale is always available
-        if ($locale === $defaultLocale) {
-            return true;
-        }
-
         // Check if locale is in available_locales setting
         if (! in_array($locale, available_locales(), true)) {
             return false;
+        }
+
+        // 0. If viewing a Blog Post
+        $post = request()->attributes->get('post')
+            ?? view()->shared('post')
+            ?? null;
+
+        if (class_exists(Post::class) && $post instanceof Post) {
+            return $post->hasTranslationForLocale($locale);
+        }
+
+        // 0b. If on Blog archive / category / tag route
+        if (class_exists(Post::class) && class_exists(Plugins\Posts\Models\Setting::class)) {
+            $path = ltrim(request()->path(), '/');
+            $available = available_locales();
+            $cleanPath = $path;
+            foreach ($available as $l) {
+                if ($cleanPath === $l) {
+                    $cleanPath = '';
+                    break;
+                }
+                if (str_starts_with($cleanPath, $l.'/')) {
+                    $cleanPath = substr($cleanPath, strlen($l) + 1);
+                    break;
+                }
+            }
+            if ($cleanPath !== '') {
+                $firstSeg = explode('/', $cleanPath)[0];
+                foreach ($available as $loc) {
+                    if ($firstSeg === Plugins\Posts\Models\Setting::getArchiveSlug($loc) || in_array($firstSeg, ['news-blog', 'blog-news', 'blog'], true)) {
+                        return Post::hasPublishedLocale($locale);
+                    }
+                }
+            }
+        }
+
+        // Default locale is available for non-post routes (pages, CPTs, home)
+        if ($locale === $defaultLocale) {
+            return true;
         }
 
         // 1. If viewing a CPT Entry
@@ -584,8 +623,26 @@ if (! function_exists('is_locale_available_for_current_page')) {
             return $page->hasTranslationForLocale($locale);
         }
 
-        // 3. For general routes (homepage, blog index, static routes)
+        // 3. For general routes (homepage, static routes)
         return true;
+    }
+}
+
+if (! function_exists('current_page_available_locales')) {
+    /**
+     * Locales that actually have content for the current page/post/archive.
+     *
+     * @return array<int, string>
+     */
+    function current_page_available_locales(): array
+    {
+        $all = available_locales();
+        $filtered = array_values(array_filter(
+            $all,
+            fn (string $loc): bool => is_locale_available_for_current_page($loc)
+        ));
+
+        return ! empty($filtered) ? $filtered : $all;
     }
 }
 
