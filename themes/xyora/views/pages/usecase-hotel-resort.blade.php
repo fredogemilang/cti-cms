@@ -4,11 +4,9 @@
 
 @section('content')
 @php
-  $heroBg = $page->block('hero_bg', 'images/hotel-resort.png');
-  $heroBgUrl = resolve_block_asset($heroBg);
+  $heroBg = $page->block('hero_bg', 'images/hotel-resort-banner.png');
   
   $aboutImage = $page->block('about_image', 'images/about-hotel-resort.png');
-  $aboutImageUrl = resolve_block_asset($aboutImage);
   
   $solusiCards = $page->repeaterBlock('solusi_cards');
   
@@ -27,12 +25,27 @@
 <main>
   <!-- Usecase Detail Section -->
   <section class="usecase-detail-section">
-    <div class="usecase-hero" style="background-image: url('{{ $heroBgUrl }}');">
-      <h1 class="usecase-hero-title">{{ $page->title }}</h1>
+    <div class="usecase-hero">
+      <div class="usecase-hero-visual" aria-hidden="true">
+        <x-image
+          :src="$heroBg"
+          :alt="$page->title"
+          class="usecase-hero-image"
+          size="xl"
+          loading="eager"
+          decoding="sync"
+          fetchpriority="high"
+          :placeholder="false"
+          sizes="100vw"
+        />
+      </div>
+      <div class="usecase-hero-inner">
+        <h2 class="usecase-hero-title">{{ $page->title }}</h2>
+      </div>
     </div>
 
     <div class="usecase-content-container">
-      <div class="usecase-challenge-card" style="background-image: linear-gradient(90deg, #ffffff 0%, #ffffff 55%, rgba(255, 255, 255, 0) 100%), url('{{ $aboutImageUrl }}');">
+      <div class="usecase-challenge-card">
         <!-- Left: Info & Text -->
         <div class="usecase-challenge-info">
           <h2>{{ t('usecase.challenge', 'Tantangan') }}</h2>
@@ -47,7 +60,7 @@
 
         <!-- Right: Image -->
         <div class="usecase-challenge-image">
-          <x-image :src="$aboutImage" alt="Tantangan Jaringan Hotel & Resort" class="w-full h-full object-cover" sizes="100vw" />
+          <x-image :src="$aboutImage" alt="Tantangan Jaringan Hotel & Resort" class="usecase-challenge-img" sizes="(max-width: 992px) 100vw, 48vw" />
         </div>
       </div>
     </div>
