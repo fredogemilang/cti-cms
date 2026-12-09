@@ -278,4 +278,92 @@ class BlogPagesTest extends TestCase
         $this->assertStringContainsString('Artikel Sebelumnya', $idHtml);
         $this->assertStringContainsString('Artikel Selanjutnya', $idHtml);
     }
+
+    public function test_id_only_posts_hide_en_switcher_redirect_en_archive_and_link_to_id_from_en_pages(): void
+    {
+        Storage::fake('public');
+        config(['media.disk' => 'public']);
+
+        $this->seed(StringTranslationsSeeder::class);
+        $this->seed(FormsSeeder::class);
+
+        Setting::set('locale_switcher_enabled', '1');
+        $form = Form::where('slug', 'contact-inquiry')->first();
+        if ($form && function_exists('set_setting')) {
+            set_setting('form_placeholder_contact_form', $form->id);
+        }
+
+        $header = NavMenu::create(['name' => 'Header', 'slug' => 'header', 'location' => 'header']);
+        NavMenuItem::create([
+            'menu_id' => $header->id,
+            'title' => 'News & Blog',
+            'url' => '/news-blog',
+            'translations' => ['id' => ['title' => 'Berita & Blog', 'url' => '/news-blog']],
+            'item_type' => 'link',
+            'order' => 1,
+            'is_active' => true,
+        ]);
+
+        $author = PostAuthor::firstOrCreate(
+            ['id' => auth()->id()],
+            ['name' => 'Editorial', 'slug' => 'editorial', 'email' => 'editorial@converion.com']
+        );
+
+        $idOnlyPost = Post::create([
+            'title' => '',
+            'slug' => 'artikel-khusus-indonesia',
+            'excerpt' => null,
+            'content' => null,
+            'author_id' => $author->id,
+            'status' => 'published',
+            'published_at' => now(),
+            'translations' => [
+                'id' => [
+                    'title' => 'Artikel Khusus Indonesia',
+                    'slug' => 'artikel-khusus-indonesia',
+                    'excerpt' => 'Ringkasan artikel Indonesia.',
+                    'content' => '<h2>Bagian Satu</h2><p>Isi artikel Indonesia.</p>',
+                ],
+            ],
+        ]);
+
+        auth()->logout();
+
+        $this->assertFalse($idOnlyPost->hasTranslationForLocale('en'));
+        $this->assertTrue($idOnlyPost->hasTranslationForLocale('id'));
+        $this->assertSame(['id'], $idOnlyPost->availableTranslationLocales());
+        $this->assertSame('Artikel Khusus Indonesia', $idOnlyPost->displayTitle());
+        $this->assertStringContainsString('/id/news-blog/artikel-khusus-indonesia', $idOnlyPost->getUrl('en'));
+        $this->assertStringContainsString('/id/news-blog/artikel-khusus-indonesia', $idOnlyPost->getUrl('id'));
+
+        // EN archive redirects to /id/news-blog when zero EN posts exist
+        app()->setLocale('en');
+        $archiveReq = Request::create('/news-blog', 'GET');
+        $archiveRoute = Route::getRoutes()->getByName('posts.index')->bind($archiveReq);
+        $archiveReq->setRouteResolver(fn () => $archiveRoute);
+        $this->app->instance('request', $archiveReq);
+        $archiveOut = $archiveRoute->run();
+        $this->assertInstanceOf(\Illuminate\Http\RedirectResponse::class, $archiveOut);
+        $this->assertStringContainsString('/id/news-blog', $archiveOut->getTargetUrl());
+
+        // Header on EN root renders News & Blog menu pointing to /id/news-blog and switcher with EN + ID
+        app()->setLocale('en');
+        $homeReq = Request::create('/', 'GET');
+        $this->app->instance('request', $homeReq);
+        view()->share('post', null);
+        request()->attributes->remove('post');
+        $homeHeaderHtml = view('csi::partials.header')->render();
+        $this->assertStringContainsString(url('/id/news-blog'), $homeHeaderHtml);
+        $this->assertMatchesRegularExpression('/aria-label="Language".*?\bEN\b.*?\bID\b/s', $homeHeaderHtml);
+
+        // Header on ID-only single post renders ONLY ID in switcher (EN hidden)
+        app()->setLocale('id');
+        $singleReq = Request::create('/id/news-blog/artikel-khusus-indonesia/', 'GET');
+        $this->app->instance('request', $singleReq);
+        request()->attributes->set('post', $idOnlyPost);
+        view()->share('post', $idOnlyPost);
+        $postHeaderHtml = view('csi::partials.header')->render();
+        $this->assertStringContainsString('>ID<', str_replace(["\n", ' '], '', $postHeaderHtml));
+        $this->assertStringNotContainsString('>EN<', str_replace(["\n", ' '], '', $postHeaderHtml));
+    }
 }

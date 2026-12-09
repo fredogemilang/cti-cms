@@ -337,14 +337,18 @@ class CsiSearchService
         $results = collect();
 
         foreach ($posts as $post) {
-            $title = method_exists($post, 'getTranslation')
-                ? (string) ($post->getTranslation('title', $locale) ?? $post->title)
+            $contentLocale = (method_exists($post, 'hasTranslationForLocale') && $post->hasTranslationForLocale($locale))
+                ? $locale
+                : (method_exists($post, 'availableTranslationLocales') ? ($post->availableTranslationLocales()[0] ?? $locale) : $locale);
+
+            $title = method_exists($post, 'displayTitle')
+                ? $post->displayTitle($contentLocale)
                 : (string) $post->title;
-            $excerpt = method_exists($post, 'getTranslation')
-                ? (string) ($post->getTranslation('excerpt', $locale) ?? $post->excerpt ?? '')
+            $excerpt = method_exists($post, 'displayExcerpt')
+                ? $post->displayExcerpt($contentLocale)
                 : (string) ($post->excerpt ?? '');
             $content = method_exists($post, 'getTranslation')
-                ? strip_tags((string) ($post->getTranslation('content', $locale) ?? $post->content ?? ''))
+                ? strip_tags((string) ($post->getTranslation('content', $contentLocale, false) ?? $post->content ?? ''))
                 : strip_tags((string) ($post->content ?? ''));
 
             $score = static::scoreFields($query, $tokens, [

@@ -3,7 +3,8 @@
 
     $currentLocale = app()->getLocale();
     $availableLocales = available_locales();
-    $showLocaleSwitcher = filter_var(setting('locale_switcher_enabled', false), FILTER_VALIDATE_BOOLEAN) && count($availableLocales) > 1;
+    $switcherLocales = function_exists('current_page_available_locales') ? current_page_available_locales() : $availableLocales;
+    $showLocaleSwitcher = filter_var(setting('locale_switcher_enabled', false), FILTER_VALIDATE_BOOLEAN) && count($availableLocales) > 1 && count($switcherLocales) > 0;
 
     $siteLogoSetting = setting('site_logo');
     $siteLogoUrl = $siteLogoSetting ? resolve_block_asset($siteLogoSetting, 'sm') : theme_asset('images/logo-bpt-white.png');
@@ -36,7 +37,11 @@
               continue;
           }
           $itemLabel = $item->localizedTitle($currentLocale);
-          $itemUrl = $item->resolvedUrl($currentLocale);
+          $targetMenuLocale = $currentLocale;
+          if ($postsActive && str_contains($rawUrl, 'blog') && class_exists(\Plugins\Posts\Models\Post::class) && ! \Plugins\Posts\Models\Post::hasPublishedLocale($currentLocale)) {
+              $targetMenuLocale = \Plugins\Posts\Models\Post::firstActiveArchiveLocale() ?? $currentLocale;
+          }
+          $itemUrl = $item->resolvedUrl($targetMenuLocale);
           $isActive = $item->isActive($currentLocale);
         @endphp
 
@@ -203,7 +208,7 @@
       @if($showLocaleSwitcher)
         <div class="relative flex items-center bg-[#F3F4F6] rounded-full p-1 border border-slate-200/60 shadow-xs" role="group" aria-label="Language">
           <img src="{{ theme_asset('images/nav-globe-icon.svg') }}" alt="Language" class="w-3.5 h-3.5 ml-1 mr-1 text-slate-500 opacity-70" />
-          @foreach($availableLocales as $loc)
+          @foreach($switcherLocales as $loc)
             <a href="{{ current_page_localized_url($loc) }}"
                class="px-2 py-0.5 rounded-full text-xs transition-all {{ $currentLocale === $loc ? 'font-bold bg-white text-[#ED7F22] shadow-xs' : 'font-medium text-slate-500 hover:text-slate-800' }}">
               {{ strtoupper($loc) }}
@@ -222,7 +227,7 @@
       @if($showLocaleSwitcher)
         <div class="relative flex items-center bg-[#F3F4F6] rounded-full p-1 border border-slate-200/60 shadow-xs" role="group" aria-label="Language">
           <img src="{{ theme_asset('images/nav-globe-icon.svg') }}" alt="Language" class="w-3.5 h-3.5 ml-1 mr-1 text-slate-500 opacity-70" />
-          @foreach($availableLocales as $loc)
+          @foreach($switcherLocales as $loc)
             <a href="{{ current_page_localized_url($loc) }}"
                class="px-2 py-0.5 rounded-full text-xs transition-all {{ $currentLocale === $loc ? 'font-bold bg-white text-[#ED7F22] shadow-xs' : 'font-medium text-slate-500 hover:text-slate-800' }}">
               {{ strtoupper($loc) }}

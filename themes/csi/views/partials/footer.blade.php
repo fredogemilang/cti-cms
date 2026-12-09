@@ -64,9 +64,13 @@
               if (! $postsActive && str_contains($rawUrl, 'blog')) {
                   continue;
               }
+              $targetMenuLocale = $currentLocale;
+              if ($postsActive && str_contains($rawUrl, 'blog') && class_exists(\Plugins\Posts\Models\Post::class) && ! \Plugins\Posts\Models\Post::hasPublishedLocale($currentLocale)) {
+                  $targetMenuLocale = \Plugins\Posts\Models\Post::firstActiveArchiveLocale() ?? $currentLocale;
+              }
             @endphp
             <li>
-              <a href="{{ $item->resolvedUrl($currentLocale) }}" target="{{ $item->target }}" class="hover:text-white transition-colors">{{ $item->localizedTitle($currentLocale) }}</a>
+              <a href="{{ $item->resolvedUrl($targetMenuLocale) }}" target="{{ $item->target }}" class="hover:text-white transition-colors">{{ $item->localizedTitle($currentLocale) }}</a>
             </li>
           @endforeach
         </ul>

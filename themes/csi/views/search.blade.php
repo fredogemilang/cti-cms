@@ -16,9 +16,13 @@
 
     $solutionsAllUrl = $isId ? localized_url('/solusi') : localized_url('/solutions');
     $productsAllUrl = $isId ? localized_url('/mitra-teknologi') : localized_url('/technology-alliances');
-    $articlesAllUrl = (function_exists('is_plugin_active') && is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Setting::class))
-        ? localized_url('/'.\Plugins\Posts\Models\Setting::getArchiveSlug($currentLocale))
-        : localized_url('/news-blog');
+    $articlesAllUrl = localized_url('/news-blog');
+    if (function_exists('is_plugin_active') && is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Setting::class)) {
+        $targetPostLocale = (class_exists(\Plugins\Posts\Models\Post::class) && ! \Plugins\Posts\Models\Post::hasPublishedLocale($currentLocale))
+            ? (\Plugins\Posts\Models\Post::firstActiveArchiveLocale() ?? $currentLocale)
+            : $currentLocale;
+        $articlesAllUrl = localized_url('/'.\Plugins\Posts\Models\Setting::getArchiveSlug($targetPostLocale), $targetPostLocale);
+    }
     $searchFormAction = localized_url('/search');
 
     $searchInputPlaceholder = t('search_page.input_placeholder', $isId ? 'Cari solusi, produk, atau artikel...' : 'Search solutions, products, or articles...');

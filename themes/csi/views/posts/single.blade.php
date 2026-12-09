@@ -71,6 +71,7 @@
     if ($postsActive) {
         $postTimestamp = $post->published_at ?? $post->created_at;
         $previousPost = \Plugins\Posts\Models\Post::published()
+            ->forLocale($locale)
             ->where('id', '!=', $post->id)
             ->where('published_at', '<=', $postTimestamp)
             ->orderByDesc('published_at')
@@ -78,6 +79,7 @@
             ->first();
 
         $nextPost = \Plugins\Posts\Models\Post::published()
+            ->forLocale($locale)
             ->where('id', '!=', $post->id)
             ->where('published_at', '>', $postTimestamp)
             ->orderBy('published_at')
@@ -87,6 +89,7 @@
         $catIds = $post->categories->pluck('id')->all();
         if (! empty($catIds)) {
             $relatedPosts = \Plugins\Posts\Models\Post::published()
+                ->forLocale($locale)
                 ->where('id', '!=', $post->id)
                 ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $catIds))
                 ->latest('published_at')
@@ -95,6 +98,7 @@
         }
         if ($relatedPosts->isEmpty()) {
             $relatedPosts = \Plugins\Posts\Models\Post::published()
+                ->forLocale($locale)
                 ->where('id', '!=', $post->id)
                 ->latest('published_at')
                 ->take(3)
