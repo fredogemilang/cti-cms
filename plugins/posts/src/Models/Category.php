@@ -72,6 +72,10 @@ class Category extends Model
         $locale ??= app()->getLocale();
         $defaultLocale = function_exists('default_locale') ? default_locale() : (function_exists('setting') ? setting('default_locale', config('app.locale', 'en')) : config('app.locale', 'en'));
 
+        if (class_exists(Post::class) && ! Post::hasPublishedLocale($locale)) {
+            $locale = Post::firstActiveArchiveLocale() ?? $locale;
+        }
+
         $prefix = ($locale !== $defaultLocale) ? '/'.$locale : '';
         $slug = $this->getTranslation('slug', $locale, fallback: false) ?: $this->slug;
         $archiveSlug = 'blog-news';

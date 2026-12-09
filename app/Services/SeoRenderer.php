@@ -246,6 +246,9 @@ class SeoRenderer
 
         if (! $entity) {
             foreach ($availableLocales as $loc) {
+                if (function_exists('is_locale_available_for_current_page') && ! is_locale_available_for_current_page($loc)) {
+                    continue;
+                }
                 $u = function_exists('current_page_localized_url') ? current_page_localized_url($loc) : url('/'.$loc);
                 $hreflangs[$loc] = $u ? trailing_slash_url($u) : $u;
             }
@@ -257,7 +260,7 @@ class SeoRenderer
 
         if (method_exists($entity, 'getUrl')) {
             foreach ($availableLocales as $loc) {
-                if ($loc === $defaultLocale || ! method_exists($entity, 'hasTranslationForLocale') || $entity->hasTranslationForLocale($loc)) {
+                if (! method_exists($entity, 'hasTranslationForLocale') || $entity->hasTranslationForLocale($loc)) {
                     $u = $entity->getUrl($loc);
                     $hreflangs[$loc] = $u ? trailing_slash_url($u) : $u;
                 }

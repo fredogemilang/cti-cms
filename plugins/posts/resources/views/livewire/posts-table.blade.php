@@ -174,8 +174,13 @@
                                 </div>
                                 @endif
                                 <div>
-                                    <p class="text-[15px] font-bold text-[#111827] dark:text-[#FCFCFC] line-clamp-1">{{ $post->title }}</p>
-                                    <p class="text-xs text-[#6F767E] line-clamp-1">{{ Str::limit($post->excerpt, 50) }}</p>
+                                    <div class="flex items-center gap-2">
+                                        <p class="text-[15px] font-bold text-[#111827] dark:text-[#FCFCFC] line-clamp-1">{{ $post->displayTitle() }}</p>
+                                        @foreach($post->availableTranslationLocales() as $pLoc)
+                                            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-slate-100 dark:bg-[#272B30] text-[#6F767E] shrink-0">{{ strtoupper($pLoc) }}</span>
+                                        @endforeach
+                                    </div>
+                                    <p class="text-xs text-[#6F767E] line-clamp-1">{{ Str::limit($post->displayExcerpt(), 50) }}</p>
                                 </div>
                             </div>
                         </td>
