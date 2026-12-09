@@ -4,9 +4,7 @@
 
 @section('content')
 @php
-  $heroBg = $page->block('hero_bg', 'images/bg-about.jpg');
-  $heroBgUrl = resolve_block_asset($heroBg);
-  $aboutHeroImage = $page->block('about_hero_image', 'images/about-hero.png');
+  $heroBg = $page->block('hero_bg', 'images/about-hero-banner.webp');
   
   $aboutTitle = $page->block('about_title', 'Tentang Kami');
   $aboutText = $page->block('about_text', 'Xyora adalah brand teknologi jaringan Indonesia yang menghadirkan solusi konektivitas modern yang simple, seamless, dan relevan untuk kebutuhan rumah modern, gedung bertingkat, SOHO (Smart Office Home Office), ritel, hospitality, ruang publik, sekolah, dan kampus.');
@@ -23,24 +21,29 @@
 </h1>
 
 <!-- Main Content Area -->
-<main class="about-page-main" style="background-image: url('{{ $heroBgUrl }}'); background-size: cover; background-position: center;">
+<section class="about-page-main">
+  <div class="about-hero-visual" aria-hidden="true">
+    <x-image
+      :src="$heroBg"
+      alt=""
+      class="about-hero-bg-img"
+      size="xl"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+      :placeholder="false"
+      sizes="100vw"
+    />
+  </div>
   <div class="about-page-container">
-    <div class="about-grid">
-      <!-- Visual on the left -->
-      <div class="about-visual">
-        <x-image :src="$aboutHeroImage" alt="{{ $aboutTitle }}" class="about-hero-img" sizes="(max-width: 768px) 100vw, 50vw" />
-      </div>
-
-      <!-- Content section on the right -->
-      <div class="about-content">
-        <h2 class="about-title">{{ $aboutTitle }}</h2>
-        <p class="about-text">
-          {!! $aboutText !!}
-        </p>
-      </div>
+    <div class="about-content">
+      <h2 class="about-title">{{ $aboutTitle }}</h2>
+      <p class="about-text">
+        {!! $aboutText !!}
+      </p>
     </div>
   </div>
-</main>
+</section>
 
 <!-- Vision Section -->
 <section class="about-vision-section">

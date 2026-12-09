@@ -37,10 +37,9 @@
   // 2. Overview Section
   $overviewTitle = $page->block('overview_title', 'Jaringan Cepat, Stabil, dan Mudah Dikelola');
   $overviewText = $page->block('overview_text', 'Dirancang untuk menghadirkan konektivitas yang andal, terintegrasi, dan siap mendukung kebutuhan operasional yang terus berkembang untuk kantor, ritel, dan berbagai bisnis modern dari enterprise hingga SMB.');
-  $overviewImage = $page->block('overview_image', 'images/overview.png');
+  $overviewImage = $page->block('overview_image', 'images/overview-banner.webp');
   $overviewBtnText = $page->block('overview_btn_text', 'Pelajari Selengkapnya');
   $overviewBtnLink = $page->block('overview_btn_link', '/tentang');
-  $overviewOverlay = $page->block('overview_overlay', 'images/overlay-overview.webp');
 
   // 3. Why Section
   $whyTitle = $page->block('why_title', 'Mengapa Xyora?');
@@ -129,15 +128,20 @@
 
 <!-- Products Overview Info Section -->
 <section class="info-section" id="xyora-info-section" aria-label="Jaringan Cepat dan Stabil">
-  <!-- Overlay Background Image -->
-  @if($overviewOverlay)
-    <img src="{{ resolve_block_asset($overviewOverlay) }}" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1440" height="798" class="info-overlay" />
-  @endif
+  <div class="info-bg-visual" aria-hidden="true">
+    <x-image
+      :src="$overviewImage"
+      alt=""
+      class="info-bg-img"
+      size="xl"
+      loading="lazy"
+      decoding="async"
+      :placeholder="false"
+      sizes="100vw"
+    />
+  </div>
 
   <div class="info-container">
-    <div class="info-visual">
-      <x-image :src="$overviewImage" alt="{{ $overviewTitle }}" class="info-img" sizes="(max-width: 480px) 320px, (max-width: 1024px) 450px, 550px" />
-    </div>
     <div class="info-content">
       <h2 class="info-title">
         {{ $overviewTitle }}
