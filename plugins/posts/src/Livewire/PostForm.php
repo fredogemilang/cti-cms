@@ -145,6 +145,11 @@ class PostForm extends Component
 
             if ($requestedLocale && in_array($requestedLocale, $this->availableLocales, true) && $requestedLocale !== Post::defaultLocale()) {
                 $this->switchLocale($requestedLocale);
+            } elseif (! $requestedLocale && ! $this->post->hasTranslationForLocale(Post::defaultLocale())) {
+                $populated = $this->post->availableTranslationLocales();
+                if (! empty($populated)) {
+                    $this->switchLocale($populated[0]);
+                }
             }
         } else {
             $this->status = 'draft';
@@ -347,10 +352,19 @@ class PostForm extends Component
         $this->localizedSnapshots[$this->editingLocale] = $this->currentLocaleSnapshot();
 
         try {
-            $isDefault = $this->editingLocale === Post::defaultLocale();
+            $defaultLocale = Post::defaultLocale();
+            $hasAnyOtherTitle = false;
+            foreach ($this->localizedSnapshots as $loc => $snap) {
+                if ($loc !== $defaultLocale && mb_strlen(trim((string) ($snap['title'] ?? ''))) >= 3) {
+                    $hasAnyOtherTitle = true;
+                    break;
+                }
+            }
+            $requireDefaultTitle = $this->editingLocale === $defaultLocale && ! $hasAnyOtherTitle;
+
             $this->validate([
-                'title' => $isDefault ? 'required|min:3' : 'nullable|min:3',
-                'slug' => $isDefault ? 'required' : 'nullable',
+                'title' => $requireDefaultTitle ? 'required|min:3' : 'nullable|min:3',
+                'slug' => $requireDefaultTitle ? 'required' : 'nullable',
                 'status' => 'required|in:draft,pending_review,published,scheduled,archived',
                 'visibility' => 'required|in:public,private,password',
                 'password' => 'required_if:visibility,password',
@@ -389,13 +403,28 @@ class PostForm extends Component
         $defaultLocale = Post::defaultLocale();
         $defaultSnap = $this->localizedSnapshots[$defaultLocale] ?? $this->currentLocaleSnapshot();
 
-        $rawDefaultSlug = $defaultSnap['slug'] ?? ($this->editingLocale === $defaultLocale ? $this->slug : '');
-        $rawDefaultTitle = $defaultSnap['title'] ?? ($this->editingLocale === $defaultLocale ? $this->title : '');
+        $rawDefaultSlug = trim((string) ($defaultSnap['slug'] ?? ($this->editingLocale === $defaultLocale ? $this->slug : '')));
+        $rawDefaultTitle = trim((string) ($defaultSnap['title'] ?? ($this->editingLocale === $defaultLocale ? $this->title : '')));
 
-        if (empty(trim((string) $rawDefaultSlug)) && ! empty(trim((string) $rawDefaultTitle))) {
+        if ($rawDefaultSlug === '' && $rawDefaultTitle !== '') {
             $defaultSlug = $this->ensureUniqueSlug(Str::slug($rawDefaultTitle), $defaultLocale);
+        } elseif ($rawDefaultSlug !== '') {
+            $defaultSlug = $this->ensureUniqueSlug(Str::slug($rawDefaultSlug), $defaultLocale);
+        } elseif ($this->post?->getRawAttribute('slug')) {
+            $defaultSlug = $this->post->getRawAttribute('slug');
         } else {
-            $defaultSlug = $this->ensureUniqueSlug(Str::slug($rawDefaultSlug ?: ($this->post?->slug ?: '')), $defaultLocale);
+            // Fallback slug from first populated non-default translation so DB slug stays unique & non-null
+            $fallbackSource = '';
+            foreach ($this->localizedSnapshots as $loc => $snap) {
+                if ($loc !== $defaultLocale) {
+                    $cand = trim((string) ($snap['slug'] ?? '')) ?: trim((string) ($snap['title'] ?? ''));
+                    if ($cand !== '') {
+                        $fallbackSource = $cand;
+                        break;
+                    }
+                }
+            }
+            $defaultSlug = $this->ensureUniqueSlug(Str::slug($fallbackSource ?: ('post-'.Str::random(6))), $defaultLocale);
         }
 
         if ($this->editingLocale === $defaultLocale) {
@@ -403,10 +432,10 @@ class PostForm extends Component
         }
 
         $data = [
-            'title' => $defaultSnap['title'] ?? $this->title,
+            'title' => $rawDefaultTitle,
             'slug' => $defaultSlug,
-            'content' => $defaultSnap['content'] ?? $this->content,
-            'excerpt' => $defaultSnap['excerpt'] ?? $this->excerpt,
+            'content' => ($defaultSnap['content'] ?? ($this->editingLocale === $defaultLocale ? $this->content : null)) ?: null,
+            'excerpt' => ($defaultSnap['excerpt'] ?? ($this->editingLocale === $defaultLocale ? $this->excerpt : null)) ?: null,
             'status' => $this->status,
             'visibility' => $this->visibility,
             'password' => $this->visibility === 'password' ? $this->password : null,
