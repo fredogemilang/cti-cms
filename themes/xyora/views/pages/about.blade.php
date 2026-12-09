@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-  $heroBg = $page->block('hero_bg', 'images/about-hero-banner.png');
+  $heroBg = $page->block('hero_bg', 'images/about-hero-banner.webp');
   
   $aboutTitle = $page->block('about_title', 'Tentang Kami');
   $aboutText = $page->block('about_text', 'Xyora adalah brand teknologi jaringan Indonesia yang menghadirkan solusi konektivitas modern yang simple, seamless, dan relevan untuk kebutuhan rumah modern, gedung bertingkat, SOHO (Smart Office Home Office), ritel, hospitality, ruang publik, sekolah, dan kampus.');
@@ -21,15 +21,15 @@
 </h1>
 
 <!-- Main Content Area -->
-<main class="about-page-main">
+<section class="about-page-main">
   <div class="about-hero-visual" aria-hidden="true">
     <x-image
       :src="$heroBg"
-      :alt="$aboutTitle"
+      alt=""
       class="about-hero-bg-img"
       size="xl"
       loading="eager"
-      decoding="sync"
+      decoding="async"
       fetchpriority="high"
       :placeholder="false"
       sizes="100vw"
@@ -43,7 +43,7 @@
       </p>
     </div>
   </div>
-</main>
+</section>
 
 <!-- Vision Section -->
 <section class="about-vision-section">

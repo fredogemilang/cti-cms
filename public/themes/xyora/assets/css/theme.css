@@ -47,6 +47,10 @@ ul {
     list-style: none;
 }
 
+.contents {
+    display: contents;
+}
+
 /* Header Styles */
 .site-header {
     position: sticky;
@@ -2925,6 +2929,13 @@ ul {
     width: 100%;
     height: 100%;
     z-index: 1;
+    pointer-events: none;
+}
+
+.usecase-hero-visual picture {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .usecase-hero-image {
@@ -3829,6 +3840,7 @@ ul {
     width: 100%;
     height: 100%;
     z-index: 1;
+    pointer-events: none;
 }
 
 .about-hero-visual picture {

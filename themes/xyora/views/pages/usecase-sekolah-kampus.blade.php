@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-  $heroBg = $page->block('hero_bg', 'images/sekolah-kampus-banner.png');
+  $heroBg = $page->block('hero_bg', 'images/sekolah-kampus-banner.webp');
   
   $aboutImage = $page->block('about_image', 'images/about-sekolah-kampus.png');
   
@@ -22,18 +22,17 @@
 </h1>
 
 <!-- Main Content Area -->
-<main>
   <!-- Usecase Detail Section -->
   <section class="usecase-detail-section">
     <div class="usecase-hero">
       <div class="usecase-hero-visual" aria-hidden="true">
         <x-image
           :src="$heroBg"
-          :alt="$page->title"
+          alt=""
           class="usecase-hero-image"
           size="xl"
           loading="eager"
-          decoding="sync"
+          decoding="async"
           fetchpriority="high"
           :placeholder="false"
           sizes="100vw"
@@ -199,5 +198,4 @@
     </div>
   </section>
   @endif
-</main>
 @endsection

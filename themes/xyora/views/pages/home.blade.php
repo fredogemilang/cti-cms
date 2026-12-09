@@ -37,7 +37,7 @@
   // 2. Overview Section
   $overviewTitle = $page->block('overview_title', 'Jaringan Cepat, Stabil, dan Mudah Dikelola');
   $overviewText = $page->block('overview_text', 'Dirancang untuk menghadirkan konektivitas yang andal, terintegrasi, dan siap mendukung kebutuhan operasional yang terus berkembang untuk kantor, ritel, dan berbagai bisnis modern dari enterprise hingga SMB.');
-  $overviewImage = $page->block('overview_image', 'images/overview-banner.png');
+  $overviewImage = $page->block('overview_image', 'images/overview-banner.webp');
   $overviewBtnText = $page->block('overview_btn_text', 'Pelajari Selengkapnya');
   $overviewBtnLink = $page->block('overview_btn_link', '/tentang');
 
@@ -131,7 +131,7 @@
   <div class="info-bg-visual" aria-hidden="true">
     <x-image
       :src="$overviewImage"
-      :alt="$overviewTitle"
+      alt=""
       class="info-bg-img"
       size="xl"
       loading="lazy"

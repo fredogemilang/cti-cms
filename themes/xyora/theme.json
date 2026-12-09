@@ -100,7 +100,7 @@
                     "name": "overview_image",
                     "type": "media",
                     "label": "Overview Image",
-                    "default": "media/overview-1786427150-lvdB6Icf.png"
+                    "default": "images/overview-banner.webp"
                 },
                 {
                     "name": "overview_btn_text",
@@ -113,12 +113,6 @@
                     "type": "text",
                     "label": "Overview Button Link",
                     "default": "/tentang"
-                },
-                {
-                    "name": "overview_overlay",
-                    "type": "media",
-                    "label": "Overview Background Overlay",
-                    "default": "images/overlay-overview.png"
                 },
                 {
                     "name": "why_background",
@@ -259,13 +253,7 @@
                     "name": "hero_bg",
                     "type": "media",
                     "label": "Hero Background Image",
-                    "default": "media/bg-about-1786430297-qfb3yoZr.jpg"
-                },
-                {
-                    "name": "about_hero_image",
-                    "type": "media",
-                    "label": "About Hero Image",
-                    "default": "images/about-hero.png"
+                    "default": "images/about-hero-banner.webp"
                 },
                 {
                     "name": "about_title",
@@ -406,7 +394,7 @@
                     "name": "hero_bg",
                     "type": "media",
                     "label": "Hero Background Image",
-                    "default": "media/sekolah-kampus-1786429213-0nTfvcc8.png"
+                    "default": "images/sekolah-kampus-banner.webp"
                 },
                 {
                     "name": "about_image",
@@ -497,7 +485,7 @@
                     "name": "hero_bg",
                     "type": "media",
                     "label": "Hero Background Image",
-                    "default": "media/hotel-resort-1786429573-ztihMzia.png"
+                    "default": "images/hotel-resort-banner.webp"
                 },
                 {
                     "name": "about_image",
@@ -588,7 +576,7 @@
                     "name": "hero_bg",
                     "type": "media",
                     "label": "Hero Background Image",
-                    "default": "media/gedung-bertingkat-1786429792-DV9H6PbV.png"
+                    "default": "images/gedung-bertingkat-banner.webp"
                 },
                 {
                     "name": "about_image",
