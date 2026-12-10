@@ -42,7 +42,8 @@
           $appImage = $app['image'] ?? 'images/ap7.png';
           $applications[] = [
               'title' => $app['title'] ?? '',
-              'image' => resolve_block_asset($appImage)
+              'image' => $appImage,
+              'url' => $app['url'] ?? '',
           ];
       }
   }
@@ -62,7 +63,7 @@
       }
   }
 
-  // Normalize gallery images (deduplicated by resolved URL, main image first)
+  // Normalize gallery images (deduplicated by base resolved URL, main image first)
   $galleryItems = [];
   $seenGalleryUrls = [];
   $candidateGallery = array_merge([$mainImgSrc], is_array($rawGallery) ? $rawGallery : []);
@@ -70,12 +71,12 @@
       if (empty($rawItem) || !is_string($rawItem)) {
           continue;
       }
-      $resolvedUrl = resolve_block_asset($rawItem);
-      if (!empty($resolvedUrl) && !isset($seenGalleryUrls[$resolvedUrl])) {
-          $seenGalleryUrls[$resolvedUrl] = true;
+      $baseUrl = resolve_block_asset($rawItem);
+      if (!empty($baseUrl) && !isset($seenGalleryUrls[$baseUrl])) {
+          $seenGalleryUrls[$baseUrl] = true;
           $galleryItems[] = [
               'raw' => $rawItem,
-              'url' => $resolvedUrl,
+              'url' => resolve_block_asset($rawItem, 'lg') ?: $baseUrl,
           ];
       }
   }
@@ -109,7 +110,7 @@
             :class="$mainImgClass"
             size="lg"
             loading="eager"
-            decoding="sync"
+            decoding="async"
             fetchpriority="high"
             :placeholder="false"
             sizes="(max-width: 768px) 80vw, 420px"
@@ -244,7 +245,7 @@
         @endphp
         <a href="{{ $url }}" class="app-card">
           <div class="app-card-img-wrapper">
-            <x-image :src="$app['image']" alt="{{ $app['title'] ?? '' }}" class="w-full h-full object-cover" sizes="100vw" />
+            <x-image :src="$app['image']" alt="{{ $app['title'] ?? '' }}" class="app-card-img" sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 33vw" />
           </div>
           <span class="app-card-title">{{ $app['title'] ?? '' }}</span>
         </a>
@@ -264,6 +265,7 @@
               picture.querySelectorAll('source').forEach(s => s.remove());
           }
           mainImg.removeAttribute('srcset');
+          mainImg.removeAttribute('sizes');
           mainImg.src = src;
       }
       const items = document.querySelectorAll('.gallery-thumb-item');
