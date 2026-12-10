@@ -47,32 +47,36 @@
       }
   }
 
-  $mainImg = '';
-  if ($entry->featured_image) {
-      $mainImg = resolve_block_asset($entry->featured_image);
-  } else {
-      // Try placeholder based on slug
+  $rawGallery = $meta['gallery'] ?? [];
+  $mainImgSrc = $entry->featured_image ?: '';
+  if (empty($mainImgSrc) && is_array($rawGallery) && !empty($rawGallery[0])) {
+      $mainImgSrc = $rawGallery[0];
+  }
+  if (empty($mainImgSrc)) {
       if (str_contains($entry->slug, 'wifi') || str_contains($entry->slug, 'access-point')) {
-          $mainImg = theme_asset('images/wifi1.png');
+          $mainImgSrc = 'images/wifi1.png';
       } elseif (str_contains($entry->slug, 'gateway')) {
-          $mainImg = theme_asset('images/smart-gateway.png');
+          $mainImgSrc = 'images/smart-gateway.png';
       } else {
-          $mainImg = theme_asset('images/switch.png');
+          $mainImgSrc = 'images/switch.png';
       }
   }
 
-  // Normalize gallery images
-  $rawGallery = $meta['gallery'] ?? [];
-  $galleryImages = [];
-  if (!empty($mainImg)) {
-      $galleryImages[] = $mainImg;
-  }
-  if (is_array($rawGallery)) {
-      foreach ($rawGallery as $img) {
-          $resolved = resolve_block_asset($img);
-          if (!empty($resolved) && $resolved !== $mainImg) {
-              $galleryImages[] = $resolved;
-          }
+  // Normalize gallery images (deduplicated by resolved URL, main image first)
+  $galleryItems = [];
+  $seenGalleryUrls = [];
+  $candidateGallery = array_merge([$mainImgSrc], is_array($rawGallery) ? $rawGallery : []);
+  foreach ($candidateGallery as $rawItem) {
+      if (empty($rawItem) || !is_string($rawItem)) {
+          continue;
+      }
+      $resolvedUrl = resolve_block_asset($rawItem);
+      if (!empty($resolvedUrl) && !isset($seenGalleryUrls[$resolvedUrl])) {
+          $seenGalleryUrls[$resolvedUrl] = true;
+          $galleryItems[] = [
+              'raw' => $rawItem,
+              'url' => $resolvedUrl,
+          ];
       }
   }
 @endphp
@@ -94,7 +98,23 @@
         <!-- Main Display Area -->
         <div class="gallery-main-wrapper">
           <div class="pedestal-base"></div>
-          <x-image :src="$entry->featured_image ?: $mainImg" alt="{{ $entry->getTranslation('title') }}" class="gallery-main-img" sizes="100vw" id="main-prod-image" @if(str_contains($entry->slug, 'gateway')) style="max-width: 320px !important; height: auto !important;" @endif />
+          @php
+            $mainImgClass = str_contains($entry->slug, 'gateway')
+                ? 'gallery-main-img gallery-main-img--gateway'
+                : 'gallery-main-img';
+          @endphp
+          <x-image
+            :src="$mainImgSrc"
+            :alt="$entry->getTranslation('title')"
+            :class="$mainImgClass"
+            size="lg"
+            loading="eager"
+            decoding="sync"
+            fetchpriority="high"
+            :placeholder="false"
+            sizes="(max-width: 768px) 80vw, 420px"
+            id="main-prod-image"
+          />
         </div>
 
         <!-- Thumbnail Carousel -->
@@ -105,9 +125,9 @@
             </svg>
           </button>
           <div class="gallery-thumbs" id="prod-thumbs">
-            @foreach($galleryImages as $index => $imgUrl)
-              <div class="gallery-thumb-item {{ $index === 0 ? 'active' : '' }}" onclick="changeImage('{{ $imgUrl }}', this)">
-                <x-image :src="$imgUrl" alt="View {{ $index + 1 }}" class="w-full h-full object-contain p-1" sizes="100vw" />
+            @foreach($galleryItems as $index => $item)
+              <div class="gallery-thumb-item {{ $index === 0 ? 'active' : '' }}" onclick="changeImage('{{ $item['url'] }}', this)">
+                <x-image :src="$item['raw']" alt="View {{ $index + 1 }}" class="gallery-thumb-img" sizes="80px" :placeholder="false" />
               </div>
             @endforeach
           </div>
@@ -237,7 +257,15 @@
 @push('scripts')
 <script>
   function changeImage(src, element) {
-      document.getElementById('main-prod-image').src = src;
+      const mainImg = document.getElementById('main-prod-image');
+      if (mainImg) {
+          const picture = mainImg.closest('picture');
+          if (picture) {
+              picture.querySelectorAll('source').forEach(s => s.remove());
+          }
+          mainImg.removeAttribute('srcset');
+          mainImg.src = src;
+      }
       const items = document.querySelectorAll('.gallery-thumb-item');
       items.forEach(item => item.classList.remove('active'));
       element.classList.add('active');
