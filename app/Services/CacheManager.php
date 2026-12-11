@@ -86,11 +86,13 @@ class CacheManager
     protected static function purgeDiskLSCache(): void
     {
         $homeDir = getenv('HOME') ?: ($_SERVER['HOME'] ?? null);
-        $candidates = array_filter([
+        $parentLscache = dirname(base_path()).'/lscache';
+        $candidates = array_values(array_unique(array_filter([
             env('LSCACHE_DIR'),
             $homeDir ? rtrim($homeDir, '/').'/lscache' : null,
+            $parentLscache,
             '/tmp/lshttpd/swap',
-        ]);
+        ])));
 
         foreach ($candidates as $dir) {
             if ($dir && is_dir($dir) && is_writable($dir)) {
