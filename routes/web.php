@@ -19,6 +19,7 @@ use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\DeferredSectionController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FormSubmissionController;
+use App\Http\Controllers\OtpController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IndexNowController;
 use App\Http\Controllers\LlmsTxtController;
@@ -75,18 +76,222 @@ if (! empty($nonDefaultLocales)) {
 }
 
 // Public Language Switcher
-Route::get('/lang/{locale}', function (string $locale) {
+Route::get('/lang/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
     $available = available_locales();
     if (in_array($locale, $available, true)) {
         session(['locale' => $locale]);
         cookie()->queue('locale', $locale, 60 * 24 * 365);
         app()->setLocale($locale);
 
-        return redirect(current_page_localized_url($locale));
+        if ($request->filled('redirect')) {
+            $target = $request->query('redirect');
+            $parsed = parse_url($target);
+            $targetHost = $parsed['host'] ?? '';
+            if ($targetHost === '' || $targetHost === $request->getHost()) {
+                return redirect($target);
+            }
+        }
+
+        $referer = $request->headers->get('referer');
+        if ($referer) {
+            $parsed = parse_url($referer);
+            $refererHost = $parsed['host'] ?? '';
+            if ($refererHost === '' || $refererHost === $request->getHost()) {
+                $path = $parsed['path'] ?? '/';
+                if (! str_contains($path, '/lang/')) {
+                    $query = isset($parsed['query']) ? '?'.$parsed['query'] : '';
+
+                    return redirect($path.$query);
+                }
+            }
+        }
+
+        return redirect(url('/'));
     }
 
     return redirect()->back(fallback: url('/'));
 })->name('locale.switch');
+
+// Industry and Subcase slug translations between EN and ID
+$industrySlugMap = [
+    // 9 Main Industries
+    'manufacture' => 'manufaktur',
+    'multifinance' => 'pembiayaan',
+    'distribution' => 'distribusi',
+    'mining' => 'pertambangan',
+    'plantation' => 'perkebunan',
+    'fmcg' => 'fmcg',
+    'retail' => 'ritel',
+    'education' => 'pendidikan',
+    'agriculture' => 'pertanian',
+    'financial-services' => 'pembiayaan',
+
+    // 11 Specific Sub-cases
+    'customer-visits-for-multifinance-sales' => 'kunjungan-pelanggan-sales-pembiayaan',
+    'internal-audits-in-multifinance' => 'audit-internal-pembiayaan',
+    'digital-promotions-in-fmcg' => 'promosi-digital-fmcg',
+    'distribution-monitoring-in-fmcg' => 'pemantauan-distribusi-fmcg',
+    'warehouse-and-stock-management-in-fmcg' => 'pengelolaan-gudang-stok-fmcg',
+    'inventory-recording-in-mining' => 'pencatatan-inventaris-pertambangan',
+    'production-planning-in-manufacturing' => 'perencanaan-produksi-manufaktur',
+    'production-monitoring-in-manufacturing' => 'pemantauan-produksi-manufaktur',
+    'warehouse-inventory-management-in-manufacturing' => 'manajemen-inventaris-gudang-manufaktur',
+    'distribution-and-delivery-management-in-manufacturing' => 'manajemen-distribusi-pengiriman-manufaktur',
+    'inventory-recording-in-manufacturing-storerooms' => 'pencatatan-inventaris-gudang-manufaktur',
+];
+$industrySlugReverseMap = [
+    // 9 Main Industries
+    'manufaktur' => 'manufacture',
+    'pembiayaan' => 'multifinance',
+    'distribusi' => 'distribution',
+    'pertambangan' => 'mining',
+    'perkebunan' => 'plantation',
+    'fmcg' => 'fmcg',
+    'ritel' => 'retail',
+    'pendidikan' => 'education',
+    'pertanian' => 'agriculture',
+
+    // 11 Specific Sub-cases
+    'kunjungan-pelanggan-sales-pembiayaan' => 'customer-visits-for-multifinance-sales',
+    'audit-internal-pembiayaan' => 'internal-audits-in-multifinance',
+    'promosi-digital-fmcg' => 'digital-promotions-in-fmcg',
+    'pemantauan-distribusi-fmcg' => 'distribution-monitoring-in-fmcg',
+    'pengelolaan-gudang-stok-fmcg' => 'warehouse-and-stock-management-in-fmcg',
+    'pencatatan-inventaris-pertambangan' => 'inventory-recording-in-mining',
+    'perencanaan-produksi-manufaktur' => 'production-planning-in-manufacturing',
+    'pemantauan-produksi-manufaktur' => 'production-monitoring-in-manufacturing',
+    'manajemen-inventaris-gudang-manufaktur' => 'warehouse-inventory-management-in-manufacturing',
+    'manajemen-distribusi-pengiriman-manufaktur' => 'distribution-and-delivery-management-in-manufacturing',
+    'pencatatan-inventaris-gudang-manufaktur' => 'inventory-recording-in-manufacturing-storerooms',
+];
+
+// Used Case Index & Subpages (e.g. /used-case, /used-case/manufacture, /used-case/id, /used-case/manufacture/id)
+Route::get('/used-case', function () {
+    return (new \App\Http\Controllers\PageController())->show(null, 'used-case');
+})->name('used-case.index');
+
+Route::get('/studi-kasus', function () {
+    return redirect()->to(url('/id/studi-kasus'), 301);
+});
+
+Route::get('/studi-kasus/{case}', function (string $case) {
+    return redirect()->to(url('/id/studi-kasus/' . $case), 301);
+});
+
+Route::get('/used-case/{case}', function (string $case) use ($industrySlugReverseMap) {
+    if (in_array($case, available_locales(), true)) {
+        app()->setLocale($case);
+        if ($case === 'id') {
+            return redirect()->to(url('/id/studi-kasus'), 301);
+        }
+        $page = \App\Models\Page::where('slug', 'used-case')->first();
+        if ($page) {
+            return (new \App\Http\Controllers\PageController())->show(null, 'used-case');
+        }
+    }
+
+    $cleanCase = preg_replace('/\.html$/', '', $case);
+    if ($cleanCase === 'financial-services') {
+        return redirect()->to(url('/used-case/multifinance'), 301);
+    }
+    $actualCase = $industrySlugReverseMap[$cleanCase] ?? $cleanCase;
+    $cptEntry = \App\Models\CptEntry::where('slug', $actualCase)->where('status', 'published')->first();
+    $view = "default::pages.used-case.{$actualCase}";
+    if (view()->exists($view)) {
+        return view($view, ['entry' => $cptEntry]);
+    }
+    if ($cptEntry) {
+        return view('default::pages.used-case-single', ['entry' => $cptEntry]);
+    }
+    abort(404);
+})->name('used-case.show');
+
+Route::get('/used-case/{case}/{locale}', function (string $case, string $locale) use ($industrySlugMap) {
+    if (in_array($locale, available_locales(), true)) {
+        app()->setLocale($locale);
+    }
+    $cleanCase = preg_replace('/\.html$/', '', $case);
+    if ($locale === 'id') {
+        $targetCase = $industrySlugMap[$cleanCase] ?? $cleanCase;
+        return redirect()->to(url("/id/studi-kasus/{$targetCase}"), 301);
+    }
+    if ($cleanCase === 'financial-services') {
+        return redirect()->to(url("/used-case/multifinance/{$locale}"), 301);
+    }
+    $cptEntry = \App\Models\CptEntry::where('slug', $cleanCase)->where('status', 'published')->first();
+    $view = "default::pages.used-case.{$cleanCase}";
+    if (view()->exists($view)) {
+        return view($view, ['entry' => $cptEntry]);
+    }
+    if ($cptEntry) {
+        return view('default::pages.used-case-single', ['entry' => $cptEntry]);
+    }
+    abort(404);
+})->name('used-case.suffix.show');
+
+if (! empty($nonDefaultLocales)) {
+    // 301 Redirect old /{locale}/used-case to localized /{locale}/studi-kasus
+    Route::get('/{locale}/used-case', function (string $locale) {
+        if ($locale === 'id') {
+            return redirect()->to(url('/id/studi-kasus'), 301);
+        }
+        return (new \App\Http\Controllers\PageController())->show($locale, 'used-case');
+    })->where('locale', $localePattern);
+
+    // 301 Redirect old /{locale}/used-case/{case} to localized URL (e.g. /id/used-case/multifinance -> /id/studi-kasus/pembiayaan)
+    Route::get('/{locale}/used-case/{case}', function (string $locale, string $case) use ($industrySlugMap) {
+        $cleanCase = preg_replace('/\.html$/', '', $case);
+        if ($locale === 'id') {
+            $translatedCase = $industrySlugMap[$cleanCase] ?? $cleanCase;
+            return redirect()->to(url("/id/studi-kasus/{$translatedCase}"), 301);
+        }
+        if ($cleanCase === 'financial-services') {
+            return redirect()->to(url("/{$locale}/used-case/multifinance"), 301);
+        }
+        $cptEntry = \App\Models\CptEntry::where('slug', $cleanCase)->where('status', 'published')->first();
+        $view = "default::pages.used-case.{$cleanCase}";
+        if (view()->exists($view)) {
+            return view($view, ['entry' => $cptEntry]);
+        }
+        if ($cptEntry) {
+            return view('default::pages.used-case-single', ['entry' => $cptEntry]);
+        }
+        abort(404);
+    })->where('locale', $localePattern)->name('locale.used-case.show');
+
+    // Localized studi-kasus routes (e.g. /id/studi-kasus/pembiayaan)
+    Route::get('/{locale}/studi-kasus/{case}', function (string $locale, string $case) use ($industrySlugMap, $industrySlugReverseMap) {
+        app()->setLocale($locale);
+        $cleanCase = preg_replace('/\.html$/', '', $case);
+
+        // Canonical redirect if accessed via English slug under ID (e.g. /id/studi-kasus/multifinance -> /id/studi-kasus/pembiayaan)
+        if ($locale === 'id' && isset($industrySlugMap[$cleanCase])) {
+            return redirect()->to(url("/id/studi-kasus/{$industrySlugMap[$cleanCase]}"), 301);
+        }
+
+        $actualCase = $industrySlugReverseMap[$cleanCase] ?? $cleanCase;
+        $cptEntry = \App\Models\CptEntry::where('slug', $actualCase)->where('status', 'published')->first();
+        $view = "default::pages.used-case.{$actualCase}";
+        if (view()->exists($view)) {
+            return view($view, ['entry' => $cptEntry]);
+        }
+        if ($cptEntry) {
+            return view('default::pages.used-case-single', ['entry' => $cptEntry]);
+        }
+        abort(404);
+    })->where('locale', $localePattern)->name('locale.studi-kasus.show');
+}
+
+// Legacy static articles route -> redirect to dynamic insights
+Route::get('/articles/{slug}', function (string $slug) {
+    $cleanSlug = preg_replace('/\.html$/', '', $slug);
+    return redirect()->to(url('/insights/' . $cleanSlug), 301);
+})->name('articles.legacy');
+
+// Quick login redirect
+Route::get('/login', function () use ($adminPath) {
+    return redirect()->to(url("/{$adminPath}/login"));
+});
 
 // Public SEO & GEO
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -106,6 +311,17 @@ Route::get('/indexnow-{key}.txt', [IndexNowController::class, 'showKey'])->name(
 
 // Public Form Submission
 Route::prefix('forms')->name('forms.')->group(function () {
+    // WhatsApp OTP endpoints
+    Route::post('/otp/send', [OtpController::class, 'send'])
+        ->name('otp.send')
+        ->middleware('throttle:10,1');
+    Route::post('/otp/verify', [OtpController::class, 'verify'])
+        ->name('otp.verify')
+        ->middleware('throttle:20,1');
+    Route::post('/otp/reset', [OtpController::class, 'reset'])
+        ->name('otp.reset')
+        ->middleware('throttle:20,1');
+
     Route::get('/{slug}', [FormSubmissionController::class, 'show'])->name('show');
     Route::post('/{slug}/submit', [FormSubmissionController::class, 'submit'])
         ->name('submit')

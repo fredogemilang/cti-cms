@@ -112,8 +112,9 @@ class PostForm extends Component
 
     public function mount($postId = null)
     {
-        $this->availableLocales = available_locales();
-        $this->editingLocale = Post::defaultLocale();
+        $defaultLocale = Post::defaultLocale();
+        $this->availableLocales = array_values(array_unique(array_merge([$defaultLocale], available_locales())));
+        $this->editingLocale = $defaultLocale;
 
         $workflow = app(EditorialWorkflowService::class);
         $this->canApprove = $workflow->canApprove();

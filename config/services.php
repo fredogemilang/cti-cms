@@ -46,4 +46,12 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    'kouventa' => [
+        'base_url' => env('KOUVENTA_BASE_URL', 'https://kouventa-logic.helios.id/open-api/v1'),
+        'user' => env('KOUVENTA_USER', ''),
+        'password' => env('KOUVENTA_PASSWORD', ''),
+        'source' => env('KOUVENTA_SOURCE', ''),
+        'template_uid' => env('KOUVENTA_TEMPLATE_UID', ''),
+    ],
+
 ];

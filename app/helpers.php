@@ -318,6 +318,14 @@ if (! function_exists('resolve_block_asset')) {
         $cleanPath = ltrim($path, '/');
         $webpCleanPath = preg_replace('/\.(png|jpe?g)$/i', '.webp', $cleanPath);
 
+        // Jika asset berasal dari wp-content lama
+        if (str_starts_with($cleanPath, 'wp-content/')) {
+            if ($webpCleanPath !== $cleanPath && file_exists(public_path($webpCleanPath))) {
+                return $cache[$path] = asset($webpCleanPath);
+            }
+            return $cache[$path] = asset($cleanPath);
+        }
+
         if (str_starts_with($cleanPath, 'themes/')) {
             if ($webpCleanPath !== $cleanPath && file_exists(public_path($webpCleanPath))) {
                 return $cache[$path] = asset($webpCleanPath);
@@ -530,6 +538,80 @@ if (! function_exists('current_page_localized_url')) {
             return $page->getUrl($targetLocale);
         }
 
+        // 5b. If path is a Used Case / Studi Kasus section or subpage
+        if (! empty($cleanPath) && (str_starts_with($cleanPath, 'used-case') || str_starts_with($cleanPath, 'studi-kasus'))) {
+            $industrySlugMap = [
+                // 9 Main Industries
+                'manufacture' => 'manufaktur',
+                'multifinance' => 'pembiayaan',
+                'distribution' => 'distribusi',
+                'mining' => 'pertambangan',
+                'plantation' => 'perkebunan',
+                'fmcg' => 'fmcg',
+                'retail' => 'ritel',
+                'education' => 'pendidikan',
+                'agriculture' => 'pertanian',
+                'financial-services' => 'pembiayaan',
+
+                // 11 Specific Sub-cases
+                'customer-visits-for-multifinance-sales' => 'kunjungan-pelanggan-sales-pembiayaan',
+                'internal-audits-in-multifinance' => 'audit-internal-pembiayaan',
+                'digital-promotions-in-fmcg' => 'promosi-digital-fmcg',
+                'distribution-monitoring-in-fmcg' => 'pemantauan-distribusi-fmcg',
+                'warehouse-and-stock-management-in-fmcg' => 'pengelolaan-gudang-stok-fmcg',
+                'inventory-recording-in-mining' => 'pencatatan-inventaris-pertambangan',
+                'production-planning-in-manufacturing' => 'perencanaan-produksi-manufaktur',
+                'production-monitoring-in-manufacturing' => 'pemantauan-produksi-manufaktur',
+                'warehouse-inventory-management-in-manufacturing' => 'manajemen-inventaris-gudang-manufaktur',
+                'distribution-and-delivery-management-in-manufacturing' => 'manajemen-distribusi-pengiriman-manufaktur',
+                'inventory-recording-in-manufacturing-storerooms' => 'pencatatan-inventaris-gudang-manufaktur',
+            ];
+            $industrySlugReverseMap = [
+                // 9 Main Industries
+                'manufaktur' => 'manufacture',
+                'pembiayaan' => 'multifinance',
+                'distribusi' => 'distribution',
+                'pertambangan' => 'mining',
+                'perkebunan' => 'plantation',
+                'fmcg' => 'fmcg',
+                'ritel' => 'retail',
+                'pendidikan' => 'education',
+                'pertanian' => 'agriculture',
+
+                // 11 Specific Sub-cases
+                'kunjungan-pelanggan-sales-pembiayaan' => 'customer-visits-for-multifinance-sales',
+                'audit-internal-pembiayaan' => 'internal-audits-in-multifinance',
+                'promosi-digital-fmcg' => 'digital-promotions-in-fmcg',
+                'pemantauan-distribusi-fmcg' => 'distribution-monitoring-in-fmcg',
+                'pengelolaan-gudang-stok-fmcg' => 'warehouse-and-stock-management-in-fmcg',
+                'pencatatan-inventaris-pertambangan' => 'inventory-recording-in-mining',
+                'perencanaan-produksi-manufaktur' => 'production-planning-in-manufacturing',
+                'pemantauan-produksi-manufaktur' => 'production-monitoring-in-manufacturing',
+                'manajemen-inventaris-gudang-manufaktur' => 'warehouse-inventory-management-in-manufacturing',
+                'manajemen-distribusi-pengiriman-manufaktur' => 'distribution-and-delivery-management-in-manufacturing',
+                'pencatatan-inventaris-gudang-manufaktur' => 'inventory-recording-in-manufacturing-storerooms',
+            ];
+
+            $segments = explode('/', $cleanPath);
+            if ($targetLocale === 'id') {
+                $segments[0] = 'studi-kasus';
+                if (isset($segments[1]) && isset($industrySlugMap[$segments[1]])) {
+                    $segments[1] = $industrySlugMap[$segments[1]];
+                }
+            } else {
+                $segments[0] = 'used-case';
+                if (isset($segments[1]) && isset($industrySlugReverseMap[$segments[1]])) {
+                    $segments[1] = $industrySlugReverseMap[$segments[1]];
+                }
+            }
+            $newPath = implode('/', $segments);
+
+            if ($targetLocale === $defaultLocale && $hideDefault) {
+                return trailing_slash_url(url('/'.$newPath));
+            }
+            return trailing_slash_url(url('/'.$targetLocale.'/'.$newPath));
+        }
+
         // Home page
         if ($cleanPath === '' || $cleanPath === 'home') {
             if ($targetLocale === $defaultLocale && $hideDefault) {
@@ -645,6 +727,20 @@ if (! function_exists('localized_url')) {
 
         $cleanPath = trim((string) $path, '/');
 
+        // Strip current non-default locale prefix if present at start of path
+        $availableLocalesList = available_locales();
+        $nonDefaultLocalesList = array_values(array_filter($availableLocalesList, fn ($l) => $l !== $defaultLocale));
+        foreach ($nonDefaultLocalesList as $l) {
+            if ($cleanPath === $l) {
+                $cleanPath = '';
+                break;
+            }
+            if (str_starts_with($cleanPath, $l.'/')) {
+                $cleanPath = substr($cleanPath, strlen($l) + 1);
+                break;
+            }
+        }
+
         // 2. Blog Posts Archive handling
         if (class_exists(Plugins\Posts\Models\Setting::class) && ! empty($cleanPath)) {
             $segments = explode('/', $cleanPath);
@@ -670,6 +766,83 @@ if (! function_exists('localized_url')) {
 
                 return trailing_slash_url(url($base)).$query.$fragment;
             }
+        }
+
+        // 2b. Used Case / Studi Kasus handling
+        if (! empty($cleanPath) && (str_starts_with($cleanPath, 'used-case') || str_starts_with($cleanPath, 'studi-kasus'))) {
+            $industrySlugMap = [
+                // 9 Main Industries
+                'manufacture' => 'manufaktur',
+                'multifinance' => 'pembiayaan',
+                'distribution' => 'distribusi',
+                'mining' => 'pertambangan',
+                'plantation' => 'perkebunan',
+                'fmcg' => 'fmcg',
+                'retail' => 'ritel',
+                'education' => 'pendidikan',
+                'agriculture' => 'pertanian',
+                'financial-services' => 'pembiayaan',
+
+                // 11 Specific Sub-cases
+                'customer-visits-for-multifinance-sales' => 'kunjungan-pelanggan-sales-pembiayaan',
+                'internal-audits-in-multifinance' => 'audit-internal-pembiayaan',
+                'digital-promotions-in-fmcg' => 'promosi-digital-fmcg',
+                'distribution-monitoring-in-fmcg' => 'pemantauan-distribusi-fmcg',
+                'warehouse-and-stock-management-in-fmcg' => 'pengelolaan-gudang-stok-fmcg',
+                'inventory-recording-in-mining' => 'pencatatan-inventaris-pertambangan',
+                'production-planning-in-manufacturing' => 'perencanaan-produksi-manufaktur',
+                'production-monitoring-in-manufacturing' => 'pemantauan-produksi-manufaktur',
+                'warehouse-inventory-management-in-manufacturing' => 'manajemen-inventaris-gudang-manufaktur',
+                'distribution-and-delivery-management-in-manufacturing' => 'manajemen-distribusi-pengiriman-manufaktur',
+                'inventory-recording-in-manufacturing-storerooms' => 'pencatatan-inventaris-gudang-manufaktur',
+            ];
+            $industrySlugReverseMap = [
+                // 9 Main Industries
+                'manufaktur' => 'manufacture',
+                'pembiayaan' => 'multifinance',
+                'distribusi' => 'distribution',
+                'pertambangan' => 'mining',
+                'perkebunan' => 'plantation',
+                'fmcg' => 'fmcg',
+                'ritel' => 'retail',
+                'pendidikan' => 'education',
+                'pertanian' => 'agriculture',
+
+                // 11 Specific Sub-cases
+                'kunjungan-pelanggan-sales-pembiayaan' => 'customer-visits-for-multifinance-sales',
+                'audit-internal-pembiayaan' => 'internal-audits-in-multifinance',
+                'promosi-digital-fmcg' => 'digital-promotions-in-fmcg',
+                'pemantauan-distribusi-fmcg' => 'distribution-monitoring-in-fmcg',
+                'pengelolaan-gudang-stok-fmcg' => 'warehouse-and-stock-management-in-fmcg',
+                'pencatatan-inventaris-pertambangan' => 'inventory-recording-in-mining',
+                'perencanaan-produksi-manufaktur' => 'production-planning-in-manufacturing',
+                'pemantauan-produksi-manufaktur' => 'production-monitoring-in-manufacturing',
+                'manajemen-inventaris-gudang-manufaktur' => 'warehouse-inventory-management-in-manufacturing',
+                'manajemen-distribusi-pengiriman-manufaktur' => 'distribution-and-delivery-management-in-manufacturing',
+                'pencatatan-inventaris-gudang-manufaktur' => 'inventory-recording-in-manufacturing-storerooms',
+            ];
+
+            $segments = explode('/', $cleanPath);
+            if ($locale === 'id') {
+                $segments[0] = 'studi-kasus';
+                if (isset($segments[1]) && isset($industrySlugMap[$segments[1]])) {
+                    $segments[1] = $industrySlugMap[$segments[1]];
+                }
+            } else {
+                $segments[0] = 'used-case';
+                if (isset($segments[1]) && isset($industrySlugReverseMap[$segments[1]])) {
+                    $segments[1] = $industrySlugReverseMap[$segments[1]];
+                }
+            }
+            $cleanPath = implode('/', $segments);
+
+            if ($locale !== $defaultLocale && $urlStructure === 'prefix') {
+                return trailing_slash_url(url("/{$locale}/{$cleanPath}")).$query.$fragment;
+            }
+
+            $base = $hideDefault || $urlStructure !== 'prefix' ? "/{$cleanPath}" : "/{$defaultLocale}/{$cleanPath}";
+
+            return trailing_slash_url(url($base)).$query.$fragment;
         }
 
         // 3. Page Slug Resolution (single segment paths like "careers", "about-us", "karir", etc.)

@@ -3,10 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\Form;
+use App\Services\OtpService;
 use Illuminate\Http\Request;
 
 class FormSubmissionController extends Controller
 {
+    protected OtpService $otpService;
+
+    public function __construct(OtpService $otpService)
+    {
+        $this->otpService = $otpService;
+    }
+
+    /**
+     * Check if a form slug enforces WhatsApp OTP verification.
+     */
+    protected function requiresOtp(string $slug): bool
+    {
+        return in_array($slug, ['free-trial', 'home-contact'], true);
+    }
+
     /**
      * Display the form.
      */
@@ -30,6 +46,22 @@ class FormSubmissionController extends Controller
             ->with('fields')
             ->firstOrFail();
 
+        // Enforce WhatsApp OTP verification if required for this form
+        if ($this->requiresOtp($slug)) {
+            $phone = (string) ($request->input('whatsapp') ?? $request->input('phone') ?? '');
+            $sessionId = $request->session()->getId();
+
+            if (! $this->otpService->isVerified($phone, $slug, $sessionId)) {
+                $errorMsg = app()->getLocale() === 'id'
+                    ? 'Nomor WhatsApp belum diverifikasi atau kode OTP tidak valid.'
+                    : 'WhatsApp number is not verified or the OTP code is invalid.';
+
+                return back()
+                    ->withErrors(['whatsapp' => $errorMsg])
+                    ->withInput();
+            }
+        }
+
         // Process the submission (validation + entry creation + notifications)
         $result = $form->processSubmission($request->all(), $request);
 
@@ -37,6 +69,12 @@ class FormSubmissionController extends Controller
             return back()
                 ->withErrors($result['errors'])
                 ->withInput();
+        }
+
+        // Clear OTP verified status once inquiry has been processed successfully
+        if ($this->requiresOtp($slug)) {
+            $phone = (string) ($request->input('whatsapp') ?? $request->input('phone') ?? '');
+            $this->otpService->clearVerification($phone, $slug, $request->session()->getId());
         }
 
         // Notifications are dispatched inside processSubmission() via FormNotificationService.
@@ -93,6 +131,24 @@ class FormSubmissionController extends Controller
             ->with('fields')
             ->firstOrFail();
 
+        // Enforce WhatsApp OTP verification if required for this form
+        if ($this->requiresOtp($slug)) {
+            $phone = (string) ($request->input('whatsapp') ?? $request->input('phone') ?? '');
+            $sessionId = $request->session()->getId();
+
+            if (! $this->otpService->isVerified($phone, $slug, $sessionId)) {
+                $errorMsg = app()->getLocale() === 'id'
+                    ? 'Nomor WhatsApp belum diverifikasi atau kode OTP tidak valid.'
+                    : 'WhatsApp number is not verified or the OTP code is invalid.';
+
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMsg,
+                    'errors' => ['whatsapp' => $errorMsg],
+                ], 422);
+            }
+        }
+
         // Process the submission (validation + entry creation + notifications)
         $result = $form->processSubmission($request->all(), $request);
 
@@ -101,6 +157,12 @@ class FormSubmissionController extends Controller
                 'success' => false,
                 'errors' => $result['errors'],
             ], 422);
+        }
+
+        // Clear OTP verified status once inquiry has been processed successfully
+        if ($this->requiresOtp($slug)) {
+            $phone = (string) ($request->input('whatsapp') ?? $request->input('phone') ?? '');
+            $this->otpService->clearVerification($phone, $slug, $request->session()->getId());
         }
 
         $confirmations = $form->confirmations ?? [];

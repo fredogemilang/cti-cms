@@ -6,6 +6,7 @@
 @extends($layoutView)
 
 @section('title', $page->getMetaTitle())
+@section('meta_description', $page->getMetaDescription())
 
 @section('content')
     {{-- Page Header --}}

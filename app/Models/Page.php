@@ -414,6 +414,10 @@ class Page extends Model
             return true;
         }
 
+        if (in_array($locale, available_locales(), true)) {
+            return true;
+        }
+
         if (! empty($this->translations[$locale]) && is_array($this->translations[$locale]) && count(array_filter($this->translations[$locale])) > 0) {
             return true;
         }
@@ -437,18 +441,27 @@ class Page extends Model
             $locale = $defaultLocale;
         }
 
-        $prefix = ($locale !== $defaultLocale && setting('locale_url_structure', 'prefix') === 'prefix')
-            ? '/'.$locale
-            : '';
-
+        $urlStructure = setting('locale_url_structure', 'prefix');
         $slug = $this->getTranslation('slug', $locale, false) ?: $this->slug;
 
         // Homepage resolves to root URL, not /home
         if ($slug === 'home' || $this->slug === 'home') {
-            return trailing_slash_url(url($prefix ?: '/'));
+            if ($locale !== $defaultLocale) {
+                return trailing_slash_url(url('/'.$locale));
+            }
+
+            return trailing_slash_url(url('/'));
         }
 
-        return trailing_slash_url(url($prefix.'/'.$slug));
+        if ($locale !== $defaultLocale) {
+            if ($urlStructure === 'suffix') {
+                return trailing_slash_url(url('/'.$slug.'/'.$locale));
+            }
+
+            return trailing_slash_url(url('/'.$locale.'/'.$slug));
+        }
+
+        return trailing_slash_url(url('/'.$slug));
     }
 
     /**

@@ -11,7 +11,20 @@ class PageController extends Controller
 {
     public function show(?string $localeOrSlug = null, ?string $slug = null)
     {
-        $targetSlug = $slug ?? $localeOrSlug;
+        if ($slug && in_array($slug, available_locales(), true)) {
+            // Suffix pattern: /{slug}/{locale} (e.g. /about-us/id)
+            $targetLocale = $slug;
+            $targetSlug = $localeOrSlug;
+            app()->setLocale($targetLocale);
+        } elseif ($localeOrSlug && in_array($localeOrSlug, available_locales(), true)) {
+            // Prefix pattern: /{locale}/{slug} (e.g. /id/about-us)
+            $targetLocale = $localeOrSlug;
+            $targetSlug = $slug;
+            app()->setLocale($targetLocale);
+        } else {
+            $targetSlug = $slug ?? $localeOrSlug;
+        }
+
         if (! $targetSlug) {
             abort(404);
         }

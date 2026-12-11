@@ -164,13 +164,13 @@ Route::middleware(['web'])->group(function () {
                     foreach ($words as $word) {
                         $q->where(function ($sub) use ($word, $currentLocale) {
                             $term = "%{$word}%";
-                            if ($currentLocale === 'en') {
+                            if ($currentLocale === 'id') {
                                 $sub->where('title', 'like', $term)
                                     ->orWhere('excerpt', 'like', $term)
                                     ->orWhere('content', 'like', $term)
-                                    ->orWhereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, "$.en.title"))) LIKE ?', [strtolower($term)])
-                                    ->orWhereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, "$.en.excerpt"))) LIKE ?', [strtolower($term)])
-                                    ->orWhereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, "$.en.content"))) LIKE ?', [strtolower($term)]);
+                                    ->orWhereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, "$.id.title"))) LIKE ?', [strtolower($term)])
+                                    ->orWhereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, "$.id.excerpt"))) LIKE ?', [strtolower($term)])
+                                    ->orWhereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, "$.id.content"))) LIKE ?', [strtolower($term)]);
                             } else {
                                 $sub->whereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, ?))) LIKE ?', ["$.{$currentLocale}.title", strtolower($term)])
                                     ->orWhereRaw('LOWER(JSON_UNQUOTE(JSON_EXTRACT(translations, ?))) LIKE ?', ["$.{$currentLocale}.excerpt", strtolower($term)])
@@ -296,6 +296,21 @@ Route::middleware(['web'])->group(function () {
         ]);
     };
 
+    // Suffix index routes: /{archiveSlug}/{locale} (e.g. /insights/id) - must precede /{archiveSlug}/{slug}
+    if (! empty($nonDefaultLocales)) {
+        foreach ($nonDefaultLocales as $loc) {
+            $locArchiveSlug = Setting::getArchiveSlug($loc);
+            Route::get("/{$locArchiveSlug}/{$loc}", fn () => $renderIndex($loc))
+                ->name("locale.{$loc}.posts.suffix.index");
+
+            Route::get("/{$locArchiveSlug}/{$categoryBase}/{category}/{$loc}", fn ($category) => $renderCategory($loc, $category))
+                ->name("locale.{$loc}.posts.suffix.category");
+
+            Route::get("/{$locArchiveSlug}/{$tagBase}/{tag}/{$loc}", fn ($tag) => $renderTag($loc, $tag))
+                ->name("locale.{$loc}.posts.suffix.tag");
+        }
+    }
+
     // Default locale routes
     Route::get("/{$archiveSlug}", fn () => $renderIndex())->name('posts.index');
     Route::get("/{$archiveSlug}/{$categoryBase}/{category}", fn ($category) => $renderCategory(null, $category))->name('posts.category');
@@ -318,6 +333,9 @@ Route::middleware(['web'])->group(function () {
 
             Route::get("/{$loc}/{$locArchiveSlug}/{slug}", fn ($slug) => $renderSingle($loc, $slug))
                 ->name("locale.{$loc}.posts.show");
+
+            Route::get("/{$locArchiveSlug}/{slug}/{$loc}", fn ($slug) => $renderSingle($loc, $slug))
+                ->name("locale.{$loc}.posts.suffix.show");
 
             // 301 Permanent Redirect if localized archive slug is different from primary archive slug
             if ($locArchiveSlug !== $archiveSlug) {

@@ -20,6 +20,7 @@ class RobotsController extends Controller
         } else {
             $lines[] = "Disallow: {$adminPath}";
             $lines[] = 'Disallow: /forms/';
+            $lines[] = 'Disallow: /cdn-cgi/';
         }
 
         if ($extra !== '') {
@@ -29,6 +30,7 @@ class RobotsController extends Controller
 
         if ($allow && $sitemapOn) {
             $lines[] = '';
+            $lines[] = 'Sitemap: '.url('/sitemap_index.xml');
             $lines[] = 'Sitemap: '.url('/sitemap.xml');
         }
 

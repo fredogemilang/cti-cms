@@ -100,17 +100,37 @@ class Post extends Model
         return $this->belongsToMany(Tag::class);
     }
 
+    public static function defaultLocale(): string
+    {
+        return 'id';
+    }
+
     public function scopePublished($query)
     {
         return $query->where('status', 'published')
             ->where('published_at', '<=', now());
     }
 
+    public function scopeForLocale(Builder $query, ?string $locale = null): Builder
+    {
+        $locale ??= app()->getLocale();
+        $defaultLocale = static::defaultLocale();
+
+        if ($locale === $defaultLocale) {
+            return $query->whereNotNull('title')->where('title', '!=', '');
+        }
+
+        return $query->where(function ($q) use ($locale) {
+            $q->whereNotNull("translations->{$locale}->title")
+                ->where("translations->{$locale}->title", '!=', '');
+        });
+    }
+
     public function hasTranslationForLocale(string $locale): bool
     {
-        $defaultLocale = function_exists('setting') ? setting('default_locale', config('app.locale', 'en')) : config('app.locale', 'en');
+        $defaultLocale = static::defaultLocale();
         if ($locale === $defaultLocale) {
-            return true;
+            return ! empty($this->getRawAttribute('title'));
         }
 
         if (! empty($this->translations[$locale]) && is_array($this->translations[$locale]) && count(array_filter($this->translations[$locale])) > 0) {
@@ -130,14 +150,14 @@ class Post extends Model
     public function getUrl(?string $locale = null): string
     {
         $locale ??= app()->getLocale();
-        $defaultLocale = function_exists('setting') ? setting('default_locale', config('app.locale', 'en')) : config('app.locale', 'en');
+        $siteDefaultLocale = function_exists('setting') ? setting('default_locale', config('app.locale', 'en')) : config('app.locale', 'en');
 
-        // If requested locale is non-default and post DOES NOT have a translation for it, fallback to default locale URL
-        if ($locale !== $defaultLocale && ! $this->hasTranslationForLocale($locale)) {
-            $locale = $defaultLocale;
+        // If requested locale does not have a translation, fallback to default locale of the post ('id')
+        if (! $this->hasTranslationForLocale($locale)) {
+            $locale = static::defaultLocale();
         }
 
-        $prefix = ($locale !== $defaultLocale) ? '/'.$locale : '';
+        $prefix = ($locale !== $siteDefaultLocale) ? '/'.$locale : '';
         $slug = $this->getTranslation('slug', $locale, fallback: false) ?: $this->slug;
         $archiveSlug = 'blog-news';
         if (class_exists(Setting::class)) {

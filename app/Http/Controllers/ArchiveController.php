@@ -196,7 +196,7 @@ class ArchiveController extends Controller
         $previousEntry = $entry->getPreviousEntry();
         $nextEntry = $entry->getNextEntry();
 
-        $viewName = $this->resolveSingleView($postType->slug);
+        $viewName = $this->resolveSingleView($postType->slug, false, null, $entry->slug);
 
         return view($viewName, [
             'postType' => $postType,
@@ -248,7 +248,7 @@ class ArchiveController extends Controller
 
         $postTypeSlug = $postType->slug;
         $entryCptSlug = ($entry->postType instanceof CustomPostType) ? $entry->postType->slug : $postTypeSlug;
-        $viewName = $this->resolveSingleView($entryCptSlug, true, $postTypeSlug);
+        $viewName = $this->resolveSingleView($entryCptSlug, true, $postTypeSlug, $entry->slug);
 
         return view($viewName, [
             'postType' => $postType,
@@ -334,7 +334,7 @@ class ArchiveController extends Controller
      *
      * Priority: {theme}::single-sub-{cpt} → {theme}::single-{cpt} → {theme}::single-entry → single-entry
      */
-    protected function resolveSingleView(string $cptSlug, bool $isNested = false, ?string $fallbackCptSlug = null): string
+    protected function resolveSingleView(string $cptSlug, bool $isNested = false, ?string $fallbackCptSlug = null, ?string $entrySlug = null): string
     {
         $theme = app(ThemeLoader::class)->getActiveTheme();
         $ns = $theme?->slug;
@@ -342,6 +342,10 @@ class ArchiveController extends Controller
         $candidates = [];
 
         if ($ns) {
+            if ($entrySlug) {
+                $candidates[] = "{$ns}::pages.{$cptSlug}.{$entrySlug}";
+                $candidates[] = "{$ns}::single-{$cptSlug}-{$entrySlug}";
+            }
             if ($isNested) {
                 $candidates[] = "{$ns}::single-sub-{$cptSlug}";
                 if ($fallbackCptSlug && $fallbackCptSlug !== $cptSlug) {
@@ -355,6 +359,9 @@ class ArchiveController extends Controller
             $candidates[] = "{$ns}::single-entry";
         }
 
+        if ($entrySlug) {
+            $candidates[] = "pages.{$cptSlug}.{$entrySlug}";
+        }
         if ($isNested) {
             $candidates[] = "single-sub-{$cptSlug}";
             if ($fallbackCptSlug && $fallbackCptSlug !== $cptSlug) {

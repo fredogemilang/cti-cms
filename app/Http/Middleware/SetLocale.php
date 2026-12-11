@@ -20,13 +20,19 @@ class SetLocale
         $defaultLocale = setting('default_locale', config('app.locale', 'en'));
         $hideDefault = (bool) setting('locale_prefix_hide_default', true);
 
-        // Check URL path prefix (e.g. /id/... or /en/...)
+        // Check URL path prefix or suffix (e.g. /id/... or /.../id)
         $firstSegment = $request->segment(1);
+        $segments = $request->segments();
+        $lastSegment = ! empty($segments) ? end($segments) : null;
 
         if ($firstSegment && static::isAllowed($firstSegment)) {
             session(['locale' => $firstSegment]);
             cookie()->queue('locale', $firstSegment, 60 * 24 * 365);
             app()->setLocale($firstSegment);
+        } elseif ($lastSegment && static::isAllowed($lastSegment)) {
+            session(['locale' => $lastSegment]);
+            cookie()->queue('locale', $lastSegment, 60 * 24 * 365);
+            app()->setLocale($lastSegment);
         } elseif ($request->has('locale')) {
             $candidate = $request->query('locale');
             if (static::isAllowed($candidate)) {
@@ -35,22 +41,9 @@ class SetLocale
                 app()->setLocale($candidate);
             }
         } else {
-            if ($structure === 'prefix' && $hideDefault) {
-                // When prefix structure is used and hideDefault is true,
-                // a URL WITHOUT a locale prefix explicitly means the DEFAULT locale!
-                session(['locale' => $defaultLocale]);
-                cookie()->queue('locale', $defaultLocale, 60 * 24 * 365);
-                app()->setLocale($defaultLocale);
-            } else {
-                // Precedence: session > cookie > stored default > app config
-                $locale = session('locale')
-                    ?? $request->cookie('locale')
-                    ?? $defaultLocale;
-
-                if (static::isAllowed($locale)) {
-                    app()->setLocale($locale);
-                }
-            }
+            session(['locale' => $defaultLocale]);
+            cookie()->queue('locale', $defaultLocale, 60 * 24 * 365);
+            app()->setLocale($defaultLocale);
         }
 
         // Fallback locale comes from settings if set

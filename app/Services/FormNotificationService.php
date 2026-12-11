@@ -16,6 +16,32 @@ class FormNotificationService
     {
         $notifications = $form->notifications ?? [];
 
+        // Support indexed array format (legacy schema: [ [ 'email' => '...', 'enabled' => true, ... ] ])
+        if (isset($notifications[0]) && is_array($notifications[0])) {
+            $first = $notifications[0];
+            $notifications = [
+                'notify_admin' => ! empty($first['enabled'] ?? true),
+                'admin_email' => $first['email'] ?? null,
+                'subject' => $first['subject'] ?? "New Form Submission: {$form->name}",
+                'send_to_user' => false,
+            ];
+        }
+
+        // If form has no notification settings, default to notifying admin
+        if (empty($notifications)) {
+            $defaultAdminEmail = \App\Models\Setting::get('contact_email') 
+                ?: \App\Models\Setting::get('brevo_sender_email') 
+                ?: env('BREVO_SENDER_EMAIL') 
+                ?: config('mail.from.address');
+
+            $notifications = [
+                'notify_admin' => true,
+                'admin_email' => $defaultAdminEmail,
+                'subject' => "New Form Submission: {$form->name}",
+                'send_to_user' => false,
+            ];
+        }
+
         $notifyAdmin = ! empty($notifications['notify_admin']) || (! isset($notifications['notify_admin']) && ! empty($notifications['enabled']));
         $sendToUser = ! empty($notifications['send_to_user']);
 
@@ -46,7 +72,13 @@ class FormNotificationService
      */
     protected function sendAdminNotification(Form $form, FormEntry $entry, array $notifications): void
     {
-        $adminEmail = $notifications['admin_email'] ?? config('mail.from.address');
+        $adminEmail = $notifications['admin_email'] ?? null;
+        if (empty($adminEmail) || $adminEmail === 'hello@example.com') {
+            $adminEmail = \App\Models\Setting::get('brevo_sender_email') 
+                ?: env('BREVO_SENDER_EMAIL') 
+                ?: \App\Models\Setting::get('contact_email') 
+                ?: 'info@helios.id';
+        }
 
         if (empty($adminEmail)) {
             return;

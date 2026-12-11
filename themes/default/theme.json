@@ -1,9 +1,9 @@
 {
-    "name": "Default",
+    "name": "Helios Mobility Suite",
     "slug": "default",
     "version": "1.0.0",
-    "description": "A clean, modern default theme for the Web CMS. Zero external dependencies — pure CSS with responsive design, dark mode support, and polished typography.",
-    "author": "Web CMS",
+    "description": "Modern enterprise Mobile Device Management (MDM) theme adapted for Helios Mobility Suite.",
+    "author": "Helios Mobility Suite",
     "screenshot": "screenshot.png",
     "supports": [
         "pages",
@@ -12,50 +12,68 @@
     ],
     "form_placeholders": [
         {
+            "key": "free_trial_form",
+            "label": "Free Trial Registration Form",
+            "description": "Form displayed on Free Trial registration page."
+        },
+        {
             "key": "contact_form",
             "label": "Contact Form",
-            "description": "Form displayed on the main contact sections."
+            "description": "General inquiry contact form."
         }
     ],
     "page_templates": {
         "default": {
-            "label": "Default",
-            "description": "Standard page with flexible block content",
+            "label": "Default Page",
+            "description": "Standard page with clean responsive layout",
             "blocks": []
         },
         "home": {
             "label": "Homepage",
-            "description": "Main landing page with hero, features, and CTA",
-            "blocks": [
-                {"name": "hero_title", "type": "text", "label": "Hero Title", "default": "Welcome"},
-                {"name": "hero_subtitle", "type": "textarea", "label": "Hero Subtitle", "default": "Build something amazing with your new CMS."},
-                {"name": "hero_image", "type": "media", "label": "Hero Image", "default": ""}
-            ]
+            "description": "Helios Mobility Suite landing page",
+            "blocks": []
+        },
+        "our-solutions": {
+            "label": "Our Solutions",
+            "description": "Solutions showcase page",
+            "blocks": []
+        },
+        "about-us": {
+            "label": "About Us",
+            "description": "Company and product about page",
+            "blocks": []
+        },
+        "packages": {
+            "label": "Packages & Pricing",
+            "description": "Subscription tiers and feature comparison",
+            "blocks": []
+        },
+        "free-trial": {
+            "label": "Free Trial Registration",
+            "description": "Interactive trial signup form",
+            "blocks": []
+        },
+        "used-case": {
+            "label": "Used Cases",
+            "description": "Industry solutions and use cases overview",
+            "blocks": []
+        },
+        "privacy-policy": {
+            "label": "Privacy Policy",
+            "description": "Legal privacy policy document",
+            "blocks": []
+        },
+        "terms-conditions": {
+            "label": "Terms & Conditions",
+            "description": "Terms of service document",
+            "blocks": []
+        },
+        "refferal": {
+            "label": "Referral Program",
+            "description": "Referral partner program details",
+            "blocks": []
         }
     },
-    "seed_pages": [
-        {
-            "title": "Home",
-            "slug": "home",
-            "template": "home",
-            "status": "published",
-            "menu_order": 0
-        },
-        {
-            "title": "About",
-            "slug": "about",
-            "template": "default",
-            "status": "draft",
-            "menu_order": 1
-        },
-        {
-            "title": "Contact",
-            "slug": "contact",
-            "template": "default",
-            "status": "draft",
-            "menu_order": 2
-        }
-    ],
     "archive_settings": {
         "per_page": 12,
         "layout": "grid",

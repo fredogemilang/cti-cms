@@ -20,19 +20,25 @@ class BrevoMailServiceProvider extends ServiceProvider
         // Always available — only used when the Brevo mailer is referenced.
         $this->app->afterResolving(MailFactory::class, function (MailFactory $mailer) {
             $mailer->extend('brevo', function (array $config = []) {
+                $apiKey = (string) (Setting::get('brevo_api_key', '') ?: env('BREVO_API_KEY', ''));
+                $senderEmail = Setting::get('brevo_sender_email') ?: env('BREVO_SENDER_EMAIL') ?: config('mail.from.address');
+                $senderName = Setting::get('brevo_sender_name') ?: env('BREVO_SENDER_NAME') ?: config('mail.from.name');
+
                 return new BrevoApiTransport(
-                    apiKey: (string) Setting::get('brevo_api_key', ''),
-                    defaultSenderEmail: Setting::get('brevo_sender_email') ?: null,
-                    defaultSenderName: Setting::get('brevo_sender_name') ?: null,
+                    apiKey: $apiKey,
+                    defaultSenderEmail: $senderEmail ?: null,
+                    defaultSenderName: $senderName ?: null,
                 );
             });
         });
 
-        // When the toggle is on, point Laravel at the brevo mailer + inject from-address.
-        // Wrap in try/catch so tests / fresh installs (before settings table is migrated)
-        // don't fail to boot.
+        // When the toggle is on or configured in .env, point Laravel at the brevo mailer + inject from-address.
         try {
-            if (Setting::get('brevo_enabled', false)) {
+            $isBrevoEnabled = Setting::get('brevo_enabled', false)
+                || env('MAIL_MAILER') === 'brevo'
+                || ! empty(env('BREVO_API_KEY'));
+
+            if ($isBrevoEnabled) {
                 $this->configureMailUsingBrevo();
             }
         } catch (\Throwable $e) {
@@ -49,8 +55,8 @@ class BrevoMailServiceProvider extends ServiceProvider
         ]);
 
         // Override From if sender configured
-        $senderEmail = Setting::get('brevo_sender_email');
-        $senderName = Setting::get('brevo_sender_name');
+        $senderEmail = Setting::get('brevo_sender_email') ?: env('BREVO_SENDER_EMAIL');
+        $senderName = Setting::get('brevo_sender_name') ?: env('BREVO_SENDER_NAME');
         if ($senderEmail) {
             config([
                 'mail.from.address' => $senderEmail,

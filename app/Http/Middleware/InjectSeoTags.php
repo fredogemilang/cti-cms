@@ -73,9 +73,38 @@ class InjectSeoTags
             $response->headers->set('X-Robots-Tag', 'noindex, follow');
         }
 
-        // Replace existing <title> tag only if entity was resolved or if existing <title> is generic
-        if ($entity && preg_match('/<title\b[^>]*>(.*?)<\/title>/is', $content)) {
-            $content = (string) preg_replace('/<title\b[^>]*>(.*?)<\/title>/is', '<title>'.e($seo['title']).'</title>', $content);
+        // Preserve explicit view <title> tag if defined in template and no DB override exists
+        if (preg_match('/<title\b[^>]*>(.*?)<\/title>/is', $content, $mTitle)) {
+            $renderedTitle = trim(html_entity_decode($mTitle[1]));
+            $siteName = (string) setting('site_name', config('app.name'));
+
+            if (! empty($renderedTitle) && $renderedTitle !== $siteName && empty($entity?->seo['meta_title'])) {
+                $seo['title'] = $renderedTitle;
+                if (isset($seo['og'])) {
+                    $seo['og']['title'] = $renderedTitle;
+                }
+                if (isset($seo['twitter'])) {
+                    $seo['twitter']['title'] = $renderedTitle;
+                }
+            } else {
+                $content = (string) preg_replace('/<title\b[^>]*>(.*?)<\/title>/is', '<title>'.e($seo['title']).'</title>', $content);
+            }
+        }
+
+        // Preserve explicit view <meta name="description"> tag if defined in template
+        if (preg_match('/<meta\b[^>]*name=["\']description["\'][^>]*content=["\'](.*?)["\']/is', $content, $mDesc)) {
+            $renderedDesc = trim(html_entity_decode($mDesc[1]));
+            $defaultSiteDesc = (string) (setting('seo_default_description_'.app()->getLocale()) ?: setting('seo_default_description') ?: setting('site_description'));
+
+            if (! empty($renderedDesc) && $renderedDesc !== $defaultSiteDesc && empty($entity?->seo['meta_description'])) {
+                $seo['description'] = $renderedDesc;
+                if (isset($seo['og'])) {
+                    $seo['og']['description'] = $renderedDesc;
+                }
+                if (isset($seo['twitter'])) {
+                    $seo['twitter']['description'] = $renderedDesc;
+                }
+            }
         }
 
         // Robots directive resolution
@@ -367,14 +396,16 @@ class InjectSeoTags
         if ($ahrefs = setting('seo_ahrefs_verification')) {
             $lines[] = '<meta name="ahrefs-site-verification" content="'.e($ahrefs).'">';
         }
-        // Google Site Kit Tracking Snippets (GA4, GTM, Ads - Optimized Smart Delayed Loading)
+        // Google Site Kit Tracking Snippets (GA4, GTM, Ads - Immediate Standard Load for Tag Verification)
         if (setting('gsk_enabled', true)) {
+            $lines[] = '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>';
             if ($gtmId = setting('gsk_gtm_id')) {
-                $lines[] = '<!-- Google Tag Manager (Smart Delayed Load) -->';
-                $lines[] = '<script data-no-optimize="1">window.dataLayer=window.dataLayer||[];(function(){var l=false;function g(){if(l)return;l=true;["scroll","mousemove","touchstart","click","keydown"].forEach(function(e){window.removeEventListener(e,g,{passive:true})});(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","'.e($gtmId).'");}["scroll","mousemove","touchstart","click","keydown"].forEach(function(e){window.addEventListener(e,g,{once:true,passive:true})});if("requestIdleCallback" in window){requestIdleCallback(function(){setTimeout(g,4000);});}else if(document.readyState==="complete"){setTimeout(g,4000);}else{window.addEventListener("load",function(){setTimeout(g,4000);},{once:true,passive:true});}})();</script>';
+                $lines[] = '<!-- Google Tag Manager -->';
+                $lines[] = '<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","'.e($gtmId).'");</script>';
             } elseif ($ga4Id = setting('gsk_ga4_tag_id')) {
-                $lines[] = '<!-- Google Analytics (gtag.js - Smart Delayed Load) -->';
-                $lines[] = '<script data-no-optimize="1">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","'.e($ga4Id).'");(function(){var l=false;function g(){if(l)return;l=true;["scroll","mousemove","touchstart","click","keydown"].forEach(function(e){window.removeEventListener(e,g,{passive:true})});var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id='.e($ga4Id).'";document.head.appendChild(s);}["scroll","mousemove","touchstart","click","keydown"].forEach(function(e){window.addEventListener(e,g,{once:true,passive:true})});if("requestIdleCallback" in window){requestIdleCallback(function(){setTimeout(g,4000);});}else if(document.readyState==="complete"){setTimeout(g,4000);}else{window.addEventListener("load",function(){setTimeout(g,4000);},{once:true,passive:true});}})();</script>';
+                $lines[] = '<!-- Google Analytics (gtag.js) -->';
+                $lines[] = '<script async src="https://www.googletagmanager.com/gtag/js?id='.e($ga4Id).'"></script>';
+                $lines[] = '<script>gtag("js",new Date());gtag("config","'.e($ga4Id).'");</script>';
             }
             if ($adsId = setting('gsk_ads_id')) {
                 $lines[] = '<!-- Google Ads -->';

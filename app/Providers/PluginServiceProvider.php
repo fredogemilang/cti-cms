@@ -59,6 +59,12 @@ class PluginServiceProvider extends ServiceProvider
                         ->where('locale', $localePattern)
                         ->where('slug', '(?!'.preg_quote($adminPath, '/').')[a-zA-Z0-9\\-]+')
                         ->name('locale.pages.show');
+
+                    // Localized Suffix Catch-all: Pages (e.g. /about-us/id)
+                    Route::get('/{slug}/{locale}', [PageController::class, 'show'])
+                        ->where('slug', '(?!'.preg_quote($adminPath, '/').')[a-zA-Z0-9\\-]+')
+                        ->where('locale', $localePattern)
+                        ->name('locale.pages.suffix.show');
                 }
 
                 // Catch-all: Pages (must be LAST)

@@ -28,6 +28,7 @@
 /themes/*
 !/themes/default
 /public/themes/*
+!/public/themes/default
 /plugins/*
 !/plugins/posts
 !/plugins/google-site-kit
@@ -52,4 +53,10 @@ cgi-bin/
 error_log
 */error_log
 .user.ini
-
+php.ini
+*/php.ini
+/*.sql
+/database/*.sql
+/*.zip
+/public/wp-content
+/public/wp-content/

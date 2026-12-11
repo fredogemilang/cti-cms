@@ -88,7 +88,7 @@
                     @if($slug || !empty($postId))
                     <div class="flex items-center gap-2 text-xs font-bold text-[#6F767E] uppercase tracking-wider pl-1">
                         <span>PERMALINK:</span>
-                        <span class="text-[#6F767E] lowercase font-normal">{{ url('/') }}{{ $editingLocale && $editingLocale !== ($defaultLocale ?? \Plugins\Posts\Models\Post::defaultLocale()) ? '/' . $editingLocale : '' }}/{{ !empty($archiveSlug) ? trim($archiveSlug, '/') . '/' : '' }}</span>
+                        <span class="text-[#6F767E] lowercase font-normal">{{ url('/') }}{{ $editingLocale === 'id' ? '/id' : '' }}/{{ !empty($archiveSlug) ? trim($archiveSlug, '/') . '/' : 'insights/' }}</span>
                         <div x-data="{ editing: false }" class="relative flex items-center gap-2">
                             @php
                                 $curDefaultLocale = $defaultLocale ?? \Plugins\Posts\Models\Post::defaultLocale();
@@ -451,7 +451,7 @@
 
                             @if($slug)
                             <a 
-                                href="{{ $editingLocale && $editingLocale !== Plugins\Posts\Models\Post::defaultLocale() ? url('/' . $editingLocale . '/' . $slug) : route('posts.show', $slug) }}" 
+                                href="{{ $post ? $post->getUrl($editingLocale) : ($editingLocale === 'id' ? url('/id/insights/' . $slug) : url('/insights/' . $slug)) }}" 
                                 target="_blank"
                                 class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-[#6F767E] hover:text-[#111827] dark:hover:text-white bg-gray-50 dark:bg-[#0B0B0B] hover:bg-gray-100 dark:hover:bg-[#272B30] border border-gray-200 dark:border-[#272B30] transition-all flex items-center justify-center gap-1.5"
                             >

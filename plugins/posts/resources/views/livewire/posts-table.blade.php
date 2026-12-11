@@ -167,7 +167,7 @@
                         <td class="px-4 py-5">
                             <div class="flex items-center gap-4">
                                 @if($post->featured_image)
-                                <img src="{{ asset('storage/' . $post->featured_image) }}" alt="" class="h-12 w-16 rounded-xl object-cover">
+                                <img src="{{ resolve_block_asset($post->featured_image) }}" alt="" class="h-12 w-16 rounded-xl object-cover">
                                 @else
                                 <div class="h-12 w-16 rounded-xl bg-gray-100 dark:bg-[#272B30] flex items-center justify-center">
                                     <span class="material-symbols-outlined text-[#6F767E]">image</span>

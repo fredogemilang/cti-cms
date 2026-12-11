@@ -1,28 +1,47 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    {{-- Google Site Kit Snippet --}}
+    <title>@yield('title', setting('site_name', 'Helios Mobility Suite | Enterprise Mobile Device Management Tools'))</title>
+    <meta name="description" content="@yield('meta_description', setting('site_description', 'Helios Mobility Suite (HMS) is an enterprise mobility platform designed to address the real-world challenges businesses face in mobile device management and enterprise mobility adoption.'))">
+
+    {{-- Open Graph / Social --}}
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', setting('site_name', 'Helios Mobility Suite | Enterprise Mobile Device Management Tools'))">
+    <meta property="og:description" content="@yield('meta_description', setting('site_description', 'Helios Mobility Suite (HMS) is an enterprise mobility platform designed to address the real-world challenges businesses face in mobile device management and enterprise mobility adoption.'))">
+    <meta property="og:image" content="{{ asset('wp-content/uploads/2024/09/Landing-page-design-bg-jpg.webp') }}">
+
+    {{-- Twitter Card --}}
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ url()->current() }}">
+    <meta property="twitter:title" content="@yield('title', setting('site_name', 'Helios Mobility Suite | Enterprise Mobile Device Management Tools'))">
+    <meta property="twitter:description" content="@yield('meta_description', setting('site_description', 'Helios Mobility Suite (HMS) is an enterprise mobility platform designed to address the real-world challenges businesses face in mobile device management and enterprise mobility adoption.'))">
+    <meta property="twitter:image" content="{{ asset('wp-content/uploads/2024/09/Landing-page-design-bg-jpg.webp') }}">
+
+    {{-- Favicons --}}
+    <link rel="icon" href="{{ asset('wp-content/uploads/2024/09/HMS-favicon.webp') }}" sizes="192x192" />
+    <link rel="apple-touch-icon" href="{{ asset('wp-content/uploads/2024/09/HMS-favicon.webp') }}" />
+
+    {{-- DataLayer & Gtag Initialization --}}
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+    </script>
+
+    {{-- SEO & Analytics Hook --}}
+    @stack('meta')
     @if(view()->exists('google-site-kit::partials.tracking-snippet'))
         @include('google-site-kit::partials.tracking-snippet')
     @endif
 
-    <title>@yield('title', setting('site_name', config('app.name', 'CMS')))</title>
-
-    @if(setting('site_favicon'))
-        <link rel="icon" type="image/png" href="{{ asset('storage/' . setting('site_favicon')) }}">
-    @endif
-
-    {{-- SEO --}}
-    @stack('meta')
-
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     {{-- Theme CSS --}}
     <link rel="stylesheet" href="{{ asset('themes/default/assets/css/theme.css') }}">
@@ -30,58 +49,34 @@
     @livewireStyles
     @stack('styles')
 </head>
-<body class="@yield('body-class')">
+<body class="bg-white text-brand-dark antialiased selection:bg-brand-blue selection:text-white @yield('body-class')">
+    {{-- Google Tag Manager (noscript) --}}
+    @if(setting('gsk_enabled', true) && ($gtmId = setting('gsk_gtm_id')))
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $gtmId }}"
+        height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    @endif
 
-    @php
-        $headerView = view()->exists("{$activeTheme->slug}::partials.header")
-            ? "{$activeTheme->slug}::partials.header"
-            : (view()->exists('default::partials.header') ? 'default::partials.header' : 'partials.header');
-        $footerView = view()->exists("{$activeTheme->slug}::partials.footer")
-            ? "{$activeTheme->slug}::partials.footer"
-            : (view()->exists('default::partials.footer') ? 'default::partials.footer' : 'partials.footer');
-    @endphp
-
-    {{-- Header --}}
-    @include($headerView)
+    {{-- Header & Navigation --}}
+    @include('default::partials.header')
 
     {{-- Main Content --}}
-    <main id="main-content">
+    <main id="content">
         @yield('content')
     </main>
 
     {{-- Footer --}}
-    @include($footerView)
+    @include('default::partials.footer')
+
+    {{-- Modals & Floating Tools --}}
+    @include('default::partials.whatsapp-modal')
+    @include('default::partials.video-modal')
+    @include('default::partials.back-to-top')
+    @include('default::partials.referral-banner')
 
     @livewireScripts
 
-    {{-- Sticky nav --}}
-    <script>
-    (function(){
-        var last=0, nav=document.querySelector('.site-header');
-        if(!nav)return;
-        window.addEventListener('scroll',function(){
-            var top=window.pageYOffset||document.documentElement.scrollTop;
-            nav.classList.toggle('scrolled',top>20);
-            nav.classList.toggle('nav-hidden',top>last&&top>120);
-            last=top<=0?0:top;
-        },{passive:true});
-    })();
-    </script>
-
-    {{-- Mobile menu toggle --}}
-    <script>
-    document.addEventListener('DOMContentLoaded',function(){
-        var btn=document.querySelector('.mobile-toggle');
-        var menu=document.querySelector('.nav-links');
-        if(btn&&menu){
-            btn.addEventListener('click',function(){
-                menu.classList.toggle('open');
-                btn.classList.toggle('active');
-                btn.setAttribute('aria-expanded', menu.classList.contains('open'));
-            });
-        }
-    });
-    </script>
+    {{-- Theme JS --}}
+    <script src="{{ asset('themes/default/assets/js/theme.js') }}"></script>
 
     @stack('scripts')
 </body>

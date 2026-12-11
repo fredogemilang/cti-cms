@@ -46,7 +46,7 @@ class BlogList extends Component
 
     public function render()
     {
-        $query = Post::where('status', 'published');
+        $query = Post::where('status', 'published')->forLocale(app()->getLocale());
 
         if ($this->category) {
             $query->whereHas('categories', function ($q) {

@@ -1,64 +1,70 @@
-<footer class="site-footer">
-    <div class="container">
-        <div class="footer-grid">
-            {{-- Brand --}}
-            <div class="footer-brand">
-                <a href="{{ url('/') }}" class="footer-logo">
-                    <span class="footer-logo-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                    </span>
-                    <span>{{ setting('site_name', config('app.name', 'CMS')) }}</span>
-                </a>
-                @if($tagline = setting('site_tagline'))
-                    <p class="footer-tagline">{{ $tagline }}</p>
-                @else
-                    <p class="footer-tagline">Build something amazing with your new CMS.</p>
-                @endif
-            </div>
-
-            {{-- Quick Links --}}
-            <div class="footer-links">
-                <h4>Quick Links</h4>
-                <ul>
-                    <li><a href="{{ url('/') }}">Home</a></li>
-                    @php
-                        $pages = \App\Models\Page::where('status', 'published')
-                            ->where('slug', '!=', 'home')
-                            ->orderBy('menu_order')
-                            ->take(5)
-                            ->get();
-                    @endphp
-                    @foreach($pages as $p)
-                        <li><a href="{{ route('pages.show', $p->slug) }}">{{ $p->title }}</a></li>
-                    @endforeach
-                </ul>
-            </div>
-
-            {{-- Contact --}}
-            <div class="footer-contact">
-                <h4>Contact</h4>
-                <ul>
-                    @if($email = setting('contact_email'))
-                        <li>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                            <a href="mailto:{{ $email }}">{{ $email }}</a>
-                        </li>
-                    @endif
-                    @if($phone = setting('contact_phone'))
-                        <li>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                            <a href="tel:{{ $phone }}">{{ $phone }}</a>
-                        </li>
-                    @endif
-                    @if(!setting('contact_email') && !setting('contact_phone'))
-                        <li class="footer-contact-empty">No contact info configured</li>
-                    @endif
-                </ul>
-            </div>
+<!-- ==================== FOOTER ==================== -->
+<footer class="bg-white border-t border-gray-200 pt-16 pb-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Top Footer: Solutions links & Socials -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-8 pb-12 border-b border-gray-100">
+      
+      <!-- Logo & Solutions Nav Inline -->
+      <div class="flex flex-col sm:flex-row items-center gap-8 text-center sm:text-left">
+        <a href="{{ localized_url('/') }}" class="flex-shrink-0 transition-opacity hover:opacity-85">
+          <img width="120" height="69" src="{{ asset('wp-content/uploads/2024/09/HMS-Logo-2.webp') }}" alt="{{ setting('site_name', 'Helios Mobility Suite') }}" class="h-10 w-auto object-contain" />
+        </a>
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-3 text-sm font-medium text-gray-600">
+          <a href="{{ localized_url('/our-solutions?tab=endpoint') }}" class="hover:text-brand-blue transition-colors">Endpoint Management</a>
+          <a href="{{ localized_url('/our-solutions?tab=application') }}" class="hover:text-brand-blue transition-colors">Application & Content Management</a>
+          <a href="{{ localized_url('/our-solutions?tab=gps') }}" class="hover:text-brand-blue transition-colors">GPS Tracking</a>
+          <a href="{{ localized_url('/our-solutions?tab=kiosk') }}" class="hover:text-brand-blue transition-colors">Kiosk Mode</a>
+          <a href="{{ localized_url('/our-solutions?tab=messaging') }}" class="hover:text-brand-blue transition-colors">Messaging</a>
+          <a href="{{ localized_url('/our-solutions?tab=security') }}" class="hover:text-brand-blue transition-colors">Security & Control</a>
+          <a href="{{ localized_url('/our-solutions?tab=speedtracker') }}" class="hover:text-brand-blue transition-colors">Speed Tracker</a>
         </div>
+      </div>
 
-        <div class="footer-bottom">
-            <p>&copy; {{ date('Y') }} {{ setting('site_name', config('app.name', 'CMS')) }}. All rights reserved.</p>
-        </div>
+      <!-- Social Media Icons -->
+      <div class="flex items-center space-x-4 flex-shrink-0">
+        <a href="https://www.facebook.com/HeliosInformatika/" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center hover:bg-brand-blue hover:text-white transition-all" aria-label="Facebook">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 512 512"><path d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/heliosinformatika/" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center hover:bg-brand-blue hover:text-white transition-all" aria-label="Instagram">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/company/pt--helios-informatika-nusantara/" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center hover:bg-brand-blue hover:text-white transition-all" aria-label="LinkedIn">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 448 512"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg>
+        </a>
+        <a href="https://www.youtube.com/channel/UCwwYoK9JZ9kpxIEL4NtcteQ" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center hover:bg-brand-blue hover:text-white transition-all" aria-label="YouTube">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 576 512"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg>
+        </a>
+      </div>
+
     </div>
+
+    <!-- Bottom Footer: Badges & Copyright -->
+    <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      
+      <!-- Badges & Certification -->
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Badge:</span>
+          <img src="{{ asset('wp-content/uploads/2024/09/badge-hms-crop-1-png.webp') }}" alt="Android Enterprise Partner Badge" class="h-8 w-auto object-contain" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Certification:</span>
+          <img src="{{ asset('wp-content/uploads/2024/09/Frame-35201-png.webp') }}" alt="ISO Certification" class="h-8 w-auto object-contain" />
+        </div>
+      </div>
+
+      <!-- Legal Links & Copyright -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 text-xs text-gray-500">
+        <div class="flex items-center gap-4">
+          <a href="{{ localized_url('/terms-conditions') }}" class="hover:text-brand-blue transition-colors">{{ app()->getLocale() === 'id' ? 'Syarat & Ketentuan' : 'Terms of Service' }}</a>
+          <span>•</span>
+          <a href="{{ localized_url('/privacy-policy') }}" class="hover:text-brand-blue transition-colors">{{ app()->getLocale() === 'id' ? 'Kebijakan Privasi' : 'Privacy Policy' }}</a>
+        </div>
+        <p>© {{ date('Y') }} {{ setting('site_name', 'Helios Mobility Suite') }} {{ app()->getLocale() === 'id' ? 'Hak Cipta Dilindungi.' : 'All Rights Reserved.' }}</p>
+      </div>
+
+    </div>
+
+  </div>
 </footer>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CMS Login - Welcome Back</title>
+    <title>Helios Mobility Suite - CMS Login</title>
     @if(setting('site_favicon'))
         <link rel="icon" href="{{ resolve_block_asset(setting('site_favicon')) }}">
     @endif
@@ -42,12 +42,12 @@
 
     <div class="w-full max-w-[440px]">
         <!-- Header Logo -->
-        <div class="flex flex-col items-center mb-10">
-            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white dark:bg-[#272B30] text-[#2563EB] dark:text-white mb-6 shadow-xl border border-gray-200 dark:border-white/5">
-                <span class="material-symbols-outlined text-3xl">grid_view</span>
+        <div class="flex flex-col items-center mb-8">
+            <div class="flex items-center justify-center px-6 py-3.5 rounded-2xl bg-white dark:bg-[#272B30] mb-4 shadow-xl border border-gray-200 dark:border-white/5">
+                <img src="{{ setting('site_logo') ? resolve_block_asset(setting('site_logo')) : asset('wp-content/uploads/2024/09/HMS-Logo.webp') }}" alt="{{ setting('site_name', 'Helios Mobility Suite') }}" class="h-10 sm:h-12 w-auto object-contain">
             </div>
-            <h1 class="text-3xl font-bold tracking-tight text-[#111827] dark:text-white mb-2">Welcome back</h1>
-            <p class="text-[#6F767E] font-medium">Please enter your details to sign in.</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#111827] dark:text-white mb-1">{{ setting('site_name', 'Helios Mobility Suite') }}</h1>
+            <p class="text-[#6F767E] text-sm font-medium">Enterprise Mobility CMS Panel</p>
         </div>
 
         <!-- Login Card -->

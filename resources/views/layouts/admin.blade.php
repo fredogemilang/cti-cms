@@ -115,8 +115,11 @@
         aside.collapsed .expand-icon {
             display: none;
         }
-        aside.collapsed .logo-container span:not(:first-child) {
-            display: none;
+        aside.collapsed .sidebar-logo-expanded {
+            display: none !important;
+        }
+        aside.collapsed .sidebar-logo-collapsed {
+            display: flex !important;
         }
         /* Hide tooltips by default */
         .sidebar-tooltip {
@@ -224,12 +227,14 @@
             id="sidebar">
             
             <!-- Logo -->
-            <div class="flex items-center gap-3 px-8 py-8 logo-container transition-all duration-300" style="min-height: 104px;">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#2563EB] shadow-sm ring-1 ring-gray-950/5 dark:bg-[#272B30] dark:text-white dark:ring-0">
-                    <span class="material-symbols-outlined text-2xl">grid_view</span>
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-6 py-6 logo-container transition-all duration-300" style="min-height: 96px;">
+                <div class="sidebar-logo-expanded flex items-center">
+                    <img src="{{ setting('site_logo') ? resolve_block_asset(setting('site_logo')) : asset('wp-content/uploads/2024/09/HMS-Logo.webp') }}" alt="{{ setting('site_name', 'Helios Mobility Suite') }}" class="h-9 w-auto object-contain">
                 </div>
-                <span class="sidebar-text font-bold text-lg">CMS Panel</span>
-            </div>
+                <div class="sidebar-logo-collapsed hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-[#272B30] dark:ring-0 p-1.5 overflow-hidden">
+                    <img src="{{ setting('site_favicon') ? resolve_block_asset(setting('site_favicon')) : asset('wp-content/uploads/2024/09/HMS-favicon.webp') }}" alt="HMS" class="h-full w-full object-contain">
+                </div>
+            </a>
 
             <!-- Navigation -->
             <nav 
@@ -280,6 +285,11 @@
                         @yield('header-actions')
                     @endif
 
+                    <a href="{{ url('/') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl bg-[#2670FF] text-white hover:bg-blue-700 shadow-md transition-all" title="Buka Tampilan Website (Frontend)">
+                        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                        <span>Lihat Website</span>
+                    </a>
+
                     <div class="flex items-center gap-4">
                         <!-- Theme Toggle -->
                         <button 
@@ -327,6 +337,10 @@
                                     <p class="text-sm font-bold text-[#111827] dark:text-[#FCFCFC]">{{ auth()->user()->name }}</p>
                                     <p class="text-xs text-[#6F767E]">{{ auth()->user()->email }}</p>
                                 </div>
+                                <a href="{{ url('/') }}" target="_blank" class="flex items-center justify-between px-4 py-2.5 text-sm text-[#2670FF] font-semibold hover:bg-blue-50 dark:hover:bg-[#272B30]/50 transition border-b border-gray-100 dark:border-[#272B30]">
+                                    <span>Buka Website</span>
+                                    <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </a>
                                 <a wire:navigate href="{{ route('admin.profile.index') }}" class="block px-4 py-2 text-sm text-[#6F767E] hover:bg-gray-50 dark:hover:bg-[#272B30]/50 transition">Profile</a>
                                 {{-- Settings link aktif setelah Settings module landed --}}
                                 @if(\Route::has('admin.settings.show'))
