@@ -829,6 +829,14 @@
                         }
                     },
 
+                    getCsrfToken() {
+                        let xsrfCookie = (document.cookie.match(/(^|; )XSRF-TOKEN=([^;]*)/) || [])[2];
+                        if (xsrfCookie) return decodeURIComponent(xsrfCookie);
+                        let metaTag = document.querySelector('meta[name="csrf-token"]');
+                        if (metaTag && metaTag.getAttribute('content')) return metaTag.getAttribute('content');
+                        return config.csrfToken || '';
+                    },
+
                     async sendOtp() {
                         this.errorMessage = '';
                         this.infoMessage = '';
@@ -848,7 +856,7 @@
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': config.csrfToken,
+                                    'X-CSRF-TOKEN': this.getCsrfToken(),
                                     'Accept': 'application/json'
                                 },
                                 body: JSON.stringify({
@@ -896,7 +904,7 @@
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': config.csrfToken,
+                                    'X-CSRF-TOKEN': this.getCsrfToken(),
                                     'Accept': 'application/json'
                                 },
                                 body: JSON.stringify({
