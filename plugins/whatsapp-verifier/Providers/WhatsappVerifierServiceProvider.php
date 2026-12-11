@@ -29,6 +29,18 @@ class WhatsappVerifierServiceProvider extends CmsPluginServiceProvider
     {
         parent::boot();
 
+        // Allow anonymous visitors on LiteSpeed full-page cached pages to request/verify OTPs
+        // without hitting stale CSRF tokens (protected by IP/phone rate limiters and HMAC signed tokens).
+        if (class_exists(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class)) {
+            \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::except([
+                'api/plugins/whatsapp-verifier/*',
+            ]);
+        } elseif (class_exists(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)) {
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::except([
+                'api/plugins/whatsapp-verifier/*',
+            ]);
+        }
+
         // 1. Register field type into Form Studio
         $custom = $this->app->bound('theme_custom_field_types') ? $this->app->make('theme_custom_field_types') : [];
         $hasWaType = collect($custom)->contains('type', 'wa_verified_phone');
