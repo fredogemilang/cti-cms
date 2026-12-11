@@ -7,7 +7,9 @@ use App\Jobs\WarmCacheJob;
 use App\Listeners\LogAuthEvents;
 use App\Listeners\UpdateLastLoginAt;
 use App\Models\CptEntry;
+use App\Models\Form;
 use App\Models\FormEntry;
+use App\Models\FormField;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\PageBlock;
@@ -107,6 +109,12 @@ class CmsEventServiceProvider extends ServiceProvider
         foreach ($contentModels as $contentModel) {
             $contentModel::saved($invalidateSitemap);
             $contentModel::deleted($invalidateSitemap);
+        }
+
+        // Purge page cache whenever forms or form fields change in Form Studio
+        foreach ([Form::class, FormField::class] as $formModel) {
+            $formModel::saved(fn () => CacheManager::purgeAll());
+            $formModel::deleted(fn () => CacheManager::purgeAll());
         }
     }
 
