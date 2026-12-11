@@ -1217,6 +1217,7 @@
     "WhatsApp Flows": "WhatsApp Flows",
     "WhatsApp charges per conversation, based on the template category you send.": "WhatsApp mengenakan biaya per percakapan, sesuai kategori template yang Anda kirim.",
     "WhatsApp message templates": "Template pesan WhatsApp",
+    "WhatsApp Number": "Nomor WhatsApp",
     "WhatsApp number": "Nomor WhatsApp",
     "WhatsApp number verified successfully": "Nomor WhatsApp berhasil diverifikasi",
     "WhatsApp · 09:12": "WhatsApp · 09:12",
