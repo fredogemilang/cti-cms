@@ -81,6 +81,8 @@
 
   @include('csi::partials.mobile-nav')
 
+  <x-cookie-banner accent="#04B1C7" accent-hover="#0398AC" mobile-bottom="calc(84px + env(safe-area-inset-bottom, 0px))" />
+
   <script>
     window.__CSI_DATA__ = Object.assign(window.__CSI_DATA__ || {}, {
       searchUrl: @json($searchActionUrl),
