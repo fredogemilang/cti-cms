@@ -11,7 +11,7 @@
     <div class="kv-container" style="padding-top: 12px; padding-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
         <!-- Logo -->
         <a href="{{ localized_url('/') }}" style="flex-shrink: 0; display: flex; align-items: center; text-decoration: none">
-            <img src="{{ $siteLogo }}" alt="{{ t('kouventa.Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia', 'Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia') }}" style="height: 32px; width: auto; display: block">
+            <img src="{{ $siteLogo }}" width="402" height="121" loading="eager" decoding="async" alt="{{ t('kouventa.Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia', 'Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia') }}" style="height: 32px; width: auto; display: block">
         </a>
 
         <!-- Right Actions: Language Switcher & Book Demo -->
@@ -41,7 +41,7 @@
             $siteName = setting('site_name', 'Kouventa');
         @endphp
         <a href="{{ localized_url('/') }}" style="display: flex; align-items: center; text-decoration: none">
-            <img src="{{ $siteLogo }}" alt="{{ t('kouventa.Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia', 'Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia') }}" style="height: 34px; width: auto; display: block">
+            <img src="{{ $siteLogo }}" width="402" height="121" loading="eager" decoding="async" alt="{{ t('kouventa.Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia', 'Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia') }}" style="height: 34px; width: auto; display: block">
         </a>
 
         <!-- Desktop Nav -->

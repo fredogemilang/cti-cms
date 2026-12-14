@@ -23,14 +23,17 @@
     @endphp
     <x-seo.head :entity="$seoCandidate" />
 
+    <!-- Preload Primary Local Latin Webfont (prevents late font-swap CLS) -->
+    <link rel="preload" href="{{ theme_asset('fonts/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+
     <!-- Kouventa Local Fonts & CSS -->
-    <link rel="stylesheet" href="{{ theme_asset('css/kouventa.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/kouventa.css') }}?v={{ file_exists(theme_path('assets/css/kouventa.css')) ? filemtime(theme_path('assets/css/kouventa.css')) : '1' }}">
 
     <!-- Local Alpine.js (Rule 10: No External CDN) -->
     <script defer src="{{ theme_asset('js/alpine.min.js') }}"></script>
 
     <!-- Local Motion & Scroll Reveal Engine (Rule 10: No External CDN) -->
-    <script defer src="{{ theme_asset('js/kouventa-motion.js') }}?v={{ time() }}"></script>
+    <script defer src="{{ theme_asset('js/kouventa-motion.js') }}?v={{ file_exists(theme_path('assets/js/kouventa-motion.js')) ? filemtime(theme_path('assets/js/kouventa-motion.js')) : '1' }}"></script>
 
     @if(app()->getLocale() === 'id')
         <!-- Local Localization Engine for Indonesian (Rule 10: No External CDN) -->

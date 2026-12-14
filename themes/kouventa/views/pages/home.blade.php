@@ -331,6 +331,10 @@
 @endphp
 
 
+@push('styles')
+<link rel="preload" as="image" href="{{ theme_asset('images/kouventa-mascot.webp') }}" imagesrcset="{{ theme_asset('images/kouventa-mascot-560.webp') }} 560w, {{ theme_asset('images/kouventa-mascot.webp') }} 840w" imagesizes="(max-width: 1024px) 280px, 420px" fetchpriority="high">
+@endpush
+
 @section('content')
 <div class="kv-canvas-wrap">
 <!-- ============ NAV + HERO ============ -->
@@ -338,9 +342,9 @@
 <div class="kv-container" style="padding-top: 88px; padding-bottom: 112px; display: flex; flex-direction: column; align-items: center; gap: 28px; position: relative">
 <h1 style="margin: 0; font-size: 96px; line-height: 1.0; text-align: center; font-weight: 800; letter-spacing: -0.035em">{{ $heroTitle['prefix'] ?? 'AI adoption,' }} <span style="color: #2BD46A">{{ $heroTitle['main'] ?? 'done right' }}</span></h1>
 <p style="margin: 0; text-align: center; font-size: 24px; line-height: 1.5; color: #B9C6D3">{!! nl2br(e($heroSubtitle)) !!}</p>
-<div style="position: relative; width: 1080px; height: 500px; margin-top: 8px">
+<div class="kv-hero-mascot-stage" style="position: relative; width: 1080px; height: 500px; margin-top: 8px">
 <span aria-hidden="true" style="position: absolute; left: 50%; bottom: 40px; width: 520px; height: 520px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(43, 212, 106, 0.30), rgba(43, 212, 106, 0) 66%)"></span>
-<img src="{{ theme_asset('images/kouventa-mascot.png') }}" alt="{{ t('kouventa.Maskot Kouventa AI mengenakan headset dan visor cerdas mewakili asisten AI otonom', 'Maskot Kouventa AI mengenakan headset dan visor cerdas mewakili asisten AI otonom') }}" style="position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 420px; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); height: auto; display: block; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.35))">
+<img src="{{ theme_asset('images/kouventa-mascot.webp') }}" srcset="{{ theme_asset('images/kouventa-mascot-560.webp') }} 560w, {{ theme_asset('images/kouventa-mascot.webp') }} 840w" sizes="(max-width: 1024px) 280px, 420px" width="840" height="826" loading="eager" fetchpriority="high" decoding="async" alt="{{ t('kouventa.Maskot Kouventa AI mengenakan headset dan visor cerdas mewakili asisten AI otonom', 'Maskot Kouventa AI mengenakan headset dan visor cerdas mewakili asisten AI otonom') }}" style="position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 420px; aspect-ratio: 840 / 826; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); height: auto; display: block; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.35))">
 <div style="position: absolute; left: 60px; bottom: 70px; width: 272px; animation: kvBubIn .5s ease 1.1s both, kvBob 4.4s ease-in-out 1.6s infinite; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: #FFFFFF; color: #0E1A24; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 10px">
 <span style="display: flex; align-items: center; gap: 12px"><span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: #071C33; color: #2BD46A; display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0"></path><path d="M16 11l2 2 4-4"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #13803F">{{ $isIdLocale ? 'PERSETUJUAN MANUSIA' : t('kouventa.HUMAN APPROVAL', 'HUMAN APPROVAL') }}</span><span style="font-size: 14px; font-weight: 700; line-height: 1.35">{{ $isIdLocale ? 'Cairkan pembayaran vendor' : t('kouventa.Release vendor payment', 'Release vendor payment') }}</span><span style="font-size: 17px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap">Rp 245.000.000</span></span></span>
 <span style="display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 8px; background: #F4F6F5; font-size: 12px; font-weight: 600; color: #2B3947"><span style="color: #13803F; display: flex"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>{{ $isIdLocale ? 'Cocok dengan PO & surat jalan' : t('kouventa.Matched to PO & delivery note', 'Matched to PO & delivery note') }}</span>
@@ -937,7 +941,9 @@
             overflow-x: auto !important;
             overflow-y: hidden !important;
             scroll-snap-type: x mandatory !important;
-            scroll-behavior: smooth !important;
+            scroll-behavior: auto !important;
+            scroll-padding-left: 4px !important;
+            scroll-padding-inline: 4px !important;
             -webkit-overflow-scrolling: touch !important;
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
@@ -1061,7 +1067,7 @@
     <div class="kv-video-slider" 
          x-ref="slider" 
          @scroll.passive="checkScroll()"
-         style="display: flex; flex-direction: row; flex-wrap: nowrap; gap: 20px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 10px 4px 20px; margin: -10px -4px -20px">
+         style="display: flex; flex-direction: row; flex-wrap: nowrap; gap: 20px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: auto; scroll-padding-left: 4px; scroll-padding-inline: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 10px 4px 20px; margin: -10px -4px -20px">
         @foreach($videos as $video)
         <a href="{{ $video['url'] }}" 
            @click.prevent="activeVideo = '{{ $video['id'] }}'" 
@@ -1073,6 +1079,8 @@
                      onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/{{ $video['id'] }}/hqdefault.jpg';" 
                      alt="{{ $video['title'] }} - Video Tutorial dan Solusi Kouventa AI" 
                      class="kv-video-thumb"
+                     width="480"
+                     height="270"
                      loading="lazy" 
                      style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease">
                 <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,28,51,0.05) 0%, rgba(7,28,51,0.45) 100%); pointer-events: none"></div>
