@@ -9,7 +9,7 @@
                     $linkedinUrl = setting('social_linkedin', 'https://linkedin.com/company/kouventa');
                     $youtubeUrl = setting('social_youtube', 'https://www.youtube.com/@heliosinformatikanusantara4415');
                 @endphp
-                <img src="{{ $footerLogo }}" alt="{{ t('kouventa.Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia', 'Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia') }}" style="height: 40px; width: auto; align-self: flex-start">
+                <img src="{{ $footerLogo }}" width="402" height="121" loading="lazy" decoding="async" alt="{{ t('kouventa.Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia', 'Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia') }}" style="height: 40px; width: auto; align-self: flex-start">
                 <div style="display: flex; gap: 10px">
                     <a href="{{ $instagramUrl }}" target="_blank" rel="noopener" aria-label="Kouventa on Instagram" class="kv-btn-action" style="width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.08); color: #FFFFFF; display: flex; align-items: center; justify-content: center; text-decoration: none">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><path d="M17.5 6.5h.01"></path></svg>
