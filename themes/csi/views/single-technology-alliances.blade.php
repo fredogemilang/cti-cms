@@ -346,17 +346,19 @@
              x-transition:leave-end="opacity-0"
              class="col-start-1 row-start-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[15px] w-full self-start">
           @foreach($matchingItems as $item)
-            <div class="alliance-sol-item min-h-[156px] rounded-[10px] border border-[#04B1C7]/25 bg-white/65 px-3.5 py-3 flex flex-col items-center justify-between gap-2.5 hover:border-[#04B1C7] hover:-translate-y-1 transition-[box-shadow,border-color,translate] duration-300 shadow-xs"
+            <div class="alliance-sol-item rounded-[10px] border border-[#04B1C7]/25 bg-white/65 overflow-hidden flex flex-col items-center justify-between hover:border-[#04B1C7] hover:-translate-y-1 transition-[box-shadow,border-color,translate] duration-300 shadow-xs"
                  title="{{ $item['product_name'] ?? $entryTitle }}">
-              <div class="flex-1 w-full flex items-center justify-center min-h-[82px]">
+              <div class="w-full aspect-[16/10] flex items-center justify-center overflow-hidden">
                 @if(!empty($item['product_image']))
-                  <x-image :src="$item['product_image']" :alt="$item['product_name'] ?? $entryTitle" sizes="240px" :placeholder="false" class="max-h-[82px] max-w-full w-auto object-contain" />
+                  <x-image :src="$item['product_image']" :alt="$item['product_name'] ?? $entryTitle" sizes="260px" :placeholder="false" class="w-full h-full object-contain" />
                 @endif
               </div>
               @if(!empty($item['product_name']))
-                <p class="w-full text-center text-[13px] font-semibold leading-[1.4] pb-[1px] text-slate-900 line-clamp-2">
-                  {{ $item['product_name'] }}
-                </p>
+                <div class="flex-1 w-full px-3.5 py-2.5 flex items-center justify-center">
+                  <p class="w-full text-center text-[13px] font-semibold leading-[1.4] text-slate-900 line-clamp-2">
+                    {{ $item['product_name'] }}
+                  </p>
+                </div>
               @endif
             </div>
           @endforeach
