@@ -1,8 +1,66 @@
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfjsWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import './pdf-polyfills.js';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import pdfjsWorkerUrl from './pdf-worker.js?worker&url';
 import { PageFlip } from 'page-flip';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
+
+// Safari / iOS single-canvas pixel area ceiling (~16.7M hard cap; stay comfortably below at 10M)
+const MAX_CANVAS_PIXELS = 10_000_000;
+
+function renderPageToImageDataUrl(page, targetScale, scratchCanvas) {
+  const unscaled = page.getViewport({ scale: 1 });
+  let safeScale = targetScale;
+  const estArea = (unscaled.width * safeScale) * (unscaled.height * safeScale);
+  if (estArea > MAX_CANVAS_PIXELS && estArea > 0) {
+    safeScale *= Math.sqrt(MAX_CANVAS_PIXELS / estArea);
+  }
+
+  const vp = page.getViewport({ scale: safeScale });
+  scratchCanvas.width = Math.max(1, Math.floor(vp.width));
+  scratchCanvas.height = Math.max(1, Math.floor(vp.height));
+
+  const ctx = scratchCanvas.getContext('2d', { alpha: false }) || scratchCanvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Unable to acquire 2D canvas context');
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+
+  return page.render({
+    canvasContext: ctx,
+    viewport: vp,
+  }).promise.then(() => {
+    const dataUrl = scratchCanvas.toDataURL('image/jpeg', 0.92);
+    // Release WebKit canvas backing store immediately to prevent iOS/macOS Safari canvas memory exhaustion
+    scratchCanvas.width = 0;
+    scratchCanvas.height = 0;
+    return dataUrl;
+  });
+}
+
+async function openPdfDocumentWithFallback(pdfUrl) {
+  try {
+    const primaryTask = pdfjsLib.getDocument({
+      url: pdfUrl,
+      withCredentials: false,
+      isEvalSupported: false,
+    });
+    return await primaryTask.promise;
+  } catch (primaryErr) {
+    console.warn('Primary PDF streaming load failed, retrying without range/stream:', primaryErr);
+    const fallbackTask = pdfjsLib.getDocument({
+      url: pdfUrl,
+      withCredentials: false,
+      isEvalSupported: false,
+      disableAutoFetch: true,
+      disableStream: true,
+      disableRange: true,
+    });
+    return await fallbackTask.promise;
+  }
+}
 
 function initPartnerRewardFlipbook() {
   const root = document.getElementById('partner-reward-catalog-root');
@@ -72,13 +130,9 @@ function initPartnerRewardFlipbook() {
   };
 
   const loadPdfAndRenderFlipbook = async () => {
+    const scratchCanvas = document.createElement('canvas');
     try {
-      const loadingTask = pdfjsLib.getDocument({
-        url: pdfUrl,
-        withCredentials: false,
-      });
-
-      const pdf = await loadingTask.promise;
+      const pdf = await openPdfDocumentWithFallback(pdfUrl);
       totalPages = pdf.numPages;
       if (pageTotalEl) pageTotalEl.textContent = `/ ${totalPages}`;
       if (pageInput) pageInput.max = String(totalPages);
@@ -112,57 +166,49 @@ function initPartnerRewardFlipbook() {
           mixedDimensionsDetected = true;
         }
 
-        const scaledVp = page.getViewport({ scale: renderScale });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(scaledVp.width);
-        canvas.height = Math.floor(scaledVp.height);
-        canvas.className = 'w-full h-full object-contain bg-white block select-none';
-
-        const ctx = canvas.getContext('2d', { alpha: false });
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        await page.render({
-          canvasContext: ctx,
-          viewport: scaledVp,
-        }).promise;
+        const pageDataUrl = await renderPageToImageDataUrl(page, renderScale, scratchCanvas);
+        const pageImg = document.createElement('img');
+        pageImg.src = pageDataUrl;
+        pageImg.alt = `Page ${pageNum}`;
+        pageImg.draggable = false;
+        pageImg.decoding = 'sync';
+        pageImg.className = 'w-full h-full object-contain bg-white block select-none pointer-events-none';
 
         const pageWrapper = document.createElement('div');
         pageWrapper.className = 'flip-book-page bg-white overflow-hidden shadow-inner flex items-center justify-center';
         pageWrapper.setAttribute('data-density', pageNum === 1 || pageNum === totalPages ? 'hard' : 'soft');
-        pageWrapper.appendChild(canvas);
+        pageWrapper.appendChild(pageImg);
         bookEl.appendChild(pageWrapper);
         pageElements.push(pageWrapper);
 
-        // Create crisp thumbnail button cleanly using smaller scaled canvas
+        // Create crisp thumbnail button using the shared scratch canvas
         if (thumbDrawer) {
           const thumbBtn = document.createElement('button');
           thumbBtn.type = 'button';
           thumbBtn.setAttribute('data-thumb-page', String(pageNum - 1));
           thumbBtn.className = 'shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-all cursor-pointer opacity-70 hover:opacity-100';
 
-          const thumbCanvas = document.createElement('canvas');
           const thumbScale = 110 / Math.max(1, vp.height);
-          const thumbVp = page.getViewport({ scale: thumbScale });
-          thumbCanvas.width = Math.floor(thumbVp.width);
-          thumbCanvas.height = Math.floor(thumbVp.height);
-          thumbCanvas.className = 'rounded border border-white/20 bg-white block';
-          const thumbCtx = thumbCanvas.getContext('2d', { alpha: false });
-          thumbCtx.fillStyle = '#ffffff';
-          thumbCtx.fillRect(0, 0, thumbCanvas.width, thumbCanvas.height);
-          await page.render({ canvasContext: thumbCtx, viewport: thumbVp }).promise;
+          const thumbDataUrl = await renderPageToImageDataUrl(page, thumbScale, scratchCanvas);
+          const thumbImg = document.createElement('img');
+          thumbImg.src = thumbDataUrl;
+          thumbImg.alt = `Thumbnail ${pageNum}`;
+          thumbImg.draggable = false;
+          thumbImg.className = 'h-[110px] w-auto rounded border border-white/20 bg-white block';
 
           const labelSpan = document.createElement('span');
           labelSpan.className = 'text-[11px] font-semibold text-white/85';
           labelSpan.textContent = String(pageNum);
 
-          thumbBtn.appendChild(thumbCanvas);
+          thumbBtn.appendChild(thumbImg);
           thumbBtn.appendChild(labelSpan);
           thumbBtn.addEventListener('click', () => {
             if (pageFlip) pageFlip.flip(pageNum - 1);
           });
           thumbDrawer.appendChild(thumbBtn);
         }
+
+        page.cleanup?.();
       }
 
       if (mixedDimensionsDetected) {
@@ -257,10 +303,17 @@ function initPartnerRewardFlipbook() {
 
       fullscreenBtn?.addEventListener('click', () => {
         if (!fullscreenTarget) return;
-        if (!document.fullscreenElement) {
-          fullscreenTarget.requestFullscreen?.();
-        } else {
-          document.exitFullscreen?.();
+        const activeFs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!activeFs) {
+          if (fullscreenTarget.requestFullscreen) {
+            fullscreenTarget.requestFullscreen();
+          } else if (fullscreenTarget.webkitRequestFullscreen) {
+            fullscreenTarget.webkitRequestFullscreen();
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
         }
       });
 
@@ -273,6 +326,9 @@ function initPartnerRewardFlipbook() {
       console.error('Failed to render Partner Reward Catalog PDF:', err);
       if (loaderEl) loaderEl.classList.add('hidden');
       if (errorEl) errorEl.classList.remove('hidden');
+    } finally {
+      scratchCanvas.width = 0;
+      scratchCanvas.height = 0;
     }
   };
 
