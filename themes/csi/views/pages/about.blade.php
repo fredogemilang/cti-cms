@@ -30,7 +30,10 @@
     $competenciesCards = $page->repeaterBlock('competencies_cards', []);
 
     $awardsTitle = $page->block('awards_title', 'Our Awards');
-    $awardsList = $page->repeaterBlock('awards_list', []);
+    $awardsList = array_values(array_filter(
+        $page->repeaterBlock('awards_list', []),
+        fn ($award) => is_array($award) && ! filter_var($award['is_hidden'] ?? false, FILTER_VALIDATE_BOOLEAN)
+    ));
 @endphp
 
 <!-- ========================================================================= -->

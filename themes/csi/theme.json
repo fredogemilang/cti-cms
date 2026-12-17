@@ -387,6 +387,11 @@
                             "name": "image",
                             "type": "media",
                             "label": "Plaque / Award Image"
+                        },
+                        {
+                            "name": "is_hidden",
+                            "type": "switcher",
+                            "label": "Hide Award on Frontend"
                         }
                     ],
                     "default": []
