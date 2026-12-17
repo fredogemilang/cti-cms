@@ -85,6 +85,16 @@
                     "default": "Discover Converion Solution Informatica"
                 },
                 {
+                    "name": "show_clients_section",
+                    "type": "switcher",
+                    "label": "Client Logos Section (Trusted By)",
+                    "options": {
+                        "on_label": "Visible on Frontend",
+                        "off_label": "Hidden on Frontend"
+                    },
+                    "default": false
+                },
+                {
                     "name": "solutions_title",
                     "type": "text",
                     "label": "Comprehensive Solutions Title",

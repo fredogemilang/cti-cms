@@ -18,6 +18,7 @@
     $youtubeVideoId = CsiDataProvider::extractYoutubeId($heroVideoUrl, '4aqRiToBSh8');
     $heroVideoThumbnail = $page->block('hero_video_thumbnail', '');
     $heroVideoBadgeText = $page->block('hero_video_badge_text', 'Discover Converion Solution Informatica');
+    $showClientsSection = filter_var($page->block('show_clients_section', false), FILTER_VALIDATE_BOOLEAN);
 
     $solutionsTitle = $page->block('solutions_title', 'Comprehensive Solutions for Your Business');
     $solutionsCta = $page->buttonBlock('solutions_cta', [
@@ -103,7 +104,7 @@
 <!-- ========================================================================= -->
 <!-- 3. OUR CLIENTS SECTION (INFINITE MARQUEE — CPT `client`)                  -->
 <!-- ========================================================================= -->
-@if($clientLogos->isNotEmpty())
+@if($showClientsSection && $clientLogos->isNotEmpty())
 <section id="clients" class="py-14 bg-gradient-to-b from-[#F7FAFF] to-white overflow-hidden text-center border-b border-slate-100">
   <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px]">
     <h2 id="clients-heading" class="text-lg sm:text-[21px] font-bold text-slate-900 tracking-wider uppercase">
