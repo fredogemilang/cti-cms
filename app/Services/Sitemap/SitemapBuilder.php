@@ -134,6 +134,10 @@ class SitemapBuilder
                     continue;
                 }
 
+                if ($this->isPostArchivePage($page, $loc) && $this->isPostArchiveLocaleInactive($loc)) {
+                    continue;
+                }
+
                 $urls[] = [
                     'loc' => $page->getUrl($loc),
                     'lastmod' => $page->updated_at ? $page->updated_at->toAtomString() : null,
@@ -162,6 +166,10 @@ class SitemapBuilder
 
         // Archive pages for each locale
         foreach ($locales as $loc) {
+            if ($this->isPostArchiveLocaleInactive($loc)) {
+                continue;
+            }
+
             $archiveSlug = class_exists(\Plugins\Posts\Models\Setting::class)
                 ? \Plugins\Posts\Models\Setting::getArchiveSlug($loc)
                 : (string) Setting::get('permalink_post_base', Setting::get('archive_slug', 'blog'));
@@ -191,19 +199,31 @@ class SitemapBuilder
             }
 
             $images = $this->extractImages($post->featured_image ?? null, $post->content ?? null);
+            $seenPostUrls = [];
 
             foreach ($locales as $loc) {
-                if ($loc !== $defaultLocale && ! $post->hasTranslationForLocale($loc)) {
+                if (method_exists($post, 'hasTranslationForLocale') && ! $post->hasTranslationForLocale($loc)) {
                     continue;
                 }
 
+                $postUrl = $post->getUrl($loc);
+                if (isset($seenPostUrls[$postUrl])) {
+                    continue;
+                }
+                $seenPostUrls[$postUrl] = true;
+
+                $locContent = method_exists($post, 'getTranslation')
+                    ? ($post->getTranslation('content', $loc, fallback: false) ?: ($post->content ?? null))
+                    : ($post->content ?? null);
+                $locImages = $this->extractImages($post->featured_image ?? null, $locContent) ?: $images;
+
                 $urls[] = [
-                    'loc' => $post->getUrl($loc),
+                    'loc' => $postUrl,
                     'lastmod' => $post->updated_at ? $post->updated_at->toAtomString() : null,
                     'changefreq' => 'weekly',
                     'priority' => 0.6,
                     'type' => 'Post',
-                    'images' => $images,
+                    'images' => $locImages,
                 ];
             }
         }
@@ -315,6 +335,10 @@ class SitemapBuilder
             $categories = DB::table('categories')->select('slug', 'updated_at', 'translations')->get();
             foreach ($categories as $category) {
                 foreach ($locales as $loc) {
+                    if ($this->isPostArchiveLocaleInactive($loc)) {
+                        continue;
+                    }
+
                     $archiveSlug = class_exists(\Plugins\Posts\Models\Setting::class)
                         ? \Plugins\Posts\Models\Setting::getArchiveSlug($loc)
                         : 'blog';
@@ -345,6 +369,10 @@ class SitemapBuilder
             $tags = DB::table('tags')->select('slug', 'updated_at', 'translations')->get();
             foreach ($tags as $tag) {
                 foreach ($locales as $loc) {
+                    if ($this->isPostArchiveLocaleInactive($loc)) {
+                        continue;
+                    }
+
                     $archiveSlug = class_exists(\Plugins\Posts\Models\Setting::class)
                         ? \Plugins\Posts\Models\Setting::getArchiveSlug($loc)
                         : 'blog';
@@ -409,6 +437,34 @@ class SitemapBuilder
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    protected function isPostArchiveLocaleInactive(string $locale): bool
+    {
+        if (! $this->isPostsPluginActive()) {
+            return false;
+        }
+
+        $postModel = $this->getPostModelClass();
+
+        return method_exists($postModel, 'hasPublishedLocale') && ! $postModel::hasPublishedLocale($locale);
+    }
+
+    protected function isPostArchivePage(Page $page, string $locale): bool
+    {
+        if (! $this->isPostsPluginActive()) {
+            return false;
+        }
+
+        $archiveSlug = class_exists(\Plugins\Posts\Models\Setting::class)
+            ? \Plugins\Posts\Models\Setting::getArchiveSlug($locale)
+            : (string) Setting::get('permalink_post_base', Setting::get('archive_slug', 'blog'));
+
+        $pageLocSlug = method_exists($page, 'getTranslation')
+            ? ($page->getTranslation('slug', $locale, fallback: false) ?: $page->slug)
+            : $page->slug;
+
+        return $page->slug === $archiveSlug || $pageLocSlug === $archiveSlug;
     }
 
     /**
