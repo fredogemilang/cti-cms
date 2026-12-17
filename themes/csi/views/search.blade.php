@@ -200,11 +200,13 @@
                class="group relative flex flex-col justify-between gap-[16px] p-[21px] pb-[28px] rounded-[14px] overflow-hidden border border-[#E4EBFA]/70 hover:border-[#04B1C7]/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(4,177,199,0.12)]"
                style="background-image: linear-gradient(119.91deg, rgb(249, 251, 255) 1.49%, rgb(255, 244, 234) 100.11%);">
               <div class="flex flex-col gap-[16px] w-full">
-                <div class="w-full h-[169px] rounded-[5px] overflow-hidden bg-slate-100">
+                <div class="w-full aspect-[768/432] rounded-[6px] overflow-hidden bg-white/80 shrink-0">
                   @if(!empty($article['image']))
                     <img src="{{ $article['image'] }}"
                          alt="{{ $article['title'] }}"
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                         width="768"
+                         height="432"
+                         class="w-full h-full object-contain" loading="lazy" />
                   @endif
                 </div>
 
@@ -217,7 +219,7 @@
                 <div class="h-px w-full bg-[#ED7F22]"></div>
                 <div class="flex items-center justify-end gap-1.5 py-[4px]">
                   <span class="text-[13px] font-semibold leading-[18px] text-[#ED7F22]">
-                    {{ t('search_page.read_more', 'Read More') }}
+                    {{ t('search_page.read_more', $isId ? 'Selengkapnya' : 'Read More') }}
                   </span>
                   <img src="{{ theme_asset('images/arrow-right-circle.svg') }}" alt="" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </div>

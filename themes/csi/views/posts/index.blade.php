@@ -189,10 +189,12 @@
             </div>
 
             <a href="{{ $fUrl }}"
-               class="block w-full lg:w-[460px] xl:w-[540px] h-[220px] sm:h-[260px] lg:h-[270px] shrink-0 rounded-[8px] overflow-hidden bg-slate-100">
+               class="block w-full lg:w-[460px] xl:w-[540px] aspect-[768/432] self-center shrink-0 rounded-[8px] overflow-hidden bg-white/80">
               <img src="{{ $fImage }}"
                    alt="{{ $fTitle }}"
-                   class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300" />
+                   width="768"
+                   height="432"
+                   class="w-full h-full object-contain" />
             </a>
           </article>
         </div>

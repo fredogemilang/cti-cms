@@ -369,7 +369,7 @@ class CsiSearchService
             $results->push([
                 'title' => $title,
                 'excerpt' => Str::limit(trim(strip_tags($excerpt ?: $content)), 120),
-                'image' => $imgPath !== '' ? resolve_block_asset($imgPath) : '',
+                'image' => $imgPath !== '' ? resolve_block_asset($imgPath, 'md') : '',
                 'url' => $url,
                 'score' => $score,
             ]);

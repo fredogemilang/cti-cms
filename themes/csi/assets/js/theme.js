@@ -207,7 +207,7 @@ onReady(() => {
           <div class="space-y-1.5">
             ${data.articles.map((a) => `
               <a href="${escapeSearchHtml(a.url)}" class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                ${a.image ? `<img src="${escapeSearchHtml(a.image)}" alt="" class="w-9 h-9 rounded-md object-cover shrink-0 bg-slate-100" />` : ''}
+                ${a.image ? `<img src="${escapeSearchHtml(a.image)}" alt="" width="64" height="36" class="w-16 aspect-[768/432] rounded-md object-contain shrink-0 bg-slate-100" />` : ''}
                 <span class="text-xs font-semibold text-slate-800 line-clamp-1">${escapeSearchHtml(a.title)}</span>
               </a>
             `).join('')}

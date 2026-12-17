@@ -29,11 +29,13 @@
                style="background-image: linear-gradient(136deg, rgba(249, 251, 255, 1) 0%, rgba(255, 244, 234, 1) 100%);">
         <!-- Top Media + Text -->
         <div class="flex flex-col gap-[16px]">
-          <a href="{{ $postUrl }}" class="block w-full h-[169px] rounded-[5px] overflow-hidden bg-slate-100 shrink-0">
+          <a href="{{ $postUrl }}" class="block w-full aspect-[768/432] rounded-[6px] overflow-hidden bg-white/80 shrink-0">
             <img src="{{ $postImg }}"
                  alt="{{ $postTitle }}"
+                 width="768"
+                 height="432"
                  loading="lazy"
-                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
+                 class="w-full h-full object-contain" />
           </a>
 
           <div class="flex flex-col gap-[10px]">

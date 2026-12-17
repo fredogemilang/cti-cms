@@ -34,7 +34,7 @@ ${r?'Expression: "'+r+`"
           <div class="space-y-1.5">
             ${_.articles.map(U=>`
               <a href="${b(U.url)}" class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
-                ${U.image?`<img src="${b(U.image)}" alt="" class="w-9 h-9 rounded-md object-cover shrink-0 bg-slate-100" />`:""}
+                ${U.image?`<img src="${b(U.image)}" alt="" width="64" height="36" class="w-16 aspect-[768/432] rounded-md object-contain shrink-0 bg-slate-100" />`:""}
                 <span class="text-xs font-semibold text-slate-800 line-clamp-1">${b(U.title)}</span>
               </a>
             `).join("")}
