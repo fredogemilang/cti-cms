@@ -3,11 +3,20 @@
         <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.6fr 1.1fr; gap: 40px; align-items: start">
             <div style="display: flex; flex-direction: column; gap: 24px">
                 @php
+                    $footerLocale = app()->getLocale();
                     $footerLogo = setting('site_logo') ? resolve_block_asset(setting('site_logo')) : theme_asset('images/kouventa-logo.png');
                     $footerSiteName = setting('site_name', 'Kouventa');
                     $instagramUrl = setting('social_instagram', 'https://instagram.com/kouventa.ai');
                     $linkedinUrl = setting('social_linkedin', 'https://linkedin.com/company/kouventa');
                     $youtubeUrl = setting('social_youtube', 'https://www.youtube.com/@heliosinformatikanusantara4415');
+                    $postsActive = function_exists('is_plugin_active') && is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Post::class);
+                    $blogTargetLocale = ($postsActive && method_exists(\Plugins\Posts\Models\Post::class, 'hasPublishedLocale') && ! \Plugins\Posts\Models\Post::hasPublishedLocale($footerLocale))
+                        ? (\Plugins\Posts\Models\Post::firstActiveArchiveLocale() ?? $footerLocale)
+                        : $footerLocale;
+                    $blogArchiveSlug = ($postsActive && class_exists(\Plugins\Posts\Models\Setting::class))
+                        ? \Plugins\Posts\Models\Setting::getArchiveSlug($blogTargetLocale)
+                        : 'blog';
+                    $blogFooterUrl = localized_url('/'.$blogArchiveSlug, $blogTargetLocale);
                 @endphp
                 <img src="{{ $footerLogo }}" width="402" height="121" loading="lazy" decoding="async" alt="{{ t('kouventa.Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia', 'Logo Kouventa AI - Platform Enterprise AI dan Customer Engagement Indonesia') }}" style="height: 40px; width: auto; align-self: flex-start">
                 <div style="display: flex; gap: 10px">
@@ -32,7 +41,9 @@
             <div style="display: flex; flex-direction: column; gap: 14px">
                 <span style="font-size: 15px; font-weight: 700">{{ t('kouventa.Insights', 'Insights') }}</span>
                 <a href="{{ localized_url('/about') }}" style="color: #B9C6D3; font-size: 15px">{{ t('kouventa.About us', 'About us') }}</a>
-                <a href="{{ localized_url('/blog') }}" style="color: #B9C6D3; font-size: 15px">{{ t('kouventa.Blog', 'Blog') }}</a>
+                @if($postsActive)
+                    <a href="{{ $blogFooterUrl }}" style="color: #B9C6D3; font-size: 15px">{{ t('kouventa.Blog', 'Blog') }}</a>
+                @endif
                 <a href="{{ localized_url('/terms-conditions') }}" style="color: #B9C6D3; font-size: 15px">{{ t('kouventa.Terms & Conditions', 'Terms & Conditions') }}</a>
                 <a href="{{ localized_url('/privacy-policy') }}" style="color: #B9C6D3; font-size: 15px">{{ t('kouventa.Privacy Policy', 'Privacy Policy') }}</a>
             </div>

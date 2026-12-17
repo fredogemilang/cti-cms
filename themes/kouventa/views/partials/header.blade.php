@@ -3,7 +3,16 @@
     $siteName = setting('site_name', 'Kouventa');
     $currentLocale = app()->getLocale();
     $availableLocales = available_locales();
-    $showLocaleSwitcher = filter_var(setting('locale_switcher_enabled', false), FILTER_VALIDATE_BOOLEAN) && count($availableLocales) > 1;
+    $switcherLocales = function_exists('current_page_available_locales') ? current_page_available_locales() : $availableLocales;
+    $showLocaleSwitcher = filter_var(setting('locale_switcher_enabled', false), FILTER_VALIDATE_BOOLEAN) && count($availableLocales) > 1 && count($switcherLocales) > 0;
+    $postsActive = function_exists('is_plugin_active') && is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Post::class);
+    $blogTargetLocale = ($postsActive && method_exists(\Plugins\Posts\Models\Post::class, 'hasPublishedLocale') && ! \Plugins\Posts\Models\Post::hasPublishedLocale($currentLocale))
+        ? (\Plugins\Posts\Models\Post::firstActiveArchiveLocale() ?? $currentLocale)
+        : $currentLocale;
+    $blogArchiveSlug = ($postsActive && class_exists(\Plugins\Posts\Models\Setting::class))
+        ? \Plugins\Posts\Models\Setting::getArchiveSlug($blogTargetLocale)
+        : 'blog';
+    $blogNavUrl = localized_url('/'.$blogArchiveSlug, $blogTargetLocale);
 @endphp
 
 <!-- Mobile Top Header Bar -->
@@ -18,7 +27,7 @@
         <div style="display: flex; align-items: center; gap: 8px">
             @if($showLocaleSwitcher)
                 <div role="group" aria-label="Language" style="display: flex; padding: 2px; gap: 2px; border-radius: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); font-size: 12px; font-weight: 700">
-                    @foreach($availableLocales as $loc)
+                    @foreach($switcherLocales as $loc)
                         <a href="{{ current_page_localized_url($loc) }}" style="padding: 4px 8px; border-radius: 6px; text-decoration: none; {{ $currentLocale === $loc ? 'background: #FFFFFF; color: #071C33;' : 'color: rgba(255,255,255,0.8);' }}">{{ strtoupper($loc) }}</a>
                     @endforeach
                 </div>
@@ -131,10 +140,12 @@
                 <div x-show="insightOpen" x-transition x-cloak
                      class="kv-dropdown-menu"
                      style="position: absolute; top: 52px; left: -16px; width: 300px; background: #FFFFFF; border-radius: 14px; padding: 8px; box-shadow: 0 24px 48px rgba(0,0,0,0.3); z-index: 20">
-                    <a href="{{ localized_url('/blog') }}" @click="insightOpen = false" style="background: transparent; padding: 14px 16px; border-radius: 10px; color: #0E1A24; display: flex; flex-direction: column; gap: 2px; text-decoration: none">
-                        <span style="font-size: 15px; font-weight: 700">{{ t('kouventa.Blog', 'Blog') }}</span>
-                        <span style="font-size: 13px; color: #4A5866">{{ t('kouventa.Thought leadership & AI articles', 'Thought leadership & AI articles') }}</span>
-                    </a>
+                    @if($postsActive)
+                        <a href="{{ $blogNavUrl }}" @click="insightOpen = false" style="background: transparent; padding: 14px 16px; border-radius: 10px; color: #0E1A24; display: flex; flex-direction: column; gap: 2px; text-decoration: none">
+                            <span style="font-size: 15px; font-weight: 700">{{ t('kouventa.Blog', 'Blog') }}</span>
+                            <span style="font-size: 13px; color: #4A5866">{{ t('kouventa.Thought leadership & AI articles', 'Thought leadership & AI articles') }}</span>
+                        </a>
+                    @endif
                     <a href="{{ localized_url('/about') }}" @click="insightOpen = false" style="background: transparent; padding: 14px 16px; border-radius: 10px; color: #0E1A24; display: flex; flex-direction: column; gap: 2px; text-decoration: none">
                         <span style="font-size: 15px; font-weight: 700">{{ t('kouventa.About us', 'About us') }}</span>
                         <span style="font-size: 13px; color: #4A5866">{{ t('kouventa.Our story, team & enterprise mission', 'Our story, team & enterprise mission') }}</span>
@@ -147,7 +158,7 @@
         <div style="display: flex; align-items: center; gap: 12px">
             @if($showLocaleSwitcher)
                 <div role="group" aria-label="Language" style="display: flex; padding: 3px; gap: 2px; border-radius: 11px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14)">
-                    @foreach($availableLocales as $loc)
+                    @foreach($switcherLocales as $loc)
                         <a href="{{ current_page_localized_url($loc) }}" style="border: 0; min-width: 40px; min-height: 36px; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; {{ $currentLocale === $loc ? 'background: #FFFFFF; color: #071C33;' : 'background: transparent; color: #D5DEE8;' }}">{{ strtoupper($loc) }}</a>
                     @endforeach
                 </div>

@@ -2,9 +2,11 @@
 
 @php
     $locale = app()->getLocale();
-    $postTitle = $post->getTranslation('title', $locale) ?: $post->title;
-    $rawContent = $post->getTranslation('content', $locale) ?: $post->content;
-    $postExcerpt = $post->getTranslation('excerpt', $locale) ?: ($post->excerpt ?: Str::limit(strip_tags($rawContent), 160));
+    $postTitle = method_exists($post, 'displayTitle') ? $post->displayTitle($locale) : ($post->getTranslation('title', $locale) ?: $post->title);
+    $rawContent = (string) ($post->getTranslation('content', $locale) ?: ($post->content ?? ''));
+    $postExcerpt = method_exists($post, 'displayExcerpt')
+        ? ($post->displayExcerpt($locale) ?: Str::limit(strip_tags($rawContent), 160))
+        : ($post->getTranslation('excerpt', $locale) ?: ($post->excerpt ?: Str::limit(strip_tags($rawContent), 160)));
     $publishedDate = $post->published_at ? $post->published_at->format('d F Y') : $post->created_at->format('d F Y');
     $authorName = $post->author?->name ?? 'Kouventa Editorial';
     $readingMinutes = max(1, (int) ceil(str_word_count(strip_tags($rawContent)) / 200));
@@ -64,9 +66,19 @@
     $relatedPosts = collect();
     $prevPost = null;
     $nextPost = null;
+    $blogArchiveUrl = localized_url('/blog');
 
     if (is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Post::class)) {
+        $blogTargetLocale = (method_exists(\Plugins\Posts\Models\Post::class, 'hasPublishedLocale') && ! \Plugins\Posts\Models\Post::hasPublishedLocale($locale))
+            ? (\Plugins\Posts\Models\Post::firstActiveArchiveLocale() ?? $locale)
+            : $locale;
+        $blogArchiveSlug = class_exists(\Plugins\Posts\Models\Setting::class)
+            ? \Plugins\Posts\Models\Setting::getArchiveSlug($blogTargetLocale)
+            : 'blog';
+        $blogArchiveUrl = localized_url('/'.$blogArchiveSlug, $blogTargetLocale);
+
         $relatedPosts = \Plugins\Posts\Models\Post::published()
+            ->forLocale($locale)
             ->where('id', '!=', $post->id)
             ->with('categories')
             ->latest('published_at')
@@ -77,6 +89,7 @@
 
         // Previous post (older)
         $prevPost = \Plugins\Posts\Models\Post::published()
+            ->forLocale($locale)
             ->where(function ($query) use ($currentTimestamp, $post) {
                 $query->where('published_at', '<', $currentTimestamp)
                       ->orWhere(function ($q) use ($currentTimestamp, $post) {
@@ -90,6 +103,7 @@
 
         // Next post (newer)
         $nextPost = \Plugins\Posts\Models\Post::published()
+            ->forLocale($locale)
             ->where(function ($query) use ($currentTimestamp, $post) {
                 $query->where('published_at', '>', $currentTimestamp)
                       ->orWhere(function ($q) use ($currentTimestamp, $post) {
@@ -208,10 +222,10 @@
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                             <span>{{ t('Previous Article') }}</span>
                         </div>
-                        <h4 class="kv-post-nav-title">{{ $prevPost->title }}</h4>
+                        <h4 class="kv-post-nav-title">{{ method_exists($prevPost, 'displayTitle') ? $prevPost->displayTitle($locale) : $prevPost->title }}</h4>
                     </a>
                     @else
-                    <a href="{{ localized_url('/blog') }}" class="kv-post-nav-card kv-post-nav-prev">
+                    <a href="{{ $blogArchiveUrl }}" class="kv-post-nav-card kv-post-nav-prev">
                         <div class="kv-post-nav-label">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                             <span>{{ t('All Articles') }}</span>
@@ -226,10 +240,10 @@
                             <span>{{ t('Next Article') }}</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </div>
-                        <h4 class="kv-post-nav-title">{{ $nextPost->title }}</h4>
+                        <h4 class="kv-post-nav-title">{{ method_exists($nextPost, 'displayTitle') ? $nextPost->displayTitle($locale) : $nextPost->title }}</h4>
                     </a>
                     @else
-                    <a href="{{ localized_url('/blog') }}" class="kv-post-nav-card kv-post-nav-next">
+                    <a href="{{ $blogArchiveUrl }}" class="kv-post-nav-card kv-post-nav-next">
                         <div class="kv-post-nav-label">
                             <span>{{ t('All Articles') }}</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -293,7 +307,7 @@
                     <span class="kv-related-eyebrow">{{ t('READ NEXT') }}</span>
                     <h2 class="kv-related-title">{{ t('Related Articles') }}</h2>
                 </div>
-                <a href="{{ localized_url('/blog') }}" class="kv-related-viewall">
+                <a href="{{ $blogArchiveUrl }}" class="kv-related-viewall">
                     <span>{{ t('kouventa.View all articles', 'View all articles') }}</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
                 </a>
@@ -310,12 +324,15 @@
                             $relImg = resolve_block_asset($relPost->featured_image);
                         }
                     }
-                    $relReading = max(1, ceil(str_word_count(strip_tags($relPost->content)) / 200));
+                    $relTitle = method_exists($relPost, 'displayTitle') ? $relPost->displayTitle($locale) : $relPost->title;
+                    $relReading = method_exists($relPost, 'getReadingTime')
+                        ? $relPost->getReadingTime($locale)
+                        : max(1, (int) ceil(str_word_count(strip_tags((string) $relPost->content)) / 200));
                 @endphp
                 <article class="kv-rel-card">
                     <a href="{{ $relPost->getUrl() }}" class="kv-rel-img-wrap" tabindex="-1" aria-hidden="true">
                         @if($relImg)
-                            <img src="{{ $relImg }}" alt="{{ $relPost->title }} - Artikel Terkait Kouventa AI" class="kv-rel-img" loading="lazy">
+                            <img src="{{ $relImg }}" alt="{{ $relTitle }} - Artikel Terkait Kouventa AI" class="kv-rel-img" loading="lazy">
                         @else
                             <div class="kv-rel-placeholder">Kouventa</div>
                         @endif
@@ -328,7 +345,7 @@
                         </div>
                         <h3 class="kv-rel-card-title">
                             <a href="{{ $relPost->getUrl() }}">
-                                {{ $relPost->title }}
+                                {{ $relTitle }}
                             </a>
                         </h3>
                         <div class="kv-rel-footer">
