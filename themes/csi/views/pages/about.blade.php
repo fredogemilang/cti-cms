@@ -68,7 +68,7 @@
         @endif
 
         @if(!empty($introBody))
-          <div class="csi-prose text-sm leading-[22px] text-black space-y-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-black [&_h3]:pt-1 [&_strong]:font-bold [&_br]:hidden xl:[&_br]:inline">
+          <div class="csi-prose text-sm leading-[22px] text-black space-y-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-black [&_h3]:pt-1 [&_strong]:font-bold [&_br]:hidden md:[&_br[data-keep]]:inline min-[1350px]:[&_br]:inline">
             {!! $introBody !!}
           </div>
         @endif
