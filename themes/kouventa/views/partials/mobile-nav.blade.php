@@ -5,6 +5,14 @@
     $instagramUrl = setting('social_instagram', 'https://instagram.com/kouventa.ai');
     $linkedinUrl = setting('social_linkedin', 'https://linkedin.com/company/kouventa');
     $youtubeUrl = setting('social_youtube', 'https://www.youtube.com/@heliosinformatikanusantara4415');
+    $postsActive = function_exists('is_plugin_active') && is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Post::class);
+    $blogTargetLocale = ($postsActive && method_exists(\Plugins\Posts\Models\Post::class, 'hasPublishedLocale') && ! \Plugins\Posts\Models\Post::hasPublishedLocale($currentLocale))
+        ? (\Plugins\Posts\Models\Post::firstActiveArchiveLocale() ?? $currentLocale)
+        : $currentLocale;
+    $blogArchiveSlug = ($postsActive && class_exists(\Plugins\Posts\Models\Setting::class))
+        ? \Plugins\Posts\Models\Setting::getArchiveSlug($blogTargetLocale)
+        : 'blog';
+    $blogNavUrl = localized_url('/'.$blogArchiveSlug, $blogTargetLocale);
 @endphp
 
 <!-- Mobile Bottom Navigation Bar & Bottom Sheets (CDT Architecture) -->
@@ -336,7 +344,8 @@
             </a>
 
             <!-- Blog -->
-            <a href="{{ localized_url('/blog') }}" @click="activeSheet = null" class="kv-sheet-card">
+            @if($postsActive)
+            <a href="{{ $blogNavUrl }}" @click="activeSheet = null" class="kv-sheet-card">
                 <div class="kv-sheet-card-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path></svg>
                 </div>
@@ -346,6 +355,7 @@
                 </div>
                 <span style="color: #B9C6D3;">→</span>
             </a>
+            @endif
 
             <!-- Book a Demo -->
             <a href="{{ localized_url('/book-demo') }}" @click="activeSheet = null" class="kv-sheet-card" style="background: rgba(43,212,106,0.14); border-color: rgba(43,212,106,0.3);">

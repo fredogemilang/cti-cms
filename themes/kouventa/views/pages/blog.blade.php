@@ -8,8 +8,9 @@
     $category = $category ?? null;
     $tag = $tag ?? null;
 
-    $activeCategory = $category ?? ($selectedCategory ? (\Plugins\Posts\Models\Category::where('slug', $selectedCategory)->orWhere('id', $selectedCategory)->first()) : null);
-    $activeTag = $tag ?? ($selectedTag ? (\Plugins\Posts\Models\Tag::where('slug', $selectedTag)->orWhere('id', $selectedTag)->first()) : null);
+    $isPostsActive = function_exists('is_plugin_active') && is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Post::class);
+    $activeCategory = $category ?? (($isPostsActive && $selectedCategory && class_exists(\Plugins\Posts\Models\Category::class)) ? (\Plugins\Posts\Models\Category::where('slug', $selectedCategory)->orWhere('id', $selectedCategory)->first()) : null);
+    $activeTag = $tag ?? (($isPostsActive && $selectedTag && class_exists(\Plugins\Posts\Models\Tag::class)) ? (\Plugins\Posts\Models\Tag::where('slug', $selectedTag)->orWhere('id', $selectedTag)->first()) : null);
 
     if ($activeCategory) {
         $heroBadge = $activeCategory->name;
@@ -67,9 +68,11 @@
 
 <!-- ============ ARTICLES & CATEGORIES ============ -->
 @php
-    $isPostsActive = is_plugin_active('posts');
-    $categories = $isPostsActive ? \Plugins\Posts\Models\Category::where('slug', '!=', 'blog')->get() : collect();
-    $posts = $isPostsActive ? \Plugins\Posts\Models\Post::published()->with('categories')->orderBy('published_at', 'desc')->get() : collect();
+    $isPostsActive = function_exists('is_plugin_active') && is_plugin_active('posts') && class_exists(\Plugins\Posts\Models\Post::class);
+    $categories = ($isPostsActive && class_exists(\Plugins\Posts\Models\Category::class)) ? \Plugins\Posts\Models\Category::where('slug', '!=', 'blog')->get() : collect();
+    $posts = $isPostsActive
+        ? \Plugins\Posts\Models\Post::published()->forLocale(app()->getLocale())->with('categories')->orderBy('published_at', 'desc')->get()
+        : collect();
     $postsData = $posts->map(fn($p) => ['id' => $p->id, 'cats' => $p->categories->pluck('name')->toArray()]);
     $initialCat = $activeCategory ? $activeCategory->name : 'All';
 @endphp
@@ -596,13 +599,16 @@ function initInsightBlog(initialCat = 'All') {
                     $imgUrl = resolve_block_asset($post->featured_image);
                 }
             }
-            $readingMinutes = max(1, ceil(str_word_count(strip_tags($post->content)) / 200));
+            $cardTitle = method_exists($post, 'displayTitle') ? $post->displayTitle() : $post->title;
+            $readingMinutes = method_exists($post, 'getReadingTime')
+                ? $post->getReadingTime()
+                : max(1, (int) ceil(str_word_count(strip_tags((string) $post->content)) / 200));
         @endphp
         <article x-show="isPostVisible({{ $post->id }})"
                  class="kv-insight-card">
             <a href="{{ $post->getUrl() }}" class="kv-card-img-wrap" tabindex="-1" aria-hidden="true">
                 @if($imgUrl)
-                    <img src="{{ $imgUrl }}" alt="{{ $post->title }} - Artikel Solusi Kouventa AI" class="kv-insight-card-img" loading="lazy">
+                    <img src="{{ $imgUrl }}" alt="{{ $cardTitle }} - Artikel Solusi Kouventa AI" class="kv-insight-card-img" loading="lazy">
                 @else
                     <div class="kv-card-img-placeholder">
                         <span style="font-weight: 700; font-size: 18px">Kouventa</span>
@@ -619,7 +625,7 @@ function initInsightBlog(initialCat = 'All') {
 
                 <h3 class="kv-card-title">
                     <a href="{{ $post->getUrl() }}">
-                        {{ $post->title }}
+                        {{ $cardTitle }}
                     </a>
                 </h3>
 
@@ -636,7 +642,7 @@ function initInsightBlog(initialCat = 'All') {
                         </span>
                     </div>
 
-                    <a href="{{ $post->getUrl() }}" class="kv-card-readmore" aria-label="Read {{ $post->title }}">
+                    <a href="{{ $post->getUrl() }}" class="kv-card-readmore" aria-label="Read {{ $cardTitle }}">
                         <span>{{ t('Read More') }}</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
                     </a>
