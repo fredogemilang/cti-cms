@@ -152,6 +152,7 @@ class {$name}ServiceProvider extends CmsPluginServiceProvider
         //     'permission' => '{$this->toSlug($name)}.view',
         //     'is_active'  => true,
         //     'source'     => 'plugin:{$this->toSlug($name)}',
+        //     'section'    => 'CONTENT', // 'MAIN' | 'CONTENT' | 'SITE & TOOLS' | 'SYSTEM'
         //     'children'   => [],
         // ]);
     }

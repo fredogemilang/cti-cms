@@ -33,6 +33,8 @@ class GoogleSiteKitServiceProvider extends CmsPluginServiceProvider
             'permission' => 'google-site-kit.view',
             'is_active' => true,
             'source' => 'plugin:google-site-kit',
+            'section' => 'SITE & TOOLS',
+            'order' => 40,
             'children' => [
                 [
                     'title' => 'Dashboard',

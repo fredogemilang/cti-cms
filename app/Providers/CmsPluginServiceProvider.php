@@ -236,6 +236,8 @@ abstract class CmsPluginServiceProvider extends ServiceProvider
      *       'permission' => 'myplugin.view',                 // Required permission (null = all users)
      *       'is_active'  => true,                            // Visibility toggle
      *       'source'     => 'plugin:my-plugin',              // MUST be 'plugin:{slug}' for auto-discovery
+     *       'section'    => 'CONTENT',                       // 'MAIN' | 'CONTENT' | 'SITE & TOOLS' | 'SYSTEM'
+     *       'order'      => 200,                             // Optional sort rank within the section
      *       'children'   => [                                // Sub-menu items (optional)
      *           [
      *               'title'      => 'All Items',
