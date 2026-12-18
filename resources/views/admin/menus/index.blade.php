@@ -67,24 +67,24 @@
     <x-admin.ui.card padding="p-6">
         <div class="space-y-4" id="sortable-menu-list">
             @php
-                use App\Services\AdminMenuBuilder;
-
                 $sectionDotColors = [
-                    AdminMenuBuilder::SECTION_MAIN => 'bg-amber-500',
-                    AdminMenuBuilder::SECTION_CONTENT => 'bg-emerald-500',
-                    AdminMenuBuilder::SECTION_SITE_TOOLS => 'bg-cyan-500',
-                    AdminMenuBuilder::SECTION_SYSTEM => 'bg-blue-500',
+                    \App\Services\AdminMenuBuilder::SECTION_MAIN => 'bg-amber-500',
+                    \App\Services\AdminMenuBuilder::SECTION_CONTENT => 'bg-emerald-500',
+                    \App\Services\AdminMenuBuilder::SECTION_SITE_TOOLS => 'bg-cyan-500',
+                    \App\Services\AdminMenuBuilder::SECTION_SYSTEM => 'bg-blue-500',
                 ];
 
                 $groupedMenus = [];
-                foreach (AdminMenuBuilder::SECTIONS as $secName) {
+                foreach (\App\Services\AdminMenuBuilder::SECTIONS as $secName) {
                     $groupedMenus[$secName] = [];
                 }
                 foreach ($menus as $item) {
                     $isCptItem = ($item['source'] ?? '') === 'cpt';
                     $isPluginItem = ($item['source'] ?? '') === 'plugin' || str_starts_with($item['key'] ?? '', 'plugin:');
-                    $fallbackSec = ($isCptItem || $isPluginItem) ? AdminMenuBuilder::SECTION_CONTENT : AdminMenuBuilder::SECTION_SYSTEM;
-                    $resolvedSec = AdminMenuBuilder::normalizeSection($item['section'] ?? null, $fallbackSec);
+                    $fallbackSec = ($isCptItem || $isPluginItem)
+                        ? \App\Services\AdminMenuBuilder::SECTION_CONTENT
+                        : \App\Services\AdminMenuBuilder::SECTION_SYSTEM;
+                    $resolvedSec = \App\Services\AdminMenuBuilder::normalizeSection($item['section'] ?? null, $fallbackSec);
                     $groupedMenus[$resolvedSec][] = $item;
                 }
                 $runningIndex = 0;

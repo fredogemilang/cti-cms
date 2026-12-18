@@ -10,13 +10,11 @@
 --}}
 
 @php
-    use App\Services\AdminMenuBuilder;
-
-    $sidebarUnifiedList = app(AdminMenuBuilder::class)->getUnifiedMenuList();
+    $sidebarUnifiedList = app(\App\Services\AdminMenuBuilder::class)->getUnifiedMenuList();
     $currentUser = auth()->user();
 
     $groupedSidebarSections = [];
-    foreach (AdminMenuBuilder::SECTIONS as $secName) {
+    foreach (\App\Services\AdminMenuBuilder::SECTIONS as $secName) {
         $groupedSidebarSections[$secName] = [];
     }
 
@@ -28,7 +26,7 @@
         if (! empty($perm) && (! $currentUser || ! $currentUser->can($perm))) {
             continue;
         }
-        $sec = AdminMenuBuilder::normalizeSection($item['section'] ?? null, AdminMenuBuilder::SECTION_CONTENT);
+        $sec = \App\Services\AdminMenuBuilder::normalizeSection($item['section'] ?? null, \App\Services\AdminMenuBuilder::SECTION_CONTENT);
         $groupedSidebarSections[$sec][] = $item;
     }
 @endphp
