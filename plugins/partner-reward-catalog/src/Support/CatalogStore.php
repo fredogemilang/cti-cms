@@ -67,7 +67,7 @@ class CatalogStore
     /**
      * Resolve localized Promo Banner data for the Partner landing page.
      *
-     * @return array{cover_path: string|null, title: string, description: string, period: string, cta_text: string, cta_url: string}
+     * @return array{has_pdf: bool, cover_path: string|null, title: string, description: string, period: string, cta_text: string, cta_url: string}
      */
     public static function promoBanner(?string $locale = null): array
     {
@@ -76,6 +76,7 @@ class CatalogStore
         $config = static::getConfig();
 
         return [
+            'has_pdf' => static::hasActivePdf($config),
             'cover_path' => static::coverImagePath($config),
             'title' => $isId ? $config['promo_title_id'] : $config['promo_title_en'],
             'description' => $isId ? $config['promo_description_id'] : $config['promo_description_en'],
@@ -83,6 +84,14 @@ class CatalogStore
             'cta_text' => $isId ? $config['promo_cta_text_id'] : $config['promo_cta_text_en'],
             'cta_url' => '/partner-reward-catalog',
         ];
+    }
+
+    /**
+     * Determine whether an active catalog PDF is uploaded and present on disk.
+     */
+    public static function hasActivePdf(?array $config = null): bool
+    {
+        return static::pdfUrl($config) !== null;
     }
 
     /**

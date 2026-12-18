@@ -10,11 +10,15 @@ class CatalogController extends Controller
 {
     public function show(Request $request)
     {
-        $locale = app()->getLocale();
-        $isId = $locale === 'id';
-
         $config = CatalogStore::getConfig();
         $pdfUrl = CatalogStore::pdfUrl($config);
+
+        if (! $pdfUrl) {
+            abort(404);
+        }
+
+        $locale = app()->getLocale();
+        $isId = $locale === 'id';
 
         $pageTitle = $isId ? $config['title_id'] : $config['title_en'];
         $pageSubtitle = $isId ? $config['subtitle_id'] : $config['subtitle_en'];

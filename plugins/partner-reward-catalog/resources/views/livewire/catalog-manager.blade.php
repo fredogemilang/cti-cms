@@ -25,7 +25,7 @@
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F4F5F6] text-[#6F767E] dark:bg-[#272B30] dark:text-[#9A9A9A]">
-                            No PDF Uploaded
+                            No PDF Uploaded (404 &amp; CTA Hidden)
                         </span>
                     @endif
 
@@ -46,11 +46,19 @@
                     <span class="material-symbols-outlined text-base">open_in_new</span>
                     <span>Partner Page</span>
                 </a>
-                <a href="{{ url('/partner-reward-catalog') }}" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F4F5F6] dark:bg-[#272B30] text-[#111827] dark:text-[#FCFCFC] hover:bg-gray-200 dark:hover:bg-white/10 transition">
-                    <span class="material-symbols-outlined text-base">menu_book</span>
-                    <span>Open Flipbook</span>
-                </a>
+                @if($hasPdf)
+                    <a href="{{ url('/partner-reward-catalog') }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F4F5F6] dark:bg-[#272B30] text-[#111827] dark:text-[#FCFCFC] hover:bg-gray-200 dark:hover:bg-white/10 transition">
+                        <span class="material-symbols-outlined text-base">menu_book</span>
+                        <span>Open Flipbook</span>
+                    </a>
+                @else
+                    <span title="Upload a Catalog PDF first to activate /partner-reward-catalog"
+                          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F4F5F6]/60 dark:bg-[#272B30]/50 text-[#9A9A9A] dark:text-[#6F767E] cursor-not-allowed select-none">
+                        <span class="material-symbols-outlined text-base">menu_book</span>
+                        <span>Flipbook Inactive (404)</span>
+                    </span>
+                @endif
                 @if($canEdit)
                     <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save,pdfFile"
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition disabled:opacity-60">
@@ -188,7 +196,7 @@
                         </div>
                     @else
                         <p class="text-xs text-[#6F767E] dark:text-[#9A9A9A]">
-                            No PDF uploaded yet. Public visitors currently see a "Coming Soon" empty state.
+                            No PDF uploaded yet. The CTA button on <code class="font-mono">/partner</code> is automatically hidden and <code class="font-mono">/partner-reward-catalog</code> returns 404 until a PDF is uploaded.
                         </p>
                     @endif
                 </div>
@@ -340,14 +348,20 @@
                             <p x-show="activeLang === 'en'" class="text-[10px] font-bold text-[#111827] dark:text-[#FCFCFC]">{{ $promoPeriodEn }}</p>
                             <p x-show="activeLang === 'id'" x-cloak class="text-[10px] font-bold text-[#111827] dark:text-[#FCFCFC]">{{ $promoPeriodId }}</p>
 
-                            <div class="pt-0.5">
-                                <span x-show="activeLang === 'en'" class="inline-block px-2.5 py-1 rounded-md text-[10px] font-bold text-white" style="background-color:#EA8D46;">
-                                    {{ $promoCtaTextEn ?: 'Explore' }}
-                                </span>
-                                <span x-show="activeLang === 'id'" x-cloak class="inline-block px-2.5 py-1 rounded-md text-[10px] font-bold text-white" style="background-color:#EA8D46;">
-                                    {{ $promoCtaTextId ?: 'Lihat Katalog' }}
-                                </span>
-                            </div>
+                            @if($hasPdf)
+                                <div class="pt-0.5">
+                                    <span x-show="activeLang === 'en'" class="inline-block px-2.5 py-1 rounded-md text-[10px] font-bold text-white" style="background-color:#EA8D46;">
+                                        {{ $promoCtaTextEn ?: 'Explore' }}
+                                    </span>
+                                    <span x-show="activeLang === 'id'" x-cloak class="inline-block px-2.5 py-1 rounded-md text-[10px] font-bold text-white" style="background-color:#EA8D46;">
+                                        {{ $promoCtaTextId ?: 'Lihat Katalog' }}
+                                    </span>
+                                </div>
+                            @else
+                                <p class="pt-0.5 text-[10px] italic text-amber-600 dark:text-amber-400">
+                                    CTA button auto-hidden until a Catalog PDF is uploaded
+                                </p>
+                            @endif
                         </div>
                     </div>
                 </div>

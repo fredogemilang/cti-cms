@@ -3,12 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\Media;
+use App\Models\Page;
 use App\Models\Plugin;
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\MediaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Plugins\PartnerRewardCatalog\Http\Controllers\CatalogController;
+use Plugins\PartnerRewardCatalog\Providers\PartnerRewardCatalogServiceProvider;
 use Plugins\PartnerRewardCatalog\Support\CatalogStore;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 class PartnerRewardCatalogTest extends TestCase
@@ -25,26 +31,113 @@ class PartnerRewardCatalogTest extends TestCase
             [
                 'name' => 'Partner Reward Catalog',
                 'version' => '1.0.0',
-                'provider' => \Plugins\PartnerRewardCatalog\Providers\PartnerRewardCatalogServiceProvider::class,
+                'provider' => PartnerRewardCatalogServiceProvider::class,
                 'is_active' => true,
             ]
         );
         if (! $plugin->is_active) {
             $plugin->update(['is_active' => true]);
         }
-        app()->register(\Plugins\PartnerRewardCatalog\Providers\PartnerRewardCatalogServiceProvider::class);
+        app()->register(PartnerRewardCatalogServiceProvider::class);
     }
 
-    public function test_public_catalog_renders_empty_state_when_no_pdf_uploaded(): void
+    public function test_public_catalog_returns_404_when_no_pdf_uploaded_and_200_when_pdf_present(): void
     {
+        Storage::fake('public');
+        config(['media.disk' => 'public']);
         $this->activatePlugin();
 
-        $controller = app(\Plugins\PartnerRewardCatalog\Http\Controllers\CatalogController::class);
-        $view = $controller->show(request());
-        $html = $view->render();
+        $controller = app(CatalogController::class);
 
-        $this->assertStringContainsString('Partner Reward Catalog Is Coming Soon', $html);
+        try {
+            $controller->show(request());
+            $this->fail('Expected NotFoundHttpException when no catalog PDF is uploaded.');
+        } catch (NotFoundHttpException $e) {
+            $this->assertSame(404, $e->getStatusCode());
+        }
+
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $pdfBytes = "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF";
+        $pdf = UploadedFile::fake()->createWithContent('catalog-live.pdf', $pdfBytes);
+
+        CatalogStore::saveCatalog([
+            'title_en' => 'Partner Reward Catalog',
+            'title_id' => 'Katalog Reward Partner',
+            'allow_download' => true,
+        ], $pdf);
+
+        $html = $controller->show(request())->render();
+        $this->assertStringContainsString('id="flipbook-shell"', $html);
         $this->assertStringContainsString('id="partner-reward-catalog-root"', $html);
+
+        // Removing the PDF must revert /partner-reward-catalog back to 404
+        CatalogStore::removePdf();
+
+        try {
+            $controller->show(request());
+            $this->fail('Expected NotFoundHttpException after removing catalog PDF.');
+        } catch (NotFoundHttpException $e) {
+            $this->assertSame(404, $e->getStatusCode());
+        }
+    }
+
+    public function test_partner_page_hides_reward_catalog_cta_when_pdf_is_empty_and_shows_when_uploaded(): void
+    {
+        Storage::fake('public');
+        config(['media.disk' => 'public']);
+        Setting::set('active_theme', 'csi');
+        Setting::set('available_locales', 'en,id');
+        Setting::set('default_locale', 'en');
+        $this->activatePlugin();
+
+        $loader = require base_path('vendor/autoload.php');
+        $loader->addPsr4('Themes\\Csi\\', base_path('themes/csi/src'));
+        view()->addNamespace('csi', base_path('themes/csi/views'));
+
+        $admin = User::factory()->create();
+
+        $page = Page::create([
+            'title' => 'Partner Program',
+            'slug' => 'partner',
+            'template' => 'partner',
+            'status' => 'published',
+            'author_id' => $admin->id,
+            'translations' => [
+                'id' => ['title' => 'Program Mitra', 'slug' => 'partner'],
+            ],
+        ]);
+
+        // 1. No PDF uploaded -> CTA button hidden in both EN and ID
+        $this->assertFalse(CatalogStore::promoBanner('en')['has_pdf']);
+        $this->assertFalse(CatalogStore::promoBanner('id')['has_pdf']);
+
+        app()->setLocale('en');
+        $htmlEnEmpty = view('csi::pages.partner', ['page' => $page])->render();
+        $this->assertStringNotContainsString('Explore the Partner Reward Catalog', $htmlEnEmpty);
+
+        app()->setLocale('id');
+        $htmlIdEmpty = view('csi::pages.partner', ['page' => $page])->render();
+        $this->assertStringNotContainsString('Lihat Katalog Hadiah Mitra', $htmlIdEmpty);
+
+        // 2. Upload PDF -> CTA button shown in both EN and ID
+        $this->actingAs($admin);
+
+        $pdfBytes = "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF";
+        $pdf = UploadedFile::fake()->createWithContent('catalog-2027.pdf', $pdfBytes);
+        CatalogStore::saveCatalog([], $pdf);
+
+        $this->assertTrue(CatalogStore::promoBanner('en')['has_pdf']);
+        $this->assertTrue(CatalogStore::promoBanner('id')['has_pdf']);
+
+        app()->setLocale('en');
+        $htmlEnWithPdf = view('csi::pages.partner', ['page' => $page])->render();
+        $this->assertStringContainsString('Explore the Partner Reward Catalog', $htmlEnWithPdf);
+
+        app()->setLocale('id');
+        $htmlIdWithPdf = view('csi::pages.partner', ['page' => $page])->render();
+        $this->assertStringContainsString('Lihat Katalog Hadiah Mitra', $htmlIdWithPdf);
     }
 
     public function test_uploading_new_pdf_replaces_previous_pdf_file_and_media_record(): void
@@ -98,7 +191,7 @@ class PartnerRewardCatalogTest extends TestCase
         $admin = User::factory()->create();
         $this->actingAs($admin);
 
-        $mediaService = app(\App\Services\MediaService::class);
+        $mediaService = app(MediaService::class);
         $firstMedia = $mediaService->upload(UploadedFile::fake()->image('cover-2026.png', 1200, 675), [
             'title' => 'Cover 2026',
             'uploaded_by' => $admin->id,

@@ -26,6 +26,7 @@
         'url' => '/partner-reward-catalog',
         'target' => '_self',
     ]);
+    $showPromoCta = false;
 
     if (
         function_exists('is_plugin_active')
@@ -41,6 +42,11 @@
         $promoPeriod = $pluginBanner['period'];
         $promoCta['text'] = $pluginBanner['cta_text'];
         $promoCta['url'] = $pluginBanner['cta_url'];
+        $showPromoCta = ! empty($pluginBanner['has_pdf']) && ! empty($promoCta['text']);
+    } else {
+        $promoCtaTarget = trim((string) ($promoCta['url'] ?? ''));
+        $pointsToCatalog = str_contains($promoCtaTarget, 'partner-reward-catalog');
+        $showPromoCta = ! $pointsToCatalog && ! empty($promoCta['text']);
     }
 
     $storiesTitle = $page->block('stories_title', 'Partner Success Stories');
@@ -162,7 +168,7 @@
             </p>
           @endif
 
-          @if(!empty($promoCta['text']))
+          @if($showPromoCta && !empty($promoCta['text']))
             <div>
               <a href="{{ $resolveButtonHref($promoCta['url'] ?? '#contact') }}" target="{{ $promoCta['target'] ?? '_self' }}"
                  class="bg-[#ED7F22] hover:bg-[#d86f1b] text-white font-bold text-base px-[21px] py-[10px] rounded-[6px] transition-colors inline-block shadow-xs">
