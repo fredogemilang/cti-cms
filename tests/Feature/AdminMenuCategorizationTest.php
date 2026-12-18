@@ -3,7 +3,9 @@
 use App\Events\RenderAdminMenu;
 use App\Models\CustomPostType;
 use App\Models\MenuItem;
+use App\Models\Role;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\AdminMenuBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -181,4 +183,39 @@ test('stale custom sidebar order with legacy PLUGINS section and newly added CPT
     ));
     expect(array_search('cpt:client_insight', $contentKeys, true))
         ->toBeLessThan(array_search('builtin:media', $contentKeys, true));
+});
+
+test('menu customizer page renders HTTP 200 with all 4 sections and saves reorder payload', function () {
+    $role = Role::create([
+        'name' => 'Super Admin',
+        'slug' => 'super-admin',
+        'is_super_admin' => true,
+    ]);
+    $user = User::factory()->create();
+    $user->assignRole($role);
+    $this->actingAs($user);
+
+    $response = $this->get(route('admin.menus.index'));
+    $response->assertOk();
+    $response->assertSee('MAIN');
+    $response->assertSee('CONTENT');
+    $response->assertSee('SITE &amp; TOOLS', false);
+    $response->assertSee('SYSTEM');
+
+    $reorderResponse = $this->postJson(route('admin.menus.reorder'), [
+        'order' => [
+            'SECTION:MAIN',
+            'core:1',
+            'SECTION:CONTENT',
+            'core:2',
+            'builtin:media',
+            'SECTION:SITE & TOOLS',
+            'builtin:form-builder',
+            'builtin:seo',
+            'core:10',
+            'SECTION:SYSTEM',
+            'builtin:settings',
+        ],
+    ]);
+    $reorderResponse->assertOk();
 });
