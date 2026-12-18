@@ -500,7 +500,7 @@
                     "name": "grow_subtitle",
                     "type": "textarea",
                     "label": "Grow Section Subtitle",
-                    "default": "End-to-end support to help partners strengthen technical capabilities, expand business opportunities, and deliver enterprise projects."
+                    "default": "Unlock greater business opportunities through CTI Group's extensive ecosystem, connecting partners with leading technology principals, industry networks, and broader business opportunities to drive sustainable growth."
                 },
                 {
                     "name": "grow_cards",
