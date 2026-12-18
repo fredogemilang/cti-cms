@@ -33,6 +33,7 @@ class PartnerStoriesServiceProvider extends CmsPluginServiceProvider
             'permission' => 'partner-stories.view',
             'is_active' => true,
             'source' => 'plugin:partner-stories',
+            'section' => 'CONTENT',
             'children' => [],
         ]);
     }

@@ -25,6 +25,8 @@ class CsiMenusServiceProvider extends CmsPluginServiceProvider
             'permission' => 'menus.view',
             'is_active' => true,
             'source' => 'plugin:csi-menus',
+            'section' => 'SITE & TOOLS',
+            'order' => 10,
             'children' => [],
         ]);
     }

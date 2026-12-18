@@ -34,6 +34,7 @@ class PartnerRewardCatalogServiceProvider extends CmsPluginServiceProvider
             'permission' => 'partner-reward-catalog.view',
             'is_active' => true,
             'source' => 'plugin:partner-reward-catalog',
+            'section' => 'CONTENT',
             'children' => [],
         ]);
     }
