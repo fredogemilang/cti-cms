@@ -177,7 +177,7 @@
 </section>
 
 <!-- ========================================================================= -->
-<!-- 2. PARTNER SUCCESS STORIES SECTION (CPT `partner_story` · Slide by 3)     -->
+<!-- 2. PARTNER SUCCESS STORIES SECTION (Plugin `partner-stories` · Slide by 3) -->
 <!-- ========================================================================= -->
 @if($realStoryCount > 0)
 <section id="partner-stories" class="relative z-10 pt-[30px] pb-[60px] bg-transparent overflow-x-clip">

@@ -126,7 +126,7 @@ class CsiDataProvider
     }
 
     /**
-     * Query Partner Success Stories CPT entries (`partner_story`).
+     * Query Partner Success Stories from the `partner-stories` YouTube plugin (fail-safe if deactivated).
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -137,39 +137,10 @@ class CsiDataProvider
             && is_plugin_active('partner-stories')
             && class_exists(\Plugins\PartnerStories\Support\PartnerStoriesStore::class)
         ) {
-            $pluginStories = \Plugins\PartnerStories\Support\PartnerStoriesStore::publishedStories(app()->getLocale());
-            if ($pluginStories->isNotEmpty()) {
-                return $pluginStories;
-            }
+            return \Plugins\PartnerStories\Support\PartnerStoriesStore::publishedStories(app()->getLocale());
         }
 
-        $cpt = CustomPostType::whereIn('slug', ['partner_story', 'partner-story', 'partner-stories', 'partner_stories'])
-            ->where('is_active', true)
-            ->first();
-
-        if (! $cpt) {
-            return collect();
-        }
-
-        $isId = app()->getLocale() === 'id';
-
-        return CptEntry::published()
-            ->where('post_type_id', $cpt->id)
-            ->orderBy('menu_order')
-            ->orderBy('id')
-            ->get()
-            ->values()
-            ->map(function (CptEntry $entry, int $idx) use ($isId) {
-                return [
-                    'title' => $entry->getTranslation('title') ?? $entry->title,
-                    'partner_name' => $entry->getMeta('partner_name') ?: ($entry->getTranslation('title') ?? $entry->title),
-                    'summary' => $entry->getMeta('summary') ?: ($entry->getTranslation('excerpt') ?? $entry->excerpt ?? ''),
-                    'image' => $entry->getMeta('image') ?: $entry->featured_image,
-                    'link_text' => $entry->getMeta('link_text') ?: ($isId ? 'Selengkapnya' : 'Read More'),
-                    'link_url' => $entry->getMeta('link_url') ?: '#contact',
-                    'accent_color' => $entry->getMeta('accent_color') ?: ($idx % 2 === 0 ? '#ED7F22' : '#04B1C7'),
-                ];
-            });
+        return collect();
     }
 
     /**
