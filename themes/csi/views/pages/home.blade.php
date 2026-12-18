@@ -363,7 +363,15 @@
     </div>
 
     @if(!empty($whyCards))
-      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
+      @php
+        $whyCount = count($whyCards);
+        $whyGridClass = match (true) {
+            $whyCount === 5 => 'lg:grid-cols-5 gap-3.5',
+            $whyCount === 4 => 'lg:grid-cols-4 gap-4 max-w-[1040px] mx-auto',
+            default => 'lg:grid-cols-3 gap-5 max-w-[920px] mx-auto',
+        };
+      @endphp
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 {{ $whyGridClass }} items-stretch">
         @foreach($whyCards as $idx => $card)
           @php
             $accent = !empty($card['accent_color']) ? $card['accent_color'] : ($idx % 2 === 1 ? '#ED7F22' : '#04B1C7');
