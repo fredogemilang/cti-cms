@@ -111,8 +111,12 @@ class EntryForm extends Component
     {
         if ($subFieldKey !== null) {
             $subField = $this->findRepeaterSubField($field, $subFieldKey);
-            if ($subField && isset($subField['options']) && is_array($subField['options'])) {
-                return $subField['options'];
+            if (is_array($subField)) {
+                $nestedOptions = isset($subField['options']) && is_array($subField['options'])
+                    ? $subField['options']
+                    : [];
+
+                return array_merge($subField, $nestedOptions);
             }
         }
 
@@ -135,23 +139,41 @@ class EntryForm extends Component
     protected function resolveTargetCptIds(array $options): array
     {
         if (! empty($options['target_post_type_ids']) && is_array($options['target_post_type_ids'])) {
-            return array_map('intval', $options['target_post_type_ids']);
+            return array_values(array_filter(array_map('intval', $options['target_post_type_ids'])));
         }
         if (! empty($options['target_cpt_ids']) && is_array($options['target_cpt_ids'])) {
-            return array_map('intval', $options['target_cpt_ids']);
-        }
-        if (! empty($options['target_cpt']) && is_array($options['target_cpt'])) {
-            return CustomPostType::whereIn('slug', $options['target_cpt'])->pluck('id')->toArray();
+            return array_values(array_filter(array_map('intval', $options['target_cpt_ids'])));
         }
         if (! empty($options['target_post_type_id'])) {
             return is_array($options['target_post_type_id'])
-                ? array_map('intval', $options['target_post_type_id'])
+                ? array_values(array_filter(array_map('intval', $options['target_post_type_id'])))
                 : [(int) $options['target_post_type_id']];
         }
-        if (! empty($options['target_cpt'])) {
-            $targetCpt = CustomPostType::where('slug', $options['target_cpt'])->first();
 
-            return $targetCpt ? [$targetCpt->id] : [];
+        $slugOrIdCandidates = $options['target_cpt']
+            ?? $options['target_post_type']
+            ?? $options['post_type']
+            ?? null;
+
+        if (! empty($slugOrIdCandidates)) {
+            $list = is_array($slugOrIdCandidates) ? $slugOrIdCandidates : [$slugOrIdCandidates];
+            $numericIds = [];
+            $slugs = [];
+
+            foreach ($list as $item) {
+                if (is_numeric($item) && (int) $item > 0) {
+                    $numericIds[] = (int) $item;
+                } elseif (is_string($item) && trim($item) !== '') {
+                    $slugs[] = trim($item);
+                }
+            }
+
+            if (! empty($slugs)) {
+                $resolvedIds = CustomPostType::whereIn('slug', $slugs)->pluck('id')->map(fn ($id) => (int) $id)->toArray();
+                $numericIds = array_merge($numericIds, $resolvedIds);
+            }
+
+            return array_values(array_unique($numericIds));
         }
 
         return [];
@@ -1292,8 +1314,11 @@ class EntryForm extends Component
                             $pooledIds = array_merge($pooledIds, $this->extractSelectedIds($row[$subKey]));
                         }
                     }
+                    $subOptions = is_array($subField)
+                        ? array_merge($subField, is_array($subField['options'] ?? null) ? $subField['options'] : [])
+                        : [];
                     $targetEntriesBySubField["{$field->id}.{$subKey}"] = $this->queryRelationshipCandidates(
-                        is_array($subField['options'] ?? null) ? $subField['options'] : [],
+                        $subOptions,
                         array_values(array_unique($pooledIds))
                     );
                 }

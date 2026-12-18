@@ -840,7 +840,10 @@
                 );
             }
             $modalLabel = $activeSubField['label'] ?? $activeField->label ?? 'Related Entries';
-            $cardinality = $activeSubField['options']['cardinality'] ?? $activeField->options['cardinality'] ?? 'many_to_many';
+            $cardinality = $activeSubField['options']['cardinality']
+                ?? $activeSubField['cardinality']
+                ?? $activeField->options['cardinality']
+                ?? 'many_to_many';
         @endphp
         <div class="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-white dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#272B30] rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-6">
