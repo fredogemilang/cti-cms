@@ -411,6 +411,7 @@
 <!-- ========================================================================= -->
 <!-- 7. CUSTOMER SUCCESS STORIES SECTION                                       -->
 <!-- ========================================================================= -->
+@if(!empty($insightCategories) && $initialInsightStory)
 <section id="case-studies" class="py-16 sm:py-20 bg-white relative overflow-hidden text-center">
   <img id="case-halftone" src="{{ theme_asset('images/case-halftone.svg') }}" alt="" class="absolute -left-[280px] sm:-left-[220px] lg:-left-[160px] top-[140px] w-[500px] h-[500px] pointer-events-none select-none z-0 will-change-transform" />
   <img id="case-loops" src="{{ theme_asset('images/case-loops.svg') }}" alt="" class="absolute -right-[160px] sm:-right-[110px] lg:-right-[60px] top-[10px] w-[372px] h-[388px] pointer-events-none select-none z-0 will-change-transform" />
@@ -427,7 +428,7 @@
 
     <div class="mt-8 flex flex-wrap justify-center items-center gap-2">
       @foreach(array_keys($insightCategories) as $idx => $catKey)
-        @php $catLabel = ucwords(str_replace('-', ' ', $catKey)); @endphp
+        @php $catLabel = ($insightCategoryLabels ?? [])[$catKey] ?? ucwords(str_replace('-', ' ', $catKey)); @endphp
         <button type="button" data-insights-cat="{{ $catKey }}"
                 class="insights-tab px-4 py-1.5 rounded-[6px] text-xs transition-all cursor-pointer {{ $idx === 0 ? 'font-bold bg-[#ED7F22] text-white shadow-sm' : 'font-normal text-[#656F80] bg-[#E9EAEB] hover:bg-[#dfe1e3]' }}">
           {{ $catLabel }}
@@ -443,8 +444,8 @@
 
         <div id="case-card-outer" class="w-full max-w-[900px] p-2.5 rounded-[20px] bg-[#FAFCFF] border border-[#E2ECF8] shadow-[0_12px_40px_rgba(4,177,199,0.08)] backdrop-blur-md">
           <div id="case-card-inner" class="w-full rounded-[10px] p-6 sm:p-10 lg:p-12 bg-gradient-to-br from-[#EFFDFF] via-white via-40% to-[#FFF7F0] border border-white/90 relative overflow-hidden flex flex-col md:flex-row items-center gap-8 text-left transition-all duration-300">
-            <div class="w-full md:w-[200px] shrink-0 rounded-[10px] p-2 bg-white/75 border border-[#04B1C7]/50 shadow-sm">
-              <img id="case-story-image" src="{{ $initialInsightStory['image'] }}" alt="{{ $initialInsightStory['author'] }}" class="w-full h-44 object-cover rounded-[5px]" />
+            <div class="w-full md:w-[200px] shrink-0 rounded-[10px] p-2 bg-white/75 border border-[#04B1C7]/50 shadow-sm" style="{{ empty($initialInsightStory['image']) ? 'display: none;' : '' }}">
+              <img id="case-story-image" src="{{ $initialInsightStory['image'] ?? '' }}" alt="{{ $initialInsightStory['author'] ?? 'Client Case Study' }}" class="w-full h-44 object-cover rounded-[5px]" />
             </div>
 
             <div class="flex-1">
@@ -462,7 +463,7 @@
                   <span id="case-story-author" class="block text-sm font-bold text-slate-900">{{ $initialInsightStory['author'] }}</span>
                   <p id="case-story-role" class="text-xs text-[#656F80] mt-0.5" style="white-space: pre-line;{{ empty($initialInsightStory['role']) ? ' display: none;' : '' }}">{{ $initialInsightStory['role'] ?? '' }}</p>
                 </div>
-                <img id="case-story-logo-img" src="{{ $initialInsightStory['logoImg'] }}" alt="{{ $initialInsightStory['author'] }}" class="h-8 max-w-[120px] object-contain" />
+                <img id="case-story-logo-img" src="{{ $initialInsightStory['logoImg'] ?? '' }}" alt="{{ $initialInsightStory['author'] ?? 'Client Logo' }}" class="h-8 max-w-[120px] object-contain" style="{{ empty($initialInsightStory['logoImg']) ? 'display: none;' : '' }}" />
               </div>
             </div>
 
@@ -484,6 +485,7 @@
     @endif
   </div>
 </section>
+@endif
 
 <!-- ========================================================================= -->
 <!-- 8. CONTACT FORM SECTION (Form Studio + t() Heading & Subtitle)            -->

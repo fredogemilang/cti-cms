@@ -431,13 +431,26 @@ onReady(() => {
               caseRole.style.display = 'none';
             }
           }
-          if (caseLogoImg && story.logoImg) {
-            caseLogoImg.src = story.logoImg;
-            caseLogoImg.alt = story.author || 'Client Logo';
+          if (caseLogoImg) {
+            if (story.logoImg) {
+              caseLogoImg.src = story.logoImg;
+              caseLogoImg.alt = story.author || 'Client Logo';
+              caseLogoImg.style.display = '';
+            } else {
+              caseLogoImg.removeAttribute('src');
+              caseLogoImg.style.display = 'none';
+            }
           }
-          if (caseImg && story.image) {
-            caseImg.src = story.image;
-            caseImg.alt = story.author || 'Client Case Study';
+          if (caseImg) {
+            const caseImgWrap = caseImg.parentElement;
+            if (story.image) {
+              caseImg.src = story.image;
+              caseImg.alt = story.author || 'Client Case Study';
+              if (caseImgWrap) caseImgWrap.style.display = '';
+            } else {
+              caseImg.removeAttribute('src');
+              if (caseImgWrap) caseImgWrap.style.display = 'none';
+            }
           }
 
           updatePaginationControls(list, safeIdx);

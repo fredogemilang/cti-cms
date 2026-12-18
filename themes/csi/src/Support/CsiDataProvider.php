@@ -17,11 +17,14 @@ class CsiDataProvider
      */
     public static function homeViewData(): array
     {
+        $insightData = static::clientInsightData();
+
         return [
             'clientLogos' => static::clientLogos(),
             'solutionsList' => static::solutionsList(),
             'allianceCategories' => static::allianceCategories(),
-            'insightCategories' => static::insightCategories(),
+            'insightCategories' => $insightData['categories'],
+            'insightCategoryLabels' => $insightData['labels'],
             'contactForm' => function_exists('get_assigned_form') ? get_assigned_form('contact_form') : null,
             'contactSideImage' => static::findMediaByTitlePrefix('contact-side-image'),
         ];
@@ -357,11 +360,81 @@ class CsiDataProvider
     }
 
     /**
-     * Real Insights fallback case studies (uses MediaService-imported images with responsive srcset).
+     * Query Client Insights (`client_insight` CPT) grouped by industry tab, with static fallback if CPT is not yet seeded.
+     *
+     * @return array{categories: array<string, array<int, array<string, string>>>, labels: array<string, string>}
+     */
+    public static function clientInsightData(): array
+    {
+        $cpt = CustomPostType::whereIn('slug', ['client_insight', 'client-insight', 'client_insights', 'client-insights'])
+            ->where('is_active', true)
+            ->first();
+
+        if ($cpt) {
+            $entries = CptEntry::published()
+                ->where('post_type_id', $cpt->id)
+                ->orderBy('menu_order')
+                ->orderBy('id')
+                ->get();
+
+            $categories = [];
+            $labels = [];
+
+            foreach ($entries as $entry) {
+                $rawMeta = is_array($entry->meta) ? $entry->meta : [];
+                $defaultIndustry = trim((string) ($rawMeta['industry_category'] ?? '')) ?: 'General';
+                $catKey = \Illuminate\Support\Str::slug($defaultIndustry) ?: 'general';
+                $localizedIndustry = trim((string) $entry->getMeta('industry_category', $defaultIndustry)) ?: $defaultIndustry;
+
+                $labels[$catKey] ??= $localizedIndustry;
+
+                $caseImagePath = (string) ($entry->getMeta('case_image') ?: $entry->featured_image ?: '');
+                $logoPath = (string) ($entry->getMeta('client_logo') ?: '');
+
+                $categories[$catKey][] = [
+                    'title' => (string) ($entry->getTranslation('title') ?? $entry->title),
+                    'quote' => (string) $entry->getMeta('quote', ''),
+                    'author' => (string) $entry->getMeta('author_name', ''),
+                    'role' => (string) $entry->getMeta('author_role', ''),
+                    'logoImg' => $logoPath !== '' ? resolve_block_asset($logoPath, 'sm') : '',
+                    'image' => $caseImagePath !== '' ? resolve_block_asset($caseImagePath, 'md') : '',
+                ];
+            }
+
+            return [
+                'categories' => $categories,
+                'labels' => $labels,
+            ];
+        }
+
+        $fallback = static::staticFallbackInsights();
+        $fallbackLabels = [];
+        foreach (array_keys($fallback) as $key) {
+            $fallbackLabels[$key] = ucwords(str_replace('-', ' ', $key));
+        }
+
+        return [
+            'categories' => $fallback,
+            'labels' => $fallbackLabels,
+        ];
+    }
+
+    /**
+     * Backward-compatible accessor for grouped Real Insights categories.
      *
      * @return array<string, array<int, array<string, string>>>
      */
     public static function insightCategories(): array
+    {
+        return static::clientInsightData()['categories'];
+    }
+
+    /**
+     * Real Insights fallback case studies when `client_insight` CPT has not been seeded yet.
+     *
+     * @return array<string, array<int, array<string, string>>>
+     */
+    protected static function staticFallbackInsights(): array
     {
         $isId = app()->getLocale() === 'id';
 
