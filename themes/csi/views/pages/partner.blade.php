@@ -287,12 +287,18 @@
 </div>
 
 <!-- ========================================================================= -->
-<!-- 3. START GROWING WITH US SECTION (6 Cards: 3 + 3 Grid, or Flex Centered)  -->
+<!-- 3. START GROWING WITH US SECTION (5 Cards: 1 Row, 6 Cards: 3x2, or Flex)  -->
 <!-- ========================================================================= -->
 @if(!empty($growCards))
 @php
   $growCount = count($growCards);
-  $useThreeColGrowGrid = $growCount > 0 && $growCount <= 6 && $growCount !== 4 && $growCount !== 5;
+  $useGridGrowCard = $growCount > 0 && $growCount <= 6;
+  $growGridClass = match (true) {
+      $growCount === 5 => 'w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch',
+      $growCount === 4 => 'w-full max-w-[1040px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch',
+      $useGridGrowCard => 'w-full max-w-[920px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch',
+      default => 'w-full max-w-[1040px] flex flex-wrap justify-center items-stretch gap-[16px]',
+  };
 @endphp
 <section id="partner-grow" class="py-[60px] bg-[#F7FAFF] relative overflow-hidden">
   <!-- Decorative Halftone & Loops -->
@@ -311,8 +317,8 @@
       @endif
     </div>
 
-    <!-- 3 + 3 Centered Card Grid (6 cards) or Flex-Wrap Fallback -->
-    <div class="w-full {{ $useThreeColGrowGrid ? 'max-w-[920px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch' : 'max-w-[1040px] flex flex-wrap justify-center items-stretch gap-[16px]' }}">
+    <!-- Responsive Partner Support Pillars Card Grid -->
+    <div class="{{ $growGridClass }}">
       @foreach($growCards as $idx => $gCard)
         @php
           $barColor = !empty($gCard['accent_color']) ? $gCard['accent_color'] : ($idx % 2 === 0 ? '#04B1C7' : '#ED7F22');
@@ -320,8 +326,8 @@
           $iconBg = $isOrange ? 'bg-[#ED7F22]/10' : 'bg-[#04B1C7]/10';
           $hoverShadow = $isOrange ? 'hover:shadow-[0_16px_36px_rgba(237,127,34,0.16)]' : 'hover:shadow-[0_16px_36px_rgba(4,177,199,0.16)]';
         @endphp
-        <div class="partner-grow-card {{ $useThreeColGrowGrid ? 'w-full' : 'w-full sm:w-[240px]' }} rounded-[20px] p-[10px] bg-black/[0.02] border border-white shadow-[0_12px_28px_rgba(188,196,215,0.22)] {{ $hoverShadow }} hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex flex-col group">
-          <div class="w-full flex-1 rounded-[10px] px-4 pt-6 pb-8 bg-gradient-to-b from-white from-[46%] to-[#F0F5FF] relative overflow-hidden flex flex-col justify-between items-center text-center">
+        <div class="partner-grow-card {{ $useGridGrowCard ? 'w-full' : 'w-full sm:w-[240px]' }} rounded-[20px] p-[10px] bg-black/[0.02] border border-white shadow-[0_12px_28px_rgba(188,196,215,0.22)] {{ $hoverShadow }} hover:-translate-y-1 transition-[box-shadow,translate] duration-300 flex flex-col group">
+          <div class="w-full flex-1 rounded-[10px] {{ $growCount === 5 ? 'px-3' : 'px-4' }} pt-6 pb-8 bg-gradient-to-b from-white from-[46%] to-[#F0F5FF] relative overflow-hidden flex flex-col justify-between items-center text-center">
             <div class="absolute top-0 inset-x-0 h-[7px]" style="background-color: {{ $barColor }};"></div>
 
             <div class="relative z-10 w-full">
