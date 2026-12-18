@@ -252,20 +252,39 @@ class SeoRenderer
                 $u = function_exists('current_page_localized_url') ? current_page_localized_url($loc) : url('/'.$loc);
                 $hreflangs[$loc] = $u ? trailing_slash_url($u) : $u;
             }
-            $xd = function_exists('current_page_localized_url') ? current_page_localized_url($defaultLocale) : url('/');
-            $hreflangs['x-default'] = $xd ? trailing_slash_url($xd) : $xd;
+            $filteredNoEntity = array_filter($hreflangs);
+            if (count(array_unique($filteredNoEntity)) <= 1) {
+                return [];
+            }
+            $xd = $filteredNoEntity[$defaultLocale] ?? (reset($filteredNoEntity) ?: url('/'));
+            $filteredNoEntity['x-default'] = $xd ? trailing_slash_url($xd) : $xd;
 
-            return array_filter($hreflangs);
+            return array_filter($filteredNoEntity);
         }
 
         if (method_exists($entity, 'getUrl')) {
+            $isPostsActive = function_exists('is_plugin_active')
+                && is_plugin_active('posts')
+                && class_exists(\Plugins\Posts\Models\Post::class)
+                && class_exists(\Plugins\Posts\Models\Setting::class);
+
             foreach ($availableLocales as $loc) {
+                if ($entity instanceof \App\Models\Page && $isPostsActive && method_exists(\Plugins\Posts\Models\Post::class, 'hasPublishedLocale')) {
+                    $archiveSlug = \Plugins\Posts\Models\Setting::getArchiveSlug($loc);
+                    $pageLocSlug = method_exists($entity, 'getTranslation')
+                        ? ($entity->getTranslation('slug', $loc, fallback: false) ?: $entity->slug)
+                        : $entity->slug;
+                    if (($entity->slug === $archiveSlug || $pageLocSlug === $archiveSlug) && ! \Plugins\Posts\Models\Post::hasPublishedLocale($loc)) {
+                        continue;
+                    }
+                }
+
                 if (! method_exists($entity, 'hasTranslationForLocale') || $entity->hasTranslationForLocale($loc)) {
                     $u = $entity->getUrl($loc);
                     $hreflangs[$loc] = $u ? trailing_slash_url($u) : $u;
                 }
             }
-            $xd = $entity->getUrl($defaultLocale);
+            $xd = $hreflangs[$defaultLocale] ?? (reset($hreflangs) ?: $entity->getUrl($defaultLocale));
             $hreflangs['x-default'] = $xd ? trailing_slash_url($xd) : $xd;
         } elseif (method_exists($entity, 'getArchiveUrl')) {
             foreach ($availableLocales as $loc) {

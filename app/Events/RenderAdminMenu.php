@@ -20,7 +20,7 @@ class RenderAdminMenu
     /**
      * Add a menu item to the sidebar.
      *
-     * @param  array  $item  Menu item with keys: title, route, icon, permission, children, badge
+     * @param  array  $item  Menu item with keys: title, route, icon, permission, section ('MAIN'|'CONTENT'|'SITE & TOOLS'|'SYSTEM'), order, children, badge
      * @param  string|null  $after  Insert after this menu item's route name (null = append to end)
      */
     public function addMenuItem(array $item, ?string $after = null): self

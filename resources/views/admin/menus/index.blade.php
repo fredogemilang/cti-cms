@@ -67,27 +67,46 @@
     <x-admin.ui.card padding="p-6">
         <div class="space-y-4" id="sortable-menu-list">
             @php
-                $currentSection = null;
+                use App\Services\AdminMenuBuilder;
+
+                $sectionDotColors = [
+                    AdminMenuBuilder::SECTION_MAIN => 'bg-amber-500',
+                    AdminMenuBuilder::SECTION_CONTENT => 'bg-emerald-500',
+                    AdminMenuBuilder::SECTION_SITE_TOOLS => 'bg-cyan-500',
+                    AdminMenuBuilder::SECTION_SYSTEM => 'bg-blue-500',
+                ];
+
+                $groupedMenus = [];
+                foreach (AdminMenuBuilder::SECTIONS as $secName) {
+                    $groupedMenus[$secName] = [];
+                }
+                foreach ($menus as $item) {
+                    $isCptItem = ($item['source'] ?? '') === 'cpt';
+                    $isPluginItem = ($item['source'] ?? '') === 'plugin' || str_starts_with($item['key'] ?? '', 'plugin:');
+                    $fallbackSec = ($isCptItem || $isPluginItem) ? AdminMenuBuilder::SECTION_CONTENT : AdminMenuBuilder::SECTION_SYSTEM;
+                    $resolvedSec = AdminMenuBuilder::normalizeSection($item['section'] ?? null, $fallbackSec);
+                    $groupedMenus[$resolvedSec][] = $item;
+                }
+                $runningIndex = 0;
             @endphp
 
-            @forelse($menus as $index => $item)
-            @php
-                $isCore = ($item['source'] ?? 'core') === 'core';
-                $isCpt = ($item['source'] ?? '') === 'cpt';
-                $isPlugin = str_starts_with($item['source'] ?? '', 'plugin:');
-                $section = $item['section'] ?? ($isCpt ? 'CONTENT' : ($isPlugin ? 'PLUGINS' : 'SYSTEM'));
-            @endphp
+            @if(empty($menus))
+                <div class="p-12 text-center text-gray-500 font-medium">No menu items available to order.</div>
+            @else
+                @foreach($groupedMenus as $section => $sectionItems)
+                    <div class="section-header pt-4 pb-2 border-b border-gray-200 dark:border-gray-800 flex items-center gap-2 select-none" data-section="{{ $section }}">
+                        <span class="w-2 h-2 rounded-full {{ $sectionDotColors[$section] ?? 'bg-blue-500' }}"></span>
+                        <span class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                            {{ $section }}
+                        </span>
+                    </div>
 
-            <!-- Section Header Banner (if section changes) -->
-            @if($section !== $currentSection)
-                @php $currentSection = $section; @endphp
-                <div class="section-header pt-4 pb-2 border-b border-gray-200 dark:border-gray-800 flex items-center gap-2 select-none" data-section="{{ $section }}">
-                    <span class="w-2 h-2 rounded-full {{ $section === 'MAIN' ? 'bg-amber-500' : ($section === 'CONTENT' ? 'bg-emerald-500' : ($section === 'PLUGINS' ? 'bg-purple-500' : 'bg-blue-500')) }}"></span>
-                    <span class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                        {{ $section }}
-                    </span>
-                </div>
-            @endif
+                    @foreach($sectionItems as $item)
+                        @php
+                            $runningIndex++;
+                            $isCpt = ($item['source'] ?? '') === 'cpt';
+                            $isPlugin = ($item['source'] ?? '') === 'plugin' || str_starts_with($item['key'] ?? '', 'plugin:');
+                        @endphp
 
             <!-- Item Card -->
             <div 
@@ -103,7 +122,7 @@
 
                     <!-- Position Number Badge -->
                     <span class="pos-badge text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-[#272B30] text-gray-500 dark:text-gray-400 shrink-0">
-                        #{{ $index + 1 }}
+                        #{{ $runningIndex }}
                     </span>
 
                     <!-- Icon Container (Color-Coded) -->
@@ -161,9 +180,9 @@
                 </div>
 
             </div>
-            @empty
-            <div class="p-12 text-center text-gray-500 font-medium">No menu items available to order.</div>
-            @endforelse
+                    @endforeach
+                @endforeach
+            @endif
         </div>
     </x-admin.ui.card>
 
