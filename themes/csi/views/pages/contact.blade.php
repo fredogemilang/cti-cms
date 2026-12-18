@@ -31,15 +31,19 @@
                 'maps_url' => 'https://www.google.com/maps/search/?api=1&query=Centennial+Tower+Jakarta+Jl.+Jend.+Gatot+Subroto+Kav.+24-25',
             ],
             [
-                'name' => 'Surabaya Office',
-                'floor' => 'Graha SA Lantai 8, Suite 801',
-                'address' => 'Jl. Raya Gubeng No. 19-21, Surabaya - Indonesia',
-                'phone' => 'P: +6231 501 8978',
-                'embed_url' => 'https://maps.google.com/maps?q=Graha+SA+Jl.+Raya+Gubeng+No.+19-21+Surabaya&t=&z=16&ie=UTF8&iwloc=&output=embed',
-                'maps_url' => 'https://www.google.com/maps/search/?api=1&query=Graha+SA+Jl.+Raya+Gubeng+No.+19-21+Surabaya',
+                'name' => 'Surabaya Representative',
+                'floor' => 'Serving Surabaya & East Java',
+                'address' => 'Regional Representative',
+                'phone' => 'P: +6231 5018978',
+                'embed_url' => '',
+                'maps_url' => '',
             ],
         ];
     }
+
+    $primaryMapOffice = collect($officesList)->first(fn ($item) => ! empty($item['embed_url'])) ?? ($officesList[0] ?? null);
+    $primaryMapEmbedUrl = (string) ($primaryMapOffice['embed_url'] ?? '');
+    $primaryMapTitle = (string) ($primaryMapOffice['name'] ?? 'Jakarta Office');
 
     $contactHighlights = array_values(array_filter(
         $page->repeaterBlock('contact_highlights', []),
@@ -117,18 +121,10 @@
 </section>
 
 <!-- ========================================================================= -->
-<!-- 2. PT CONVERION OFFICES & INTERACTIVE GOOGLE MAPS (Figma 722:5702)        -->
+<!-- 2. PT CONVERION OFFICES & GOOGLE MAPS (Figma 722:5702)                    -->
 <!-- ========================================================================= -->
 <section id="contact-offices"
-         class="relative bg-white overflow-x-clip py-[48px] sm:py-[60px]"
-         x-data="{
-            activeOffice: 0,
-            offices: {{ \Illuminate\Support\Js::from($officesList) }},
-            get currentEmbedUrl() {
-              const item = this.offices[this.activeOffice] || this.offices[0];
-              return item && item.embed_url ? item.embed_url : '';
-            }
-         }">
+         class="relative bg-white overflow-x-clip py-[48px] sm:py-[60px]">
   <!-- Decorative Arc Lines matching Figma 722:5635 / 722:5662 -->
   <img src="{{ theme_asset('images/contact/arc-right.svg') }}" alt="" class="hidden md:block pointer-events-none select-none absolute -right-[50px] top-[15px] w-[140px] h-[619px] z-0" />
   <img src="{{ theme_asset('images/contact/arc-left.svg') }}" alt="" class="hidden md:block pointer-events-none select-none absolute -left-[64px] top-[35px] w-[136px] h-[604px] rotate-180 z-0" />
@@ -141,29 +137,24 @@
         </h2>
       @endif
 
-      <!-- Interactive Google Maps Iframe -->
-      <div class="w-full h-[300px] sm:h-[355px] rounded-[5px] overflow-hidden bg-[#F0F5FF] relative">
-        <template x-if="currentEmbedUrl">
+      <!-- Google Maps Iframe (Jakarta Main Office) -->
+      @if(!empty($primaryMapEmbedUrl))
+        <div class="w-full h-[300px] sm:h-[355px] rounded-[5px] overflow-hidden bg-[#F0F5FF] relative">
           <iframe
-            :src="currentEmbedUrl"
-            :title="(offices[activeOffice] && offices[activeOffice].name) ? offices[activeOffice].name : 'Office Map'"
+            src="{{ $primaryMapEmbedUrl }}"
+            title="{{ $primaryMapTitle }}"
             class="w-full h-full border-0"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
             allowfullscreen></iframe>
-        </template>
-      </div>
+        </div>
+      @endif
 
-      <!-- Office Address Cards -->
+      <!-- Office Address Cards (Static / Non-Clickable) -->
       @if(count($officesList) > 0)
         <div class="grid grid-cols-1 {{ count($officesList) > 1 ? 'md:grid-cols-2' : '' }} gap-[10px] w-full">
-          @foreach($officesList as $idx => $office)
-            <div @click="activeOffice = {{ $idx }}"
-                 role="button"
-                 tabindex="0"
-                 @keydown.enter="activeOffice = {{ $idx }}"
-                 @keydown.space.prevent="activeOffice = {{ $idx }}"
-                 class="bg-[#F0F5FF] hover:bg-[#E8F0FE] rounded-[10px] px-[21px] py-[18px] flex gap-[15px] items-start cursor-pointer transition-colors text-left">
+          @foreach($officesList as $office)
+            <div class="bg-[#F0F5FF] rounded-[10px] px-[21px] py-[18px] flex gap-[15px] items-start text-left">
               <!-- Figma 32x32 White Pin Badge (772:7294) -->
               <div class="w-[32px] h-[32px] bg-white rounded-[5px] shrink-0 relative overflow-hidden flex items-center justify-center" aria-hidden="true">
                 <img src="{{ theme_asset('images/contact/pin-base.svg') }}" alt="" class="absolute bottom-[3.96px] left-1/2 -translate-x-1/2 w-[12.24px] h-[3.39px]" />
