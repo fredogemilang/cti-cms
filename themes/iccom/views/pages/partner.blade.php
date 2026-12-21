@@ -25,83 +25,26 @@
         <div class="container">
             <div class="card shadow-lg border-0 rounded-4 overflow-hidden mx-auto" style="max-width: 800px;" data-aos="fade-up">
                 <div class="card-header bg-primary text-white p-4 text-center">
-                    <h3 class="fw-bold mb-0">Partnership Inquiry</h3>
+                    <h3 class="fw-bold mb-0">{{ $page->getBlockValue('form_title', 'Partnership Inquiry') }}</h3>
+                    @if ($page->getBlockValue('form_description'))
+                        <p class="mb-0 mt-1 small opacity-75">{!! nl2br(e($page->getBlockValue('form_description'))) !!}</p>
+                    @endif
                 </div>
                 <div class="card-body p-5">
+                    @php
+                        $partnerForm = function_exists('get_assigned_form') ? get_assigned_form('partner_form') : null;
+                    @endphp
 
-                    @if (session('partner_success'))
-                        <div class="alert alert-success text-center mb-4">
-                            <i class="material-icons align-middle me-1">check_circle</i>
-                            {{ session('partner_success') }}
+                    @if ($partnerForm)
+                        @include('iccom::partials.bootstrap-form', [
+                            'form' => $partnerForm,
+                            'variant' => 'boxed',
+                        ])
+                    @else
+                        <div class="alert alert-warning mb-0">
+                            Partnership inquiry form is not assigned yet. Please configure it in Admin → Forms → Theme Slots.
                         </div>
                     @endif
-
-                    <form action="{{ route('partner.store') }}" method="POST" novalidate>
-                        @csrf
-                        <div class="row g-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Company / Organization Name <span class="text-danger">*</span></label>
-                                <input type="text" name="company_name" class="form-control @error('company_name') is-invalid @enderror"
-                                    placeholder="Your Company Name" value="{{ old('company_name') }}" required>
-                                @error('company_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Website</label>
-                                <input type="url" name="website" class="form-control @error('website') is-invalid @enderror"
-                                    placeholder="https://" value="{{ old('website') }}">
-                                @error('website')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Contact Person Name <span class="text-danger">*</span></label>
-                                <input type="text" name="contact_name" class="form-control @error('contact_name') is-invalid @enderror"
-                                    placeholder="Full Name" value="{{ old('contact_name') }}" required>
-                                @error('contact_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
-                                <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
-                                    placeholder="email@company.com" value="{{ old('email') }}" required>
-                                @error('email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label fw-bold">Partnership Type <span class="text-danger">*</span></label>
-                                <select name="partnership_type" class="form-select @error('partnership_type') is-invalid @enderror" required>
-                                    <option value="" disabled {{ old('partnership_type') ? '' : 'selected' }}>Choose partnership type...</option>
-                                    <option value="corporate" {{ old('partnership_type') == 'corporate' ? 'selected' : '' }}>Corporate Partner (Sponsorship)</option>
-                                    <option value="university" {{ old('partnership_type') == 'university' ? 'selected' : '' }}>University Partner (Education)</option>
-                                    <option value="community" {{ old('partnership_type') == 'community' ? 'selected' : '' }}>Community Partner (Collaboration)</option>
-                                    <option value="media" {{ old('partnership_type') == 'media' ? 'selected' : '' }}>Media Partner</option>
-                                    <option value="other" {{ old('partnership_type') == 'other' ? 'selected' : '' }}>Other</option>
-                                </select>
-                                @error('partnership_type')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label fw-bold">Message / Proposal Summary <span class="text-danger">*</span></label>
-                                <textarea name="message" class="form-control @error('message') is-invalid @enderror" rows="5"
-                                    placeholder="Tell us how you'd like to partner with us..." required>{{ old('message') }}</textarea>
-                                @error('message')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 text-center mt-4">
-                                <button type="submit" class="btn btn-warning btn-cta text-white rounded-pill px-5 py-3 fw-bold shadow">Submit Inquiry</button>
-                            </div>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>

@@ -251,270 +251,26 @@
     <section class="membership-section py-5 text-white position-relative" id="membership-form">
         <div class="container py-5 position-relative" style="z-index: 2;">
             <div class="text-center mb-5" data-aos="fade-down">
-                <h2 class="fw-bold">Join iCCom Membership</h2>
-                <p class="mb-2 text-white-50">Sign up for free and take part in social and educational activities
-                    designed with you in mind. Discover new insights at
-                    our events, learn from member-written articles, and connect with people who share the same passion
-                    for cloud.</p>
-                <h4 class="fw-bold">Let's #UnitedatCloud</h4>
-            </div>            <style>
-                .form-control-flushed.is-invalid,
-                .form-select.is-invalid {
-                    border-bottom-color: #EF4444 !important;
-                }
-            </style>
+                <h2 class="fw-bold">{{ $page->getBlockValue('membership_form_title', 'Join iCCom Membership') }}</h2>
+                <p class="mb-2 text-white-50">{!! nl2br(e($page->getBlockValue('membership_form_description', 'Sign up for free and take part in social and educational activities designed with you in mind. Discover new insights at our events, learn from member-written articles, and connect with people who share the same passion for cloud.'))) !!}</p>
+                <h4 class="fw-bold">{{ $page->getBlockValue('membership_form_tagline', "Let's #UnitedatCloud") }}</h4>
+            </div>
 
             <div class="card p-4 p-md-5 rounded-4 border-0 text-dark mx-auto shadow-lg" style="max-width: 1000px;" data-aos="fade-up" data-aos-delay="100">
-                @if ($errors->any())
-                    <div class="alert alert-danger mb-4">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                @php
+                    $membershipForm = function_exists('get_assigned_form') ? get_assigned_form('membership_form') : null;
+                @endphp
+
+                @if ($membershipForm)
+                    @include('iccom::partials.bootstrap-form', [
+                        'form' => $membershipForm,
+                        'variant' => 'flushed',
+                    ])
+                @else
+                    <div class="alert alert-warning mb-0">
+                        Membership form is not assigned yet. Please configure it in Admin → Forms → Theme Slots.
                     </div>
                 @endif
-
-                @if (session('success'))
-                    <div class="alert alert-success mb-4">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
-                <form
-                    action="{{ route('membership.store') }}"
-                    method="POST"
-                    x-data="{
-                        errors: {},
-                        validate() {
-                            this.errors = {};
-                            let isValid = true;
-                            
-                            // Name validation
-                            let nameVal = this.$el.querySelector('[name=name]')?.value || '';
-                            if (!nameVal.trim()) {
-                                this.errors.name = 'Name is required.';
-                                isValid = false;
-                            }
-                            
-                            // Email validation
-                            let emailVal = this.$el.querySelector('[name=email]')?.value || '';
-                            if (!emailVal.trim()) {
-                                this.errors.email = 'E-mail is required.';
-                                isValid = false;
-                            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-                                this.errors.email = 'Please enter a valid e-mail address.';
-                                isValid = false;
-                            }
-
-                            // Phone validation
-                            let phoneVal = this.$el.querySelector('[name=phone]')?.value || '';
-                            if (!phoneVal.trim()) {
-                                this.errors.phone = 'Phone Number is required.';
-                                isValid = false;
-                            } else {
-                                let cleanPhone = phoneVal.replace(/\D/g, '');
-                                if (cleanPhone.length < 9 || cleanPhone.length > 13) {
-                                    this.errors.phone = 'Phone Number must be between 9 and 13 digits.';
-                                    isValid = false;
-                                }
-                            }
-
-                            // Job Level validation
-                            let jobLevelVal = this.$el.querySelector('[name=job_level]')?.value || '';
-                            if (!jobLevelVal) {
-                                this.errors.job_level = 'Job Level is required.';
-                                isValid = false;
-                            }
-
-                            // Job Title validation
-                            let jobTitleVal = this.$el.querySelector('[name=job_title]')?.value || '';
-                            if (!jobTitleVal.trim()) {
-                                this.errors.job_title = 'Job Title is required.';
-                                isValid = false;
-                            }
-
-                            // Domicile validation
-                            let domicileVal = this.$el.querySelector('[name=domicile]')?.value || '';
-                            if (!domicileVal) {
-                                this.errors.domicile = 'Domicile is required.';
-                                isValid = false;
-                            } else if (domicileVal === 'Other') {
-                                let domicileOtherVal = this.$el.querySelector('[name=domicile_other]')?.value || '';
-                                if (!domicileOtherVal.trim()) {
-                                    this.errors.domicile = 'Please specify your domicile.';
-                                    isValid = false;
-                                }
-                            }
-
-                            // Institution validation
-                            let institutionVal = this.$el.querySelector('[name=institution]')?.value || '';
-                            if (!institutionVal.trim()) {
-                                this.errors.institution = 'Institution/Company is required.';
-                                isValid = false;
-                            }
-
-                            // Industry validation
-                            let industryVal = this.$el.querySelector('[name=industry]')?.value || '';
-                            if (!industryVal) {
-                                this.errors.industry = 'Industry is required.';
-                                isValid = false;
-                            }
-
-                            // LinkedIn validation
-                            let linkedinVal = this.$el.querySelector('[name=linkedin]')?.value || '';
-                            if (linkedinVal.trim() && !/^(https?:\/\/)?(www\.)?linkedin\.com\/.*$/i.test(linkedinVal)) {
-                                this.errors.linkedin = 'LinkedIn account must be a valid LinkedIn URL.';
-                                isValid = false;
-                            }
-                            
-                            return isValid;
-                        },
-                        clearError(name) {
-                            if (this.errors[name]) {
-                                delete this.errors[name];
-                            }
-                        }
-                    }"
-                    @submit="if (!validate()) { $event.preventDefault(); $event.stopPropagation(); return false; }"
-                    @input="clearError($event.target.name)"
-                    @change="clearError($event.target.name)"
-                    novalidate
-                >
-                    @csrf
-
-                    <div class="row g-4">
-                        <!-- Row 1 -->
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Name: <span class="text-danger">*</span></label>
-                            <input type="text" name="name"
-                                class="form-control form-control-flushed @error('name') is-invalid @enderror"
-                                :class="errors.name ? 'is-invalid' : ''"
-                                placeholder="Name" value="{{ old('name') }}" required>
-                            <template x-if="errors.name">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.name"></div>
-                            </template>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Job Level: <span class="text-danger">*</span></label>
-                            <select name="job_level" class="form-select form-control-flushed @error('job_level') is-invalid @enderror"
-                                :class="errors.job_level ? 'is-invalid' : ''" required>
-                                <option value="">Select Job Level</option>
-                                <option value="Entry Level" {{ old('job_level') == 'Entry Level' ? 'selected' : '' }}>Entry Level</option>
-                                <option value="Mid Level" {{ old('job_level') == 'Mid Level' ? 'selected' : '' }}>Mid Level</option>
-                                <option value="Senior Level" {{ old('job_level') == 'Senior Level' ? 'selected' : '' }}>Senior Level</option>
-                                <option value="Manager" {{ old('job_level') == 'Manager' ? 'selected' : '' }}>Manager</option>
-                                <option value="Director" {{ old('job_level') == 'Director' ? 'selected' : '' }}>Director</option>
-                                <option value="C-Level" {{ old('job_level') == 'C-Level' ? 'selected' : '' }}>C-Level</option>
-                            </select>
-                            <template x-if="errors.job_level">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.job_level"></div>
-                            </template>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Domicile: <span class="text-danger">*</span></label>
-                            @livewire('domicile-select', [
-                                'fieldName' => 'domicile',
-                                'oldValue' => old('domicile'),
-                                'oldOtherValue' => old('domicile_other'),
-                                'hasError' => $errors->has('domicile'),
-                                'errorMessage' => $errors->first('domicile')
-                            ])
-                        </div>
-
-                        <!-- Row 2 -->
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">E-mail: <span class="text-danger">*</span></label>
-                            <input type="email" name="email"
-                                class="form-control form-control-flushed @error('email') is-invalid @enderror"
-                                :class="errors.email ? 'is-invalid' : ''"
-                                placeholder="Email" value="{{ old('email') }}" required>
-                            <template x-if="errors.email">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.email"></div>
-                            </template>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Job Title: <span class="text-danger">*</span></label>
-                            <input type="text" name="job_title" class="form-control form-control-flushed @error('job_title') is-invalid @enderror"
-                                :class="errors.job_title ? 'is-invalid' : ''" placeholder="e.g. Software Engineer" value="{{ old('job_title') }}" required>
-                            <template x-if="errors.job_title">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.job_title"></div>
-                            </template>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Linkedin Account:</label>
-                            <input type="text" name="linkedin" class="form-control form-control-flushed"
-                                :class="errors.linkedin ? 'is-invalid' : ''"
-                                placeholder="linkedin.com/in/username" value="{{ old('linkedin') }}">
-                            <template x-if="errors.linkedin">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.linkedin"></div>
-                            </template>
-                        </div>
-
-                        <!-- Row 3 -->
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Phone Number: <span class="text-danger">*</span></label>
-                            <input type="text" name="phone" class="form-control form-control-flushed @error('phone') is-invalid @enderror"
-                                :class="errors.phone ? 'is-invalid' : ''" placeholder="08xxxxxxxxxx" value="{{ old('phone') }}" required>
-                            <template x-if="errors.phone">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.phone"></div>
-                            </template>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Institution/Company: <span class="text-danger">*</span></label>
-                            <input type="text" name="institution" class="form-control form-control-flushed @error('institution') is-invalid @enderror"
-                                :class="errors.institution ? 'is-invalid' : ''" placeholder="Institution/Company" value="{{ old('institution') }}" required>
-                            <template x-if="errors.institution">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.institution"></div>
-                            </template>
-                        </div>
-                        <div class="col-md-4">
-                            <!-- Empty Column -->
-                        </div>
-
-                        <!-- Row 4 -->
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Highest Education Level:</label>
-                            <select name="education_level" class="form-select form-control-flushed">
-                                <option value="">Select Education Level</option>
-                                <option value="SMA/SMK" {{ old('education_level') == 'SMA/SMK' ? 'selected' : '' }}>SMA/SMK</option>
-                                <option value="D3" {{ old('education_level') == 'D3' ? 'selected' : '' }}>D3</option>
-                                <option value="S1" {{ old('education_level') == 'S1' ? 'selected' : '' }}>S1</option>
-                                <option value="S2" {{ old('education_level') == 'S2' ? 'selected' : '' }}>S2</option>
-                                <option value="S3" {{ old('education_level') == 'S3' ? 'selected' : '' }}>S3</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold small">Industry: <span class="text-danger">*</span></label>
-                            <select name="industry" class="form-select form-control-flushed @error('industry') is-invalid @enderror"
-                                :class="errors.industry ? 'is-invalid' : ''" required>
-                                <option value="">Select Industry</option>
-                                <option value="Technology" {{ old('industry') == 'Technology' ? 'selected' : '' }}>Technology</option>
-                                <option value="Finance" {{ old('industry') == 'Finance' ? 'selected' : '' }}>Finance</option>
-                                <option value="Healthcare" {{ old('industry') == 'Healthcare' ? 'selected' : '' }}>Healthcare</option>
-                                <option value="Education" {{ old('industry') == 'Education' ? 'selected' : '' }}>Education</option>
-                                <option value="Government" {{ old('industry') == 'Government' ? 'selected' : '' }}>Government</option>
-                                <option value="Retail" {{ old('industry') == 'Retail' ? 'selected' : '' }}>Retail</option>
-                                <option value="Manufacturing" {{ old('industry') == 'Manufacturing' ? 'selected' : '' }}>Manufacturing</option>
-                                <option value="Consulting" {{ old('industry') == 'Consulting' ? 'selected' : '' }}>Consulting</option>
-                                <option value="Other" {{ old('industry') == 'Other' ? 'selected' : '' }}>Other</option>
-                            </select>
-                            <template x-if="errors.industry">
-                                <div class="text-danger small mt-1" style="font-size:0.75rem;" x-text="errors.industry"></div>
-                            </template>
-                        </div>
-                        <div class="col-md-4">
-                            <!-- Empty Column -->
-                        </div>
-
-                        <!-- Submit Button -->
-                        <div class="col-12 text-center mt-5">
-                            <button type="submit" class="btn btn-cta btn-warning text-white fw-bold rounded-pill px-5 py-2 shadow">
-                                Submit
-                            </button>
-                        </div>
-                    </div>
-                </form>
             </div>
         </div>
     </section>
@@ -556,7 +312,8 @@
                     
                     <div class="text-start">
                         @php
-                            $talentForm = \App\Models\Form::where('slug', 'talent-referral')->first();
+                            $talentForm = (function_exists('get_assigned_form') ? get_assigned_form('talent_referral_form') : null)
+                                ?? \App\Models\Form::where('slug', 'talent-referral')->where('is_active', true)->with('fields')->first();
                         @endphp
                         
                         @if($talentForm)

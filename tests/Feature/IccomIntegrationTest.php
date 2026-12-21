@@ -6,9 +6,13 @@ use App\Models\CptEntry;
 use App\Models\CustomPostType;
 use App\Models\CustomTaxonomy;
 use App\Models\Domicile;
+use App\Models\Form;
+use App\Models\FormEntry;
 use App\Models\Page;
+use App\Models\PageBlock;
 use App\Models\PartnershipInquiry;
 use App\Models\Plugin;
+use App\Models\Setting;
 use App\Models\TaxonomyTerm;
 use App\Models\Theme;
 use App\Models\User;
@@ -19,6 +23,7 @@ use App\Support\Action;
 use App\Support\Filter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Plugins\Membership\Models\Membership;
 use Tests\TestCase;
 
 class IccomIntegrationTest extends TestCase
@@ -222,5 +227,200 @@ class IccomIntegrationTest extends TestCase
         $this->assertMatchesRegularExpression("/partnerData\['university'\]\.push\(\{\s*name:\s*\"Binus University\"/", $html);
         $this->assertMatchesRegularExpression("/partnerData\['community'\]\.push\(\{\s*name:\s*\"Cloud Native ID\"/", $html);
         $this->assertDoesNotMatchRegularExpression("/partnerData\['corporate'\]\.push\(\{\s*name:\s*\"Binus University\"/", $html);
+    }
+
+    public function test_iccom_seed_forms_command_is_idempotent_and_renders_forms_with_gdpr_and_page_blocks(): void
+    {
+        $user = User::factory()->create();
+
+        $home = Page::create([
+            'title' => 'Home',
+            'slug' => 'home',
+            'template' => 'home',
+            'status' => 'published',
+            'published_at' => now(),
+            'author_id' => $user->id,
+        ]);
+        PageBlock::create([
+            'page_id' => $home->id,
+            'name' => 'membership_form_title',
+            'type' => 'text',
+            'value' => 'Become an iCCom Member',
+        ]);
+
+        $partner = Page::create([
+            'title' => 'Partner',
+            'slug' => 'partner',
+            'template' => 'partner',
+            'status' => 'published',
+            'published_at' => now(),
+            'author_id' => $user->id,
+        ]);
+        PageBlock::create([
+            'page_id' => $partner->id,
+            'name' => 'form_title',
+            'type' => 'text',
+            'value' => 'Collaborate With Us',
+        ]);
+
+        Form::create([
+            'name' => 'Talent Referral',
+            'slug' => 'talent-referral',
+            'is_active' => true,
+            'submit_button_text' => 'Submit',
+            'confirmations' => ['type' => 'message', 'message' => 'Thanks!'],
+            'spam_protection' => ['honeypot' => true, 'captcha_provider' => 'none'],
+        ]);
+
+        $this->activateIccomEnvironment();
+
+        $this->artisan('iccom:seed-forms')->assertExitCode(0);
+        $this->artisan('iccom:seed-forms')->assertExitCode(0);
+
+        $this->assertSame(1, Form::where('slug', 'join-membership')->count());
+        $this->assertSame(1, Form::where('slug', 'partnership-inquiry')->count());
+
+        $membershipForm = Form::with('fields')->where('slug', 'join-membership')->firstOrFail();
+        $partnerForm = Form::with('fields')->where('slug', 'partnership-inquiry')->firstOrFail();
+        $talentForm = Form::with('fields')->where('slug', 'talent-referral')->firstOrFail();
+
+        $this->assertNotNull($membershipForm->fields->firstWhere('type', 'gdpr'));
+        $this->assertNotNull($membershipForm->fields->firstWhere('type', 'domicile'));
+        $this->assertNotNull($partnerForm->fields->firstWhere('type', 'gdpr'));
+        $this->assertNotNull($talentForm->fields->firstWhere('type', 'gdpr'));
+
+        $assignments = Setting::get('theme_iccom_form_assignments', []);
+        $this->assertSame($membershipForm->id, $assignments['membership_form']);
+        $this->assertSame($partnerForm->id, $assignments['partner_form']);
+        $this->assertSame($talentForm->id, $assignments['talent_referral_form']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Become an iCCom Member')
+            ->assertSee('form-join-membership')
+            ->assertSee('gdpr_consent');
+
+        $membershipHtml = view('iccom::membership.register')->render();
+        $this->assertStringContainsString('Become an iCCom Member', $membershipHtml);
+        $this->assertStringContainsString('form-join-membership', $membershipHtml);
+        $this->assertStringContainsString('gdpr_consent', $membershipHtml);
+
+        $this->get('/partner')
+            ->assertOk()
+            ->assertSee('Collaborate With Us')
+            ->assertSee('form-partnership-inquiry')
+            ->assertSee('gdpr_consent');
+    }
+
+    public function test_join_membership_form_validates_gdpr_and_syncs_entry_to_membership(): void
+    {
+        $this->activateIccomEnvironment();
+        $this->artisan('iccom:seed-forms')->assertExitCode(0);
+
+        // Missing GDPR consent & "Other" domicile specification must fail without creating entries or members
+        $failed = $this->from('/membership')->post(route('forms.submit', 'join-membership'), [
+            'name' => 'Andi Pratama',
+            'email' => 'andi@example.com',
+            'phone' => '123',
+            'job_level' => 'Mid Level',
+            'job_title' => 'Cloud Engineer',
+            'domicile' => 'Other',
+            'domicile_other' => '',
+            'institution' => 'PT Awan Indonesia',
+            'industry' => 'Technology',
+            'linkedin' => 'https://notlinkedin.com/in/andi',
+        ]);
+
+        $failed->assertRedirect('/membership');
+        $failed->assertSessionHasErrors(['gdpr_consent', 'domicile', 'phone', 'linkedin']);
+        $this->assertSame(0, FormEntry::count());
+        $this->assertSame(0, Membership::count());
+
+        // Valid submission creates FormEntry AND User + Membership (pending) with resolved Other domicile
+        $passed = $this->from('/membership')->post(route('forms.submit', 'join-membership'), [
+            'name' => 'Andi Pratama',
+            'email' => 'andi@example.com',
+            'phone' => '081234567890',
+            'job_level' => 'Mid Level',
+            'job_title' => 'Cloud Engineer',
+            'domicile' => 'Other',
+            'domicile_other' => 'Singapore',
+            'institution' => 'PT Awan Indonesia',
+            'industry' => 'Technology',
+            'education_level' => 'S1',
+            'linkedin' => 'https://linkedin.com/in/andipratama',
+            'gdpr_consent' => '1',
+        ]);
+
+        $passed->assertRedirect('/membership');
+        $passed->assertSessionHas('success');
+
+        $this->assertSame(1, FormEntry::count());
+        $entry = FormEntry::firstOrFail();
+        $this->assertSame('Singapore', $entry->data['domicile']);
+        $this->assertArrayNotHasKey('spacer_row_3', $entry->data);
+        $this->assertArrayNotHasKey('spacer_row_4', $entry->data);
+
+        $memberUser = User::where('email', 'andi@example.com')->firstOrFail();
+        $membership = Membership::where('user_id', $memberUser->id)->firstOrFail();
+        $this->assertSame('pending', $membership->status);
+        $this->assertSame('Singapore', $membership->metadata['domicile']);
+        $this->assertSame($entry->id, $membership->metadata['form_entry_id']);
+
+        // Duplicate active member email is rejected
+        $duplicate = $this->from('/membership')->post(route('forms.submit', 'join-membership'), [
+            'name' => 'Andi Duplicate',
+            'email' => 'andi@example.com',
+            'phone' => '081234567890',
+            'job_level' => 'Senior Level',
+            'job_title' => 'Architect',
+            'domicile' => 'Jakarta',
+            'institution' => 'PT Awan Indonesia',
+            'industry' => 'Technology',
+            'gdpr_consent' => '1',
+        ]);
+
+        $duplicate->assertRedirect('/membership');
+        $duplicate->assertSessionHasErrors(['email']);
+        $this->assertSame(1, FormEntry::count());
+        $this->assertSame(1, Membership::count());
+    }
+
+    public function test_partnership_inquiry_form_requires_gdpr_and_saves_form_entry(): void
+    {
+        $this->activateIccomEnvironment();
+        $this->artisan('iccom:seed-forms')->assertExitCode(0);
+
+        $failed = $this->from('/partner')->post(route('forms.submit', 'partnership-inquiry'), [
+            'company_name' => 'PT Cloud Partner',
+            'website' => 'https://cloudpartner.id',
+            'contact_name' => 'Siti Aminah',
+            'email' => 'siti@cloudpartner.id',
+            'partnership_type' => 'corporate',
+            'message' => 'Sponsoring next cloud meetup.',
+        ]);
+
+        $failed->assertRedirect('/partner');
+        $failed->assertSessionHasErrors(['gdpr_consent']);
+        $this->assertSame(0, FormEntry::count());
+
+        $passed = $this->from('/partner')->post(route('forms.submit', 'partnership-inquiry'), [
+            'company_name' => 'PT Cloud Partner',
+            'website' => 'https://cloudpartner.id',
+            'contact_name' => 'Siti Aminah',
+            'email' => 'siti@cloudpartner.id',
+            'partnership_type' => 'corporate',
+            'message' => 'Sponsoring next cloud meetup.',
+            'gdpr_consent' => '1',
+        ]);
+
+        $passed->assertRedirect('/partner');
+        $passed->assertSessionHas('success');
+        $this->assertSame(1, FormEntry::count());
+
+        $entry = FormEntry::firstOrFail();
+        $this->assertSame('PT Cloud Partner', $entry->data['company_name']);
+        $this->assertSame('corporate', $entry->data['partnership_type']);
+        $this->assertSame('1', (string) $entry->data['gdpr_consent']);
     }
 }

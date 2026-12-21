@@ -11,8 +11,30 @@
         "events",
         "membership",
         "menus",
-        "widgets"
+        "widgets",
+        "forms"
     ],
+    "custom_field_types": {
+        "domicile": {
+            "label": "Domicile Selector",
+            "icon": "location_on",
+            "description": "Searchable Indonesian province and city selector with Other option"
+        }
+    },
+    "form_placeholders": {
+        "membership_form": {
+            "name": "Join Membership Form",
+            "description": "Rendered on Homepage (#membership-form) and /membership registration page"
+        },
+        "partner_form": {
+            "name": "Partnership Inquiry Form",
+            "description": "Rendered on /partner Partnership Inquiry page"
+        },
+        "talent_referral_form": {
+            "name": "Talent Referral Modal Form",
+            "description": "Rendered inside the Upload Your CV modal on Homepage"
+        }
+    },
     "page_templates": {
         "default": {
             "label": "Default",
@@ -38,7 +60,10 @@
                 {"name": "testimonal_title",          "type": "text",     "label": "Testimonials Title",       "default": "What Our Members Say"},
                 {"name": "talent_referral_title",     "type": "text",     "label": "CTA Title",                "default": "Join us for FREE!"},
                 {"name": "talent_referral_description","type": "textarea","label": "CTA Description",           "default": "Enjoy all of our exclusive community activities!"},
-                {"name": "our_partners_title",        "type": "text",     "label": "Partners Title",           "default": "Our Partners"}
+                {"name": "our_partners_title",        "type": "text",     "label": "Partners Title",           "default": "Our Partners"},
+                {"name": "membership_form_title",     "type": "text",     "label": "Membership Form Title",    "default": "Join iCCom Membership"},
+                {"name": "membership_form_description","type": "textarea","label": "Membership Form Description","default": "Sign up for free and take part in social and educational activities designed with you in mind. Discover new insights at our events, learn from member-written articles, and connect with people who share the same passion for cloud."},
+                {"name": "membership_form_tagline",   "type": "text",     "label": "Membership Form Tagline",  "default": "Let's #UnitedatCloud"}
             ]
         },
         "partner": {
@@ -47,7 +72,9 @@
             "blocks": [
                 {"name": "hero_title",       "type": "text",     "label": "Hero Title",       "default": "Partner with iCCom"},
                 {"name": "hero_description", "type": "textarea", "label": "Hero Description", "default": "Join forces with Indonesia's largest cloud community. Lets collaborate to nurture talent and drive innovation."},
-                {"name": "hero_image",       "type": "media",    "label": "Hero Image",       "default": ""}
+                {"name": "hero_image",       "type": "media",    "label": "Hero Image",       "default": ""},
+                {"name": "form_title",       "type": "text",     "label": "Form Card Title",  "default": "Partnership Inquiry"},
+                {"name": "form_description", "type": "textarea", "label": "Form Card Description", "default": ""}
             ]
         }
     }
