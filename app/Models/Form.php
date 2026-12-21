@@ -6,6 +6,7 @@ use App\Jobs\SendFormNotificationJob;
 use App\Services\CaptchaService;
 use App\Services\FormConditionalLogic;
 use App\Services\MediaService;
+use App\Support\Action;
 use App\Support\Filter;
 use App\Traits\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -237,6 +238,10 @@ class Form extends Model
         $conditionalLogic = new FormConditionalLogic;
 
         foreach ($this->fields as $field) {
+            if (in_array($field->type, ['section', 'divider', 'html'], true)) {
+                continue;
+            }
+
             $value = $data[$field->field_id] ?? null;
 
             // Check if field is visible based on conditional logic
@@ -275,6 +280,8 @@ class Form extends Model
                 $validatedData[$field->field_id] = $value;
             }
         }
+
+        $errors = Filter::apply('form.validate_submission', $errors, $this, $validatedData, $data);
 
         if (! empty($errors)) {
             return ['success' => false, 'errors' => $errors];
@@ -368,6 +375,8 @@ class Form extends Model
             $validatedData['_attribution'] = $attributionData;
         }
 
+        $validatedData = Filter::apply('form.submission_data', $validatedData, $this, $data);
+
         // Create entry
         $entry = $this->entries()->create([
             'data' => $validatedData,
@@ -379,6 +388,8 @@ class Form extends Model
         // Dispatch notifications onto the queue so the public POST returns quickly.
         // (With QUEUE_CONNECTION=sync this still runs inline.)
         SendFormNotificationJob::dispatch($this->id, $entry->id);
+
+        Action::run('form.submitted', $this, $entry, $validatedData, $data);
 
         return ['success' => true, 'entry' => $entry];
     }
