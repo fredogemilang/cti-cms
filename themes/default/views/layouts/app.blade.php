@@ -52,6 +52,8 @@
     {{-- Footer --}}
     @include($footerView)
 
+    <x-cookie-banner />
+
     @livewireScripts
 
     {{-- Sticky nav --}}

@@ -47,6 +47,8 @@ class PostsServiceProvider extends CmsPluginServiceProvider
             'permission' => 'posts.view',
             'is_active' => true,
             'source' => 'plugin:posts',
+            'section' => 'CONTENT',
+            'order' => 20,
             'children' => [
                 [
                     'title' => 'All Posts',

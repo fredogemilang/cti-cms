@@ -36,7 +36,7 @@ class ResponsiveImageService
         }
 
         $variants = (array) ($media->variants ?? []);
-        $diskUrl = fn ($p) => $p ? Storage::disk(config('media.disk', 'public'))->url($p) : null;
+        $diskUrl = fn (?string $p): ?string => $p ? $this->storageUrl($p) : null;
 
         $ext = strtolower(pathinfo($media->path, PATHINFO_EXTENSION));
         if ($media->mime_type === 'image/svg+xml' || $ext === 'svg') {
@@ -76,7 +76,8 @@ class ResponsiveImageService
         }
 
         $picked = $variants[$size] ?? null;
-        $src = $picked ? $diskUrl($picked['path']) : $diskUrl($media->path);
+        $pickedRel = $picked ? (! empty($picked['webp']) ? $picked['webp'] : ($picked['path'] ?? null)) : null;
+        $src = $pickedRel ? $diskUrl($pickedRel) : $diskUrl($media->webp_path ?: $media->path);
 
         return [
             'src' => $src,
@@ -96,6 +97,14 @@ class ResponsiveImageService
 
     protected function buildFromStringPath(string $originalUrl, string $cleanPath): array
     {
+        if (! preg_match('#^(https?://|/|data:)#i', $originalUrl) && function_exists('resolve_block_asset')) {
+            $resolved = resolve_block_asset($originalUrl);
+            if ($resolved !== '') {
+                $originalUrl = $resolved;
+                $cleanPath = ltrim((string) parse_url($resolved, PHP_URL_PATH), '/');
+            }
+        }
+
         $webpUrl = null;
         $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
 
@@ -111,12 +120,12 @@ class ResponsiveImageService
             } elseif (file_exists(base_path($cleanPath.'.webp'))) {
                 $webpUrl = asset($cleanPath.'.webp');
             } else {
-                $storageRelative = preg_replace('#^storage/#', '', $webpCandidate);
-                $disk = Storage::disk(config('media.disk', 'public'));
-                if ($disk->exists($storageRelative)) {
-                    $webpUrl = $disk->url($storageRelative);
-                } elseif ($disk->exists($storageRelative.'.webp')) {
-                    $webpUrl = $disk->url($storageRelative.'.webp');
+                $storageRelative = (string) preg_replace('#^storage/#', '', (string) $webpCandidate);
+                $disk = Storage::disk((string) config('media.disk', 'public'));
+                if ($storageRelative !== '' && $disk->exists($storageRelative)) {
+                    $webpUrl = $this->storageUrl($storageRelative);
+                } elseif ($storageRelative !== '' && $disk->exists($storageRelative.'.webp')) {
+                    $webpUrl = $this->storageUrl($storageRelative.'.webp');
                 }
             }
         } elseif ($ext === 'webp') {
@@ -156,6 +165,16 @@ class ResponsiveImageService
             'alt' => null,
             'focal' => ['x' => 0.5, 'y' => 0.5],
         ];
+    }
+
+    protected function storageUrl(string $path): string
+    {
+        $diskName = (string) config('media.disk', 'public');
+        if ($diskName === 'public' && config("filesystems.disks.{$diskName}.driver") === 'local') {
+            return asset('storage/'.ltrim($path, '/'));
+        }
+
+        return Storage::disk($diskName)->url($path);
     }
 
     protected function blank(): array

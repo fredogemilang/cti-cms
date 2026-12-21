@@ -27,7 +27,7 @@ class ContentSanitizerService
 
         // 3. Convert <span style="...font-style: italic..."> or <i> to <em>
         $clean = preg_replace_callback('/<span\s+[^>]*style=["\'][^"\']*font-style:\s*italic[^"\']*["\'][^>]*>(.*?)<\/span>/is', function ($matches) {
-            return '<em>'.$matches[2].'</em>';
+            return '<em>'.($matches[1] ?? '').'</em>';
         }, $clean) ?? $clean;
 
         $clean = preg_replace('/<i(\s[^>]*)?>(.*?)<\/i>/is', '<em>$2</em>', $clean) ?? $clean;

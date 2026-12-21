@@ -24,6 +24,84 @@ use App\Support\Filter;
  */
 class AdminMenuBuilder
 {
+    public const SECTION_MAIN = 'MAIN';
+
+    public const SECTION_CONTENT = 'CONTENT';
+
+    public const SECTION_SITE_TOOLS = 'SITE & TOOLS';
+
+    public const SECTION_SYSTEM = 'SYSTEM';
+
+    /**
+     * Canonical sidebar section sequence. Sections always render in this order
+     * and never repeat.
+     *
+     * @var array<int, string>
+     */
+    public const SECTIONS = [
+        self::SECTION_MAIN,
+        self::SECTION_CONTENT,
+        self::SECTION_SITE_TOOLS,
+        self::SECTION_SYSTEM,
+    ];
+
+    /**
+     * Normalize any raw or legacy section label into one of the 4 canonical sections.
+     * Legacy 'PLUGINS' values fall back to $fallback (e.g. 'CONTENT' or 'SITE & TOOLS').
+     */
+    public static function normalizeSection(?string $section, string $fallback = self::SECTION_CONTENT): string
+    {
+        $cleanFallback = in_array($fallback, self::SECTIONS, true) ? $fallback : self::SECTION_CONTENT;
+        if ($section === null) {
+            return $cleanFallback;
+        }
+
+        $normalized = strtoupper(trim(html_entity_decode($section, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return match ($normalized) {
+            'MAIN' => self::SECTION_MAIN,
+            'CONTENT' => self::SECTION_CONTENT,
+            'SITE & TOOLS', 'SITE_TOOLS', 'SITE', 'TOOLS', 'SITE & TOOL', 'MARKETING' => self::SECTION_SITE_TOOLS,
+            'SYSTEM' => self::SECTION_SYSTEM,
+            default => $cleanFallback,
+        };
+    }
+
+    /**
+     * Return canonical numeric sort rank (0..3) for a section header.
+     */
+    public static function sectionIndex(?string $section): int
+    {
+        $normalized = self::normalizeSection($section);
+        $idx = array_search($normalized, self::SECTIONS, true);
+
+        return $idx === false ? 1 : $idx;
+    }
+
+    /**
+     * Read optional "menu_section" from a plugin's plugin.json manifest.
+     */
+    protected function getPluginManifestSection(string $pluginSlug): ?string
+    {
+        if ($pluginSlug === '') {
+            return null;
+        }
+
+        $manifestPath = base_path("plugins/{$pluginSlug}/plugin.json");
+        if (! is_file($manifestPath)) {
+            return null;
+        }
+
+        $decoded = json_decode((string) file_get_contents($manifestPath), true);
+        if (! is_array($decoded)) {
+            return null;
+        }
+
+        $raw = $decoded['menu_section'] ?? ($decoded['admin_menu']['section'] ?? null);
+
+        return is_string($raw) && trim($raw) !== '' ? trim($raw) : null;
+    }
+
     /**
      * Build the complete admin menu (legacy method used by filterByPermissions).
      *
@@ -122,7 +200,7 @@ class AdminMenuBuilder
      *   'permission'         => ?string  Required permission (null = visible to all authenticated)
      *   'source'             => string   'core'|'cpt'|'plugin' — determines Menu Customizer badge color
      *   'source_label'       => string   Badge text for Menu Customizer
-     *   'section'            => string   'MAIN'|'CONTENT'|'PLUGINS'|'SYSTEM'
+     *   'section'            => string   'MAIN'|'CONTENT'|'SITE & TOOLS'|'SYSTEM'
      *   'is_active'          => bool     Visibility toggle
      *   'activeRoutePattern' => string   Route pattern(s) for sidebar active state (pipe-separated)
      *   'url'                => ?string  Direct URL (used by plugins; core items use route())
@@ -138,39 +216,65 @@ class AdminMenuBuilder
     public function getUnifiedMenuList(): array
     {
         $defaultSectionMap = [
-            'core:1' => 'MAIN',
-            'core:2' => 'CONTENT',
-            'builtin:media' => 'CONTENT',
-            'plugin:google-site-kit' => 'PLUGINS',
-            'plugin:posts' => 'PLUGINS',
-            'builtin:seo' => 'SYSTEM',
-            'core:5' => 'SYSTEM',
-            'core:9' => 'SYSTEM',
-            'core:10' => 'SYSTEM',
-            'builtin:form-builder' => 'SYSTEM',
-            'builtin:cpt-manager' => 'SYSTEM',
-            'builtin:plugins-manager' => 'SYSTEM',
-            'builtin:activity-log' => 'SYSTEM',
-            'builtin:settings' => 'SYSTEM',
+            'core:1' => self::SECTION_MAIN,
+            'core:2' => self::SECTION_CONTENT,
+            'plugin:posts' => self::SECTION_CONTENT,
+            'builtin:media' => self::SECTION_CONTENT,
+            'builtin:form-builder' => self::SECTION_SITE_TOOLS,
+            'builtin:seo' => self::SECTION_SITE_TOOLS,
+            'plugin:google-site-kit' => self::SECTION_SITE_TOOLS,
+            'core:10' => self::SECTION_SITE_TOOLS,
+            'builtin:cpt-manager' => self::SECTION_SYSTEM,
+            'builtin:plugins-manager' => self::SECTION_SYSTEM,
+            'core:5' => self::SECTION_SYSTEM,
+            'core:9' => self::SECTION_SYSTEM,
+            'builtin:activity-log' => self::SECTION_SYSTEM,
+            'builtin:ai-mcp' => self::SECTION_SYSTEM,
+            'builtin:settings' => self::SECTION_SYSTEM,
         ];
         // Themes/plugins can place their own items (e.g. 'cpt:{slug}' => 'CONTENT').
         $defaultSectionMap = (array) Filter::apply('admin_menu.default_sections', $defaultSectionMap);
+
+        $defaultRankMap = [
+            // MAIN
+            'core:1' => 10,
+            // CONTENT (Pages -> Posts -> CPTs [100..] -> Content Plugins [200..] -> Media [900])
+            'core:2' => 10,
+            'plugin:posts' => 20,
+            'builtin:media' => 900,
+            // SITE & TOOLS (Site Plugins [10.. / 200..] -> Form Builder -> SEO & GEO -> Site Kit -> Appearance)
+            'builtin:form-builder' => 20,
+            'builtin:seo' => 30,
+            'plugin:google-site-kit' => 40,
+            'core:10' => 50,
+            // SYSTEM (CPT Manager -> Plugins Manager -> Users -> Menu Customizer -> Activity Log -> AI & MCP -> Settings [900])
+            'builtin:cpt-manager' => 10,
+            'builtin:plugins-manager' => 20,
+            'core:5' => 30,
+            'core:9' => 40,
+            'builtin:activity-log' => 50,
+            'builtin:ai-mcp' => 60,
+            'builtin:settings' => 900,
+        ];
 
         $customOrder = Setting::get('admin_sidebar_custom_order', []);
         $dynamicSectionMap = [];
 
         if (! empty($customOrder) && is_array($customOrder)) {
-            $currSec = 'MAIN';
+            $currSec = self::SECTION_MAIN;
             foreach ($customOrder as $entry) {
+                if (! is_string($entry)) {
+                    continue;
+                }
                 if (str_starts_with($entry, 'SECTION:')) {
-                    $currSec = str_replace('SECTION:', '', $entry);
-                } else {
+                    $rawSec = strtoupper(trim(substr($entry, strlen('SECTION:'))));
+                    // Dissolve deprecated 'PLUGINS' section so items inherit their intrinsic section
+                    $currSec = $rawSec === 'PLUGINS' ? null : self::normalizeSection($rawSec, self::SECTION_CONTENT);
+                } elseif ($currSec !== null) {
                     $dynamicSectionMap[$entry] = $currSec;
                 }
             }
         }
-
-        $activeSectionMap = ! empty($dynamicSectionMap) ? $dynamicSectionMap : $defaultSectionMap;
 
         // 1. Core menu items from DB — enriched with rendering metadata
         $coreItemsMeta = $this->getCoreItemsMeta();
@@ -179,9 +283,13 @@ class AdminMenuBuilder
             ->orderBy('order')
             ->with('children')
             ->get()
-            ->map(function (MenuItem $m) use ($activeSectionMap, $coreItemsMeta) {
+            ->values()
+            ->map(function (MenuItem $m, int $idx) use ($defaultSectionMap, $dynamicSectionMap, $defaultRankMap, $coreItemsMeta) {
                 $key = 'core:'.$m->id;
-                $section = $activeSectionMap[$key] ?? ($m->id == 1 ? 'MAIN' : 'SYSTEM');
+                $intrinsicSection = isset($defaultSectionMap[$key])
+                    ? self::normalizeSection((string) $defaultSectionMap[$key], self::SECTION_SYSTEM)
+                    : ($m->id == 1 ? self::SECTION_MAIN : self::SECTION_SYSTEM);
+                $section = $dynamicSectionMap[$key] ?? $intrinsicSection;
                 $meta = $coreItemsMeta[$m->id] ?? [];
 
                 // Use metadata children if defined (overrides DB children)
@@ -208,14 +316,15 @@ class AdminMenuBuilder
                     'source' => 'core',
                     'source_label' => 'Core System',
                     'section' => $section,
+                    '_default_rank' => $defaultRankMap[$key] ?? (200 + $idx),
                     'activeRoutePattern' => $meta['activeRoutePattern'] ?? $m->route ?? '',
                     'url' => ! empty($m->route) ? route($m->route) : null,
                     'children' => $children,
                 ];
             })->toArray();
 
-        // 2. CPT menu items
-        $cptItems = CustomPostType::active()->inMenu()->get()->map(function ($cpt) use ($activeSectionMap) {
+        // 2. CPT menu items (auto-categorized into CONTENT above Media)
+        $cptItems = CustomPostType::active()->inMenu()->get()->values()->map(function ($cpt, int $idx) use ($defaultSectionMap, $dynamicSectionMap, $defaultRankMap) {
             $taxonomies = $cpt->taxonomies();
             $children = [
                 [
@@ -252,7 +361,10 @@ class AdminMenuBuilder
             }
 
             $key = 'cpt:'.$cpt->slug;
-            $section = $activeSectionMap[$key] ?? 'CONTENT';
+            $intrinsicSection = isset($defaultSectionMap[$key])
+                ? self::normalizeSection((string) $defaultSectionMap[$key], self::SECTION_CONTENT)
+                : self::SECTION_CONTENT;
+            $section = $dynamicSectionMap[$key] ?? $intrinsicSection;
 
             return [
                 'key' => $key,
@@ -263,19 +375,35 @@ class AdminMenuBuilder
                 'source' => 'cpt',
                 'source_label' => 'Content (CPT)',
                 'section' => $section,
+                '_default_rank' => $defaultRankMap[$key] ?? (100 + $idx),
                 'is_active' => true,
                 'activeRoutePattern' => null,
                 'children' => $children,
             ];
         })->toArray();
 
-        // 3. Plugin menu items
-        $eventItems = $this->build();
-        $pluginItems = collect($eventItems)
+        // 3. Plugin menu items (auto-categorized via item 'section', plugin.json 'menu_section', or default 'CONTENT')
+        $pluginEvent = new RenderAdminMenu;
+        event($pluginEvent);
+        $rawPluginItems = auth()->check()
+            ? $this->filterByPermissions($pluginEvent->getMenuItems())
+            : array_filter($pluginEvent->getMenuItems(), fn ($item) => $item['is_active'] ?? true);
+
+        $pluginItems = collect($rawPluginItems)
             ->filter(fn ($item) => str_starts_with($item['source'] ?? '', 'plugin:'))
-            ->map(function ($p) use ($activeSectionMap) {
+            ->values()
+            ->map(function ($p, int $idx) use ($defaultSectionMap, $dynamicSectionMap, $defaultRankMap) {
                 $key = $p['source'];
-                $section = $activeSectionMap[$key] ?? 'PLUGINS';
+                $pluginSlug = substr($key, strlen('plugin:'));
+                $declaredSection = $p['section'] ?? $this->getPluginManifestSection($pluginSlug);
+
+                $intrinsicSection = $declaredSection !== null
+                    ? self::normalizeSection((string) $declaredSection, self::SECTION_CONTENT)
+                    : (isset($defaultSectionMap[$key])
+                        ? self::normalizeSection((string) $defaultSectionMap[$key], self::SECTION_CONTENT)
+                        : self::SECTION_CONTENT);
+
+                $section = $dynamicSectionMap[$key] ?? $intrinsicSection;
 
                 $children = [];
                 foreach ($p['children'] ?? [] as $child) {
@@ -284,10 +412,14 @@ class AdminMenuBuilder
                         'route' => $child['route'] ?? null,
                         'routeParams' => $child['params'] ?? [],
                         'permission' => $child['permission'] ?? null,
-                        'activeRoutePattern' => $child['route'] ?? null,
+                        'activeRoutePattern' => $child['activeRoutePattern'] ?? ($child['route'] ?? null),
                         'url' => $child['url'] ?? null,
                     ];
                 }
+
+                $defaultRank = isset($p['order']) && is_numeric($p['order'])
+                    ? (int) $p['order']
+                    : ($defaultRankMap[$key] ?? (200 + $idx));
 
                 return [
                     'key' => $key,
@@ -295,10 +427,11 @@ class AdminMenuBuilder
                     'icon' => $p['icon'] ?? 'extension',
                     'permission' => $p['permission'] ?? null,
                     'source' => 'plugin',
-                    'source_label' => 'Plugin: '.str_replace('plugin:', '', $key),
+                    'source_label' => 'Plugin: '.$pluginSlug,
                     'section' => $section,
+                    '_default_rank' => $defaultRank,
                     'is_active' => $p['is_active'] ?? true,
-                    'activeRoutePattern' => $p['route'] ?? '',
+                    'activeRoutePattern' => $p['activeRoutePattern'] ?? ($p['route'] ?? ''),
                     'url' => $p['url'] ?? null,
                     'children' => $children,
                 ];
@@ -306,8 +439,15 @@ class AdminMenuBuilder
             ->values()
             ->toArray();
 
-        // 4. Built-in system items
-        $builtinItems = $this->getBuiltinItems($activeSectionMap);
+        // 4. Built-in items (Media, Form Builder, SEO & GEO, CPT Manager, Plugins Manager, Activity Log, AI & MCP, Settings)
+        $effectiveBuiltinSections = array_merge($defaultSectionMap, $dynamicSectionMap);
+        $builtinItems = array_map(function (array $item) use ($defaultRankMap) {
+            $key = $item['key'] ?? '';
+            $item['section'] = self::normalizeSection($item['section'] ?? null, self::SECTION_SYSTEM);
+            $item['_default_rank'] = $defaultRankMap[$key] ?? 500;
+
+            return $item;
+        }, $this->getBuiltinItems($effectiveBuiltinSections));
 
         $unified = array_merge($coreItems, $cptItems, $pluginItems, $builtinItems);
 
@@ -481,7 +621,7 @@ class AdminMenuBuilder
             'permission' => 'forms.view',
             'source' => 'core',
             'source_label' => 'Core System',
-            'section' => $activeSectionMap['builtin:form-builder'] ?? 'SYSTEM',
+            'section' => $activeSectionMap['builtin:form-builder'] ?? self::SECTION_SITE_TOOLS,
             'is_active' => true,
             'activeRoutePattern' => 'admin.forms.*',
             'children' => [
@@ -553,7 +693,7 @@ class AdminMenuBuilder
             'permission' => 'settings.view',
             'source' => 'core',
             'source_label' => 'Core System',
-            'section' => $activeSectionMap['builtin:seo'] ?? 'SYSTEM',
+            'section' => $activeSectionMap['builtin:seo'] ?? self::SECTION_SITE_TOOLS,
             'is_active' => true,
             'activeRoutePattern' => 'admin.seo.*',
             'children' => [
@@ -671,46 +811,80 @@ class AdminMenuBuilder
     }
 
     /**
-     * Sort menu items according to user custom order stored in settings or default sidebar sequence.
+     * Sort menu items primarily by canonical section order (MAIN -> CONTENT -> SITE & TOOLS -> SYSTEM)
+     * so section headers can never fragment or repeat, and secondarily by custom or intrinsic item rank.
      */
     public function sortItemsByCustomOrder(array $items): array
     {
-        $customOrder = Setting::get('admin_sidebar_custom_order', []);
+        foreach ($items as &$item) {
+            $item['section'] = self::normalizeSection($item['section'] ?? null, self::SECTION_CONTENT);
+        }
+        unset($item);
 
-        if (empty($customOrder) || ! is_array($customOrder)) {
-            $defaultOrderKeys = [
-                'core:1', // Dashboard (MAIN)
-                'core:2', // Pages (CONTENT)
-                'builtin:media', // Media (CONTENT)
-                'plugin:google-site-kit', // PLUGINS
-                'plugin:posts',
-                'builtin:seo', // SEO & GEO (SYSTEM)
-                'core:5', // User Management (SYSTEM)
-                'core:9', // Menu Customizer (SYSTEM)
-                'core:10', // Appearance (SYSTEM)
-                'builtin:form-builder', // Form Builder (SYSTEM)
-                'builtin:cpt-manager', // CPT Manager (SYSTEM)
-                'builtin:plugins-manager', // Plugins Manager (SYSTEM)
-                'builtin:activity-log', // Activity Log (SYSTEM)
-                'builtin:settings', // Settings (SYSTEM)
-            ];
-            $defaultOrderKeys = (array) Filter::apply('admin_menu.default_order', $defaultOrderKeys);
-            $orderMap = array_flip($defaultOrderKeys);
-        } else {
-            $itemKeysOnly = array_values(array_filter($customOrder, fn ($k) => ! str_starts_with($k, 'SECTION:')));
+        $customOrder = Setting::get('admin_sidebar_custom_order', []);
+        $hasCustomOrder = ! empty($customOrder) && is_array($customOrder);
+
+        if ($hasCustomOrder) {
+            $itemKeysOnly = array_values(array_filter(
+                $customOrder,
+                fn ($k) => is_string($k) && ! str_starts_with($k, 'SECTION:')
+            ));
             $orderMap = array_flip($itemKeysOnly);
+
+            $mediaPos = $orderMap['builtin:media'] ?? null;
+            $settingsPos = $orderMap['builtin:settings'] ?? null;
+
+            $computeWithinSectionScore = function (array $entry) use ($orderMap, $mediaPos, $settingsPos): float {
+                $key = $entry['key'] ?? $entry['source'] ?? '';
+                if (isset($orderMap[$key])) {
+                    return (float) ($orderMap[$key] * 100);
+                }
+
+                $defaultRank = (int) ($entry['_default_rank'] ?? 500);
+                $sec = $entry['section'] ?? self::SECTION_CONTENT;
+
+                // Keep newly added CPTs / Content plugins above Media when Media is pinned in CONTENT
+                if ($sec === self::SECTION_CONTENT && $mediaPos !== null && $key !== 'builtin:media') {
+                    return ($mediaPos * 100) - 50 + ($defaultRank / 1000);
+                }
+                if ($sec === self::SECTION_SYSTEM && $settingsPos !== null && $key !== 'builtin:settings') {
+                    return ($settingsPos * 100) - 50 + ($defaultRank / 1000);
+                }
+
+                return 900000.0 + $defaultRank;
+            };
+        } else {
+            $filteredKeys = (array) Filter::apply('admin_menu.default_order', []);
+            $filterMap = ! empty($filteredKeys) ? array_flip(array_values($filteredKeys)) : [];
+
+            $computeWithinSectionScore = function (array $entry) use ($filterMap): float {
+                $key = $entry['key'] ?? $entry['source'] ?? '';
+                if (isset($filterMap[$key])) {
+                    return (float) ($filterMap[$key] * 100);
+                }
+
+                return (float) ($entry['_default_rank'] ?? 500);
+            };
         }
 
-        usort($items, function ($a, $b) use ($orderMap) {
-            $keyA = $a['key'] ?? $a['source'] ?? '';
-            $keyB = $b['key'] ?? $b['source'] ?? '';
+        usort($items, function (array $a, array $b) use ($computeWithinSectionScore): int {
+            $secCmp = self::sectionIndex($a['section'] ?? null) <=> self::sectionIndex($b['section'] ?? null);
+            if ($secCmp !== 0) {
+                return $secCmp;
+            }
 
-            $posA = $orderMap[$keyA] ?? 9999;
-            $posB = $orderMap[$keyB] ?? 9999;
+            $scoreCmp = $computeWithinSectionScore($a) <=> $computeWithinSectionScore($b);
+            if ($scoreCmp !== 0) {
+                return $scoreCmp;
+            }
 
-            return $posA <=> $posB;
+            return strnatcasecmp((string) ($a['title'] ?? ''), (string) ($b['title'] ?? ''));
         });
 
-        return $items;
+        return array_values(array_map(function (array $entry): array {
+            unset($entry['_default_rank']);
+
+            return $entry;
+        }, $items));
     }
 }
