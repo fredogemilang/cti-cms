@@ -1,7 +1,16 @@
 {{-- Repeater Block Entry --}}
+@php
+    $repeaterItems = $block['value'] ?? [];
+    if (is_string($repeaterItems)) {
+        $decodedRepeater = json_decode($repeaterItems, true);
+        $repeaterItems = is_array($decodedRepeater) ? $decodedRepeater : [];
+    } elseif (! is_array($repeaterItems)) {
+        $repeaterItems = [];
+    }
+@endphp
 <div class="space-y-4">
     <div class="flex items-center justify-between">
-        <label class="text-[10px] font-bold text-[#6F767E] uppercase tracking-wider">Items ({{ count($block['value'] ?? []) }})</label>
+        <label class="text-[10px] font-bold text-[#6F767E] uppercase tracking-wider">Items ({{ count($repeaterItems) }})</label>
         <button wire:click="addRepeaterRow({{ $index }})" type="button"
             class="text-xs font-bold text-primary hover:text-blue-600 flex items-center gap-1">
             <span class="material-symbols-outlined text-sm">add</span>
@@ -10,7 +19,7 @@
     </div>
 
     {{-- Data Rows Loop --}}
-    @foreach($block['value'] ?? [] as $rowIndex => $row)
+    @foreach($repeaterItems as $rowIndex => $row)
         <div class="relative bg-[#F4F5F6] dark:bg-[#0B0B0B] rounded-xl p-4 border border-gray-200 dark:border-[#272B30] group/item mb-4"
             wire:key="repeater-row-{{ $index }}-{{ $rowIndex }}">
             
@@ -109,7 +118,7 @@
         </div>
     @endforeach
 
-    @if(empty($block['value']))
+    @if(empty($repeaterItems))
         <div class="text-center py-6 text-[#6F767E] bg-[#F4F5F6] dark:bg-[#0B0B0B] rounded-xl border border-dashed border-gray-200 dark:border-[#272B30]">
             <span class="material-symbols-outlined text-3xl mb-2 block opacity-30">playlist_add</span>
             <p class="text-xs">No items added yet.</p>

@@ -283,7 +283,10 @@ class PageForm extends Component
                 $value = $fields['value'] ?? null;
                 // Decode JSON for repeater and compound/collection block types
                 if (in_array($block['type'], ['repeater', 'button', 'title', 'card', 'checkbox', 'gallery', 'posts'], true) && is_string($value)) {
-                    $value = json_decode($value, true) ?: $value;
+                    $decoded = json_decode($value, true);
+                    $value = is_array($decoded)
+                        ? $decoded
+                        : (in_array($block['type'], ['repeater', 'checkbox', 'gallery', 'posts'], true) ? [] : $value);
                 }
                 $this->localizedBlockValues[$locale][$name]['value'] = $value;
             }
@@ -365,6 +368,8 @@ class PageForm extends Component
                 } elseif ($type === 'card') {
                     $cardDefaults = ['title' => '', 'description' => '', 'asset_type' => 'image', 'image' => '', 'icon' => 'lucide:sparkles', 'description_type' => 'text', 'list_icon' => 'lucide:check-circle', 'list_items' => '', 'wysiwyg_content' => '', 'button_text' => '', 'button_url' => '#', 'button_target' => '_self'];
                     $snap = is_array($snap) ? array_merge($cardDefaults, $snap) : $cardDefaults;
+                } elseif (in_array($type, ['repeater', 'checkbox', 'gallery', 'posts'], true)) {
+                    $snap = is_array($snap) ? $snap : [];
                 }
 
                 $this->blocks[$bi]['value'] = $snap;
@@ -1258,9 +1263,7 @@ class PageForm extends Component
                     $val = $b['value'] ?? '';
                     if (is_string($val) && in_array($b['type'] ?? '', ['checkbox', 'gallery', 'posts', 'repeater'])) {
                         $decoded = json_decode($val, true);
-                        if ($decoded !== null) {
-                            $val = $decoded;
-                        }
+                        $val = is_array($decoded) ? $decoded : [];
                     }
                     $this->blocks[] = [
                         'name' => $b['name'] ?? 'block',
