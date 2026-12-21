@@ -15,7 +15,7 @@ class PostAdminController extends Controller
     public function index(Request $request)
     {
         $perPage = min(100, max(1, (int) $request->query('per_page', 20)));
-        $posts = Post::with(['category', 'author'])->latest()->paginate($perPage);
+        $posts = Post::with(['categories', 'author'])->latest()->paginate($perPage);
 
         return response()->json([
             'success' => true,
@@ -35,9 +35,14 @@ class PostAdminController extends Controller
             'excerpt' => 'nullable|string',
             'featured_image' => 'nullable|string',
             'category_id' => 'nullable|integer|exists:categories,id',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'integer|exists:categories,id',
             'status' => 'nullable|string|in:draft,published,scheduled,archived',
             'published_at' => 'nullable|date',
         ]);
+
+        $categoryIds = $this->extractCategoryIds($validated);
+        unset($validated['category_id'], $validated['category_ids']);
 
         $validated['slug'] = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
         $validated['status'] = $validated['status'] ?? 'published';
@@ -45,10 +50,14 @@ class PostAdminController extends Controller
 
         $post = Post::create($validated);
 
+        if ($categoryIds !== null) {
+            $post->categories()->sync($categoryIds);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Post created successfully.',
-            'data' => $post->load(['category', 'author']),
+            'data' => $post->load(['categories', 'author']),
         ], 201);
     }
 
@@ -66,9 +75,14 @@ class PostAdminController extends Controller
             'excerpt' => 'nullable|string',
             'featured_image' => 'nullable|string',
             'category_id' => 'nullable|integer|exists:categories,id',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'integer|exists:categories,id',
             'status' => 'nullable|string|in:draft,published,scheduled,archived',
             'published_at' => 'nullable|date',
         ]);
+
+        $categoryIds = $this->extractCategoryIds($validated);
+        unset($validated['category_id'], $validated['category_ids']);
 
         if (isset($validated['slug'])) {
             $validated['slug'] = Str::slug($validated['slug']);
@@ -76,11 +90,32 @@ class PostAdminController extends Controller
 
         $post->update($validated);
 
+        if ($categoryIds !== null) {
+            $post->categories()->sync($categoryIds);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Post updated successfully.',
-            'data' => $post->load(['category', 'author']),
+            'data' => $post->load(['categories', 'author']),
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<int, int>|null
+     */
+    protected function extractCategoryIds(array $validated): ?array
+    {
+        if (array_key_exists('category_ids', $validated)) {
+            return array_values(array_map('intval', (array) $validated['category_ids']));
+        }
+
+        if (array_key_exists('category_id', $validated)) {
+            return $validated['category_id'] !== null ? [(int) $validated['category_id']] : [];
+        }
+
+        return null;
     }
 
     /**
