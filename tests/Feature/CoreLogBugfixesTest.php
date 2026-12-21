@@ -159,4 +159,22 @@ class CoreLogBugfixesTest extends TestCase
 
         $this->assertStringContainsString('Items (0)', $rendered);
     }
+
+    public function test_forgot_and_reset_password_pages_use_admin_auth_style(): void
+    {
+        $forgot = $this->get(route('password.request'));
+        $forgot->assertOk()
+            ->assertSee('login-body', false)
+            ->assertSee('input-field', false)
+            ->assertSee('id="themeToggleBtn"', false)
+            ->assertSee('Send Reset Link');
+
+        $reset = $this->get(route('password.reset', ['token' => 'sample-token', 'email' => 'admin@example.com']));
+        $reset->assertOk()
+            ->assertSee('login-body', false)
+            ->assertSee('input-field', false)
+            ->assertSee('id="themeToggleBtn"', false)
+            ->assertSee('data-password-toggle="password"', false)
+            ->assertSee('data-password-toggle="password_confirmation"', false);
+    }
 }

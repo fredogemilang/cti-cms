@@ -1,46 +1,94 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password — {{ setting('site_name', config('app.name')) }}</title>
-    @if(setting('site_favicon'))
-        <link rel="icon" href="{{ resolve_block_asset(setting('site_favicon')) }}">
-    @endif
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-50 text-gray-900 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-lg shadow-md p-8">
-        <h1 class="text-2xl font-bold mb-6">Reset Password</h1>
+@extends('layouts.auth')
 
-        <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
-            @csrf
-            <input type="hidden" name="token" value="{{ $token }}">
+@section('title', 'Reset Password — ' . setting('site_name', config('app.name')))
+@section('auth_icon', 'key')
+@section('auth_heading', 'Reset Password')
+@section('auth_subheading', 'Create a new password for your account.')
 
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Email</label>
-                <input type="email" name="email" value="{{ old('email', $email) }}" required
-                       class="mt-1 w-full rounded border-gray-300">
-                @error('email') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+@section('content')
+    <form method="POST" action="{{ route('password.update') }}" class="space-y-5">
+        @csrf
+        <input type="hidden" name="token" value="{{ $token }}">
+
+        <div>
+            <label class="block text-xs font-bold text-[#6F767E] uppercase tracking-wider mb-2" for="email">
+                Email Address
+            </label>
+            <input
+                class="input-field @error('email') border-red-500 focus:border-red-500 focus:ring-red-500 @enderror"
+                id="email"
+                name="email"
+                type="email"
+                value="{{ old('email', $email) }}"
+                placeholder="name@company.com"
+                required
+                autofocus
+            >
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-[#6F767E] uppercase tracking-wider mb-2" for="password">
+                New Password
+            </label>
+            <div class="relative">
+                <input
+                    type="password"
+                    class="input-field pr-12 @error('password') border-red-500 focus:border-red-500 focus:ring-red-500 @enderror"
+                    id="password"
+                    name="password"
+                    placeholder="••••••••"
+                    required
+                >
+                <button
+                    type="button"
+                    id="togglePasswordBtn"
+                    data-password-toggle="password"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 text-[#6F767E] hover:text-[#111827] dark:hover:text-white transition-colors focus:outline-none"
+                    aria-label="Toggle password visibility"
+                >
+                    <span class="material-symbols-outlined text-xl">visibility</span>
+                </button>
             </div>
+            <p class="mt-2 text-xs text-[#6F767E]">Minimum 8 characters with letters and numbers.</p>
+        </div>
 
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Password Baru</label>
-                <input type="password" name="password" required
-                       class="mt-1 w-full rounded border-gray-300">
-                @error('password') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+        <div>
+            <label class="block text-xs font-bold text-[#6F767E] uppercase tracking-wider mb-2" for="password_confirmation">
+                Confirm Password
+            </label>
+            <div class="relative">
+                <input
+                    type="password"
+                    class="input-field pr-12"
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    placeholder="••••••••"
+                    required
+                >
+                <button
+                    type="button"
+                    id="togglePasswordConfirmBtn"
+                    data-password-toggle="password_confirmation"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 text-[#6F767E] hover:text-[#111827] dark:hover:text-white transition-colors focus:outline-none"
+                    aria-label="Toggle confirm password visibility"
+                >
+                    <span class="material-symbols-outlined text-xl">visibility</span>
+                </button>
             </div>
+        </div>
 
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Konfirmasi Password</label>
-                <input type="password" name="password_confirmation" required
-                       class="mt-1 w-full rounded border-gray-300">
-            </div>
+        <button
+            type="submit"
+            class="w-full bg-[#2563EB] hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-[#2563EB]/20 mt-4 active:scale-[0.98]"
+        >
+            Reset Password
+        </button>
+    </form>
+@endsection
 
-            <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                Reset Password
-            </button>
-        </form>
-    </div>
-</body>
-</html>
+@section('footer')
+    <p class="mt-8 text-center text-sm text-[#6F767E] font-medium">
+        Remember your password?
+        <a class="text-[#111827] dark:text-white hover:underline font-bold" href="{{ route('login') }}">Back to Sign In</a>
+    </p>
+@endsection
