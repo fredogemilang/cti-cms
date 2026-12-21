@@ -14,27 +14,31 @@
         "widgets",
         "forms"
     ],
-    "custom_field_types": {
-        "domicile": {
+    "custom_field_types": [
+        {
+            "type": "domicile",
             "label": "Domicile Selector",
             "icon": "location_on",
-            "description": "Searchable Indonesian province and city selector with Other option"
+            "category": "basic"
         }
-    },
-    "form_placeholders": {
-        "membership_form": {
-            "name": "Join Membership Form",
-            "description": "Rendered on Homepage (#membership-form) and /membership registration page"
+    ],
+    "form_placeholders": [
+        {
+            "key": "membership_form",
+            "label": "Join Membership Form",
+            "description": "Rendered on Homepage (#membership-form) and /membership registration page."
         },
-        "partner_form": {
-            "name": "Partnership Inquiry Form",
-            "description": "Rendered on /partner Partnership Inquiry page"
+        {
+            "key": "partner_form",
+            "label": "Partnership Inquiry Form",
+            "description": "Rendered on /partner Partnership Inquiry page."
         },
-        "talent_referral_form": {
-            "name": "Talent Referral Modal Form",
-            "description": "Rendered inside the Upload Your CV modal on Homepage"
+        {
+            "key": "talent_referral_form",
+            "label": "Talent Referral Modal Form",
+            "description": "Rendered inside the Upload Your CV modal on Homepage."
         }
-    },
+    ],
     "page_templates": {
         "default": {
             "label": "Default",

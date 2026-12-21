@@ -12,6 +12,7 @@ use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\PartnershipInquiry;
 use App\Models\Plugin;
+use App\Models\Role;
 use App\Models\Setting;
 use App\Models\TaxonomyTerm;
 use App\Models\Theme;
@@ -310,6 +311,24 @@ class IccomIntegrationTest extends TestCase
             ->assertSee('Collaborate With Us')
             ->assertSee('form-partnership-inquiry')
             ->assertSee('gdpr_consent');
+
+        $role = Role::create([
+            'name' => 'Super Admin',
+            'slug' => 'super-admin',
+            'is_super_admin' => true,
+        ]);
+        $user->roles()->attach($role->id);
+
+        $this->actingAs($user)
+            ->get(route('admin.forms.studio', [$membershipForm->id, 'fields']))
+            ->assertOk()
+            ->assertSee('Domicile Selector');
+
+        $this->actingAs($user)
+            ->get(route('admin.forms.assignments'))
+            ->assertOk()
+            ->assertSee('Join Membership Form')
+            ->assertSee('Partnership Inquiry Form');
     }
 
     public function test_join_membership_form_validates_gdpr_and_syncs_entry_to_membership(): void
