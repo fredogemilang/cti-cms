@@ -69,7 +69,7 @@
 
         @if(!empty($introBody))
           <div class="csi-prose text-sm leading-[22px] text-black space-y-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-black [&_h3]:pt-1 [&_strong]:font-bold [&_br]:hidden md:[&_br[data-keep]]:inline xl:[&_br]:inline">
-            {!! $introBody !!}
+            {!! \Themes\Csi\Support\CsiDataProvider::formatResponsiveHtmlBreaks($introBody) !!}
           </div>
         @endif
 

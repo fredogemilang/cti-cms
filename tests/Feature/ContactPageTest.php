@@ -21,6 +21,7 @@ use Plugins\CsiMenus\Models\NavMenu;
 use Plugins\CsiMenus\Models\NavMenuItem;
 use Plugins\CsiMenus\Providers\CsiMenusServiceProvider;
 use Tests\TestCase;
+use Themes\Csi\Support\CsiDataProvider;
 
 class ContactPageTest extends TestCase
 {
@@ -190,5 +191,16 @@ class ContactPageTest extends TestCase
         $captchaHtml = view('csi::partials.tailwind-form', ['form' => $form->fresh('fields')])->render();
         $this->assertStringContainsString('class="cf-turnstile"', $captchaHtml);
         $this->assertStringContainsString('data-sitekey="0x4AAAAAAATestProdKey"', $captchaHtml);
+    }
+
+    public function test_responsive_html_breaks_inject_space_after_tight_br_tags_to_prevent_word_fusing(): void
+    {
+        $raw = '<p>bringing together the<br>strengths of (BPT)<br />and already spaced<br> words</p>';
+        $formatted = CsiDataProvider::formatResponsiveHtmlBreaks($raw);
+
+        $this->assertSame(
+            '<p>bringing together the<br> strengths of (BPT)<br /> and already spaced<br> words</p>',
+            $formatted
+        );
     }
 }

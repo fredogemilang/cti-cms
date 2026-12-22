@@ -97,7 +97,22 @@ class CsiDataProvider
             $escaped
         ) ?? $escaped;
 
-        return nl2br($withNonBreakingHyphens, false);
+        return static::formatResponsiveHtmlBreaks(nl2br($withNonBreakingHyphens, false));
+    }
+
+    /**
+     * Ensure `<br>` tags inside rich-text HTML collapse into a single word-separating
+     * space when hidden below desktop breakpoints (`[&_br]:hidden xl:[&_br]:inline`),
+     * while keeping lines flush-left on desktop where `<br>` is visible.
+     */
+    public static function formatResponsiveHtmlBreaks(?string $html): string
+    {
+        $content = (string) $html;
+        if ($content === '' || stripos($content, '<br') === false) {
+            return $content;
+        }
+
+        return preg_replace('/<br\b[^>]*>(?!\s)/i', '$0 ', $content) ?? $content;
     }
 
     /**
