@@ -6,6 +6,9 @@ use App\Jobs\DeliverWebhook;
 use App\Models\Webhook;
 use App\Models\WebhookDelivery;
 use App\Services\WebhookDispatcher;
+use App\Support\SafeUrlValidator;
+use Closure;
+use InvalidArgumentException;
 use Livewire\Component;
 
 class Index extends Component
@@ -35,25 +38,30 @@ class Index extends Component
 
     public function updatedDeploymentId($val): void
     {
-        $val = trim($val);
+        $this->checkPermission($this->editingId ? 'webhooks.edit' : 'webhooks.create');
+        $val = trim((string) $val);
         if ($val !== '') {
             // If user pasted a full URL into deployment_id, extract the ID
             if (preg_match('/\/macros\/s\/([^\/]+)\/exec/i', $val, $m)) {
                 $val = $m[1];
-                $this->deployment_id = $val;
             }
-            $this->url = "https://script.google.com/macros/s/{$val}/exec";
-            if (empty($this->name)) {
-                $this->name = 'Google Sheets Webhook';
+            $val = (string) preg_replace('/[^A-Za-z0-9_-]/', '', $val);
+            $this->deployment_id = $val;
+            if ($val !== '') {
+                $this->url = "https://script.google.com/macros/s/{$val}/exec";
+                if (empty($this->name)) {
+                    $this->name = 'Google Sheets Webhook';
+                }
             }
         }
     }
 
     public function updatedUrl($val): void
     {
-        $val = trim($val);
+        $this->checkPermission($this->editingId ? 'webhooks.edit' : 'webhooks.create');
+        $val = trim((string) $val);
         if (preg_match('/\/macros\/s\/([^\/]+)\/exec/i', $val, $m)) {
-            $this->deployment_id = $m[1];
+            $this->deployment_id = (string) preg_replace('/[^A-Za-z0-9_-]/', '', $m[1]);
         }
     }
 
@@ -80,12 +88,26 @@ class Index extends Component
 
         // Auto format deployment_id to URL if filled
         if (! empty($this->deployment_id) && empty($this->url)) {
-            $this->url = 'https://script.google.com/macros/s/'.trim($this->deployment_id).'/exec';
+            $cleanId = (string) preg_replace('/[^A-Za-z0-9_-]/', '', trim($this->deployment_id));
+            if ($cleanId !== '') {
+                $this->url = "https://script.google.com/macros/s/{$cleanId}/exec";
+            }
         }
 
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'url' => ['required', 'url', 'max:500'],
+            'url' => [
+                'required',
+                'url',
+                'max:500',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    try {
+                        SafeUrlValidator::validate((string) $value);
+                    } catch (InvalidArgumentException $e) {
+                        $fail($e->getMessage());
+                    }
+                },
+            ],
             'events' => ['required', 'array', 'min:1'],
             'events.*' => ['string', 'in:'.implode(',', WebhookDispatcher::EVENTS)],
         ]);
@@ -122,13 +144,21 @@ class Index extends Component
         $this->checkPermission('webhooks.edit');
         $w = Webhook::findOrFail($id);
         $w->update(['signing_secret' => Webhook::generateSecret()]);
-        session()->flash('success', 'Secret rotated. New value visible in detail view.');
+        session()->flash('success', 'Secret rotated.');
     }
 
     public function test(int $id): void
     {
         $this->checkPermission('webhooks.edit');
         $w = Webhook::findOrFail($id);
+
+        try {
+            SafeUrlValidator::validate((string) $w->url);
+        } catch (InvalidArgumentException $e) {
+            $this->addError('url', $e->getMessage());
+
+            return;
+        }
 
         $delivery = WebhookDelivery::create([
             'webhook_id' => $w->id,
@@ -146,11 +176,14 @@ class Index extends Component
 
     protected function checkPermission(string $perm): void
     {
-        abort_unless(auth()->user()?->hasPermission($perm), 403);
+        $user = auth()->user();
+        abort_unless($user && ($user->is_active ?? true) && $user->hasPermission($perm), 403);
     }
 
     public function render()
     {
+        $this->checkPermission('webhooks.view');
+
         return view('livewire.admin.webhooks.index', [
             'webhooks' => Webhook::latest()->get(),
             'eventOptions' => WebhookDispatcher::EVENTS,

@@ -48,14 +48,7 @@ class FormSubmissionController extends Controller
 
         switch ($confirmationType) {
             case 'redirect':
-                $redirectUrl = $form->getConfirmationRedirectUrl();
-
-                // Only allow internal redirects to prevent open redirect attacks
-                $parsed = parse_url($redirectUrl);
-                $isInternal = empty($parsed['host']) || $parsed['host'] === request()->getHost();
-                if (! $isInternal) {
-                    $redirectUrl = url('/');
-                }
+                $redirectUrl = Form::sanitizeRedirectUrl($form->getConfirmationRedirectUrl(), $request->getHost());
 
                 return redirect($redirectUrl)->with('success', $successMessage);
 
@@ -105,14 +98,15 @@ class FormSubmissionController extends Controller
 
         $confirmations = $form->confirmations ?? [];
         $successMessage = $form->getConfirmationMessage();
+        $redirectUrl = ($confirmations['type'] ?? null) === 'redirect'
+            ? Form::sanitizeRedirectUrl($form->getConfirmationRedirectUrl(), $request->getHost())
+            : null;
 
         return response()->json([
             'success' => true,
             'message' => $successMessage,
             'entry_id' => $result['entry']->id,
-            'redirect_url' => ($confirmations['type'] ?? null) === 'redirect'
-                ? $form->getConfirmationRedirectUrl()
-                : null,
+            'redirect_url' => $redirectUrl,
         ]);
     }
 }

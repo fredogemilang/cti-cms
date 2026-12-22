@@ -40,8 +40,13 @@ class MediaUploader extends Component
         }
 
         // Validate files
+        $allowedExtensions = implode(',', config('media.allowed_extensions', [
+            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'zip', 'rar',
+        ]));
+        $maxFileSize = (int) config('media.max_file_size', 10240);
+
         $this->validate([
-            'files.*' => 'file|max:10240|mimes:jpg,jpeg,png,gif,webp,svg,pdf,doc,docx,xls,xlsx,zip,rar',
+            'files.*' => "file|max:{$maxFileSize}|mimes:{$allowedExtensions}|extensions:{$allowedExtensions}",
         ]);
 
         $this->uploading = true;

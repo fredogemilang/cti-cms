@@ -38,12 +38,15 @@ class MediaController extends Controller
      */
     public function upload(Request $request)
     {
+        $allowedExtensions = implode(',', config('media.allowed_extensions', []));
+
         $validator = Validator::make($request->all(), [
             'file' => [
                 'required',
                 'file',
                 'max:'.config('media.max_file_size'),
-                'mimes:'.implode(',', config('media.allowed_extensions')),
+                'mimes:'.$allowedExtensions,
+                'extensions:'.$allowedExtensions,
             ],
             'alt_text' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',

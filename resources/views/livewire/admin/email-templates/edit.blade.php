@@ -91,8 +91,8 @@
 
         <x-admin.ui.card padding="p-4" class="space-y-3">
             <h3 class="font-bold text-sm text-gray-900 dark:text-white">Preview</h3>
-            <div class="border border-gray-200 dark:border-[#272B30] rounded-2xl p-4 bg-gray-50 dark:bg-[#0B0B0B]/50 max-h-64 overflow-auto text-sm text-gray-900 dark:text-[#FCFCFC]">
-                {!! $this->preview !!}
+            <div class="border border-gray-200 dark:border-[#272B30] rounded-2xl overflow-hidden bg-gray-50 dark:bg-[#0B0B0B]/50">
+                <iframe sandbox="" class="w-full min-h-[420px] border-0 rounded-lg bg-white" srcdoc="{{ $this->preview }}"></iframe>
             </div>
         </x-admin.ui.card>
 

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\NotFoundLog;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
 class Log404
@@ -22,15 +23,30 @@ class Log404
             return $response;
         }
 
-        // Skip admin panel and API paths — those 404s are dev-related, not content issues
-        $path = $request->path();
-        $adminPath = trim(config('cms.path', 'admin'), '/');
-        if ($adminPath !== '' && str_starts_with($path, $adminPath)) {
+        // Skip admin panel, Livewire, and API paths — those 404s are dev-related, not content issues
+        $path = trim($request->path(), '/');
+        $adminPrefixes = array_values(array_unique(array_filter([
+            trim((string) config('admin.path', 'ctrlpanel'), '/'),
+            trim((string) config('cms.path', 'ctrlpanel'), '/'),
+        ])));
+        foreach ($adminPrefixes as $adminPrefix) {
+            if ($path === $adminPrefix || str_starts_with($path, $adminPrefix.'/')) {
+                return $response;
+            }
+        }
+
+        if ($path === 'api' || str_starts_with($path, 'api/')
+            || $path === 'livewire' || str_starts_with($path, 'livewire/')
+            || str_starts_with($path, '_debugbar')) {
             return $response;
         }
-        if (str_starts_with($path, 'api/') || str_starts_with($path, '_debugbar')) {
+
+        // Per-IP rate limit (20/min) before writing 404 entries to DB
+        $rateKey = 'log404:'.($request->ip() ?: 'unknown');
+        if (RateLimiter::tooManyAttempts($rateKey, 20)) {
             return $response;
         }
+        RateLimiter::hit($rateKey, 60);
 
         // Fire-and-forget: log the 404 hit after the response is sent
         // Using app terminating callback so it doesn't slow down the response

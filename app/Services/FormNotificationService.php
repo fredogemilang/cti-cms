@@ -261,7 +261,7 @@ class FormNotificationService
                 <div class="content">'.$tableHtml.'
                     <div class="meta">
                         <p>📅 Submitted: '.$timestamp.'</p>
-                        <p>🌐 IP Address: '.($entry->ip_address ?? 'Unknown').'</p>
+                        <p>🌐 IP Address: '.e($entry->ip_address ?? 'Unknown').'</p>
                     </div>
                     <div style="text-align: center; margin-top: 30px;">
                         <a href="'.$formUrl.'" class="btn">View All Entries</a>
@@ -326,7 +326,7 @@ class FormNotificationService
             </html>';
         }
 
-        $greeting = "Dear {$userName},";
+        $greeting = 'Dear '.e($userName).',';
         $message = 'Thank you for your submission. We will get back to you soon.';
 
         $html = '

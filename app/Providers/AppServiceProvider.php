@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\EnforceTwoFactor;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Services\ActivityLogger;
@@ -19,6 +23,7 @@ use App\Services\SettingsRegistry;
 use App\Services\TaxonomyRegistry;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 /**
  * Core application service provider.
@@ -59,6 +64,27 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (class_exists(Livewire::class)) {
+            Livewire::addPersistentMiddleware([
+                CheckPermission::class,
+                CheckRole::class,
+                EnforceTwoFactor::class,
+                EnsureUserIsActive::class,
+            ]);
+        }
+
+        $excludeTables = config('backup.backup.source.exclude_tables', []);
+        if (! empty($excludeTables) && is_array($excludeTables)) {
+            foreach ((array) config('backup.backup.source.databases', []) as $conn) {
+                if (is_string($conn) && config("database.connections.{$conn}") !== null) {
+                    $existing = (array) config("database.connections.{$conn}.dump.exclude_tables", []);
+                    config([
+                        "database.connections.{$conn}.dump.exclude_tables" => array_values(array_unique(array_merge($existing, $excludeTables))),
+                    ]);
+                }
+            }
+        }
+
         /** @var AiResourceRegistry $aiRegistry */
         $aiRegistry = $this->app->make(AiResourceRegistry::class);
         $aiRegistry->registerResource('Schema Manifest (AI Index)', url('/schema-manifest.json'), 'Machine-readable Data Catalog Index');

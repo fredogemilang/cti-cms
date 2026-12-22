@@ -36,6 +36,13 @@ class AppearanceAdminController extends Controller
      */
     public function activate(Request $request, string $slug)
     {
+        if (! $request->user()?->hasPermission('themes.manage')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Forbidden. Missing required permission: themes.manage.',
+            ], 403);
+        }
+
         try {
             $this->themeManager->activate($slug);
 
@@ -57,8 +64,15 @@ class AppearanceAdminController extends Controller
      */
     public function upload(Request $request)
     {
+        if (! $request->user()?->isSuperAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only Super Admins can upload theme packages.',
+            ], 403);
+        }
+
         $request->validate([
-            'theme_zip' => 'required|file|mimes:zip|max:102400', // 100MB
+            'theme_zip' => ['required', 'file', 'mimes:zip', 'extensions:zip', 'max:102400'], // 100MB
         ]);
 
         try {

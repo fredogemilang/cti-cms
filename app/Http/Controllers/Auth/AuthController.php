@@ -18,6 +18,11 @@ class AuthController extends Controller
         protected TwoFactorService $tfa,
     ) {}
 
+    /**
+     * Precomputed bcrypt hash used for constant-time dummy verification when user is not found.
+     */
+    protected const DUMMY_PASSWORD_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+
     public function showLoginForm()
     {
         return view('auth.login');
@@ -39,23 +44,38 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if ($user && $user->locked_until && $user->locked_until->isFuture()) {
+        if ($user && $user->locked_until) {
+            if ($user->locked_until->isFuture()) {
+                throw ValidationException::withMessages([
+                    'email' => 'Akun terkunci sementara karena terlalu banyak login gagal. Coba lagi nanti.',
+                ]);
+            }
+
+            // Lockout window has already expired — reset counter before evaluating new attempt
+            $user->failed_login_attempts = 0;
+            $user->locked_until = null;
+            $user->save();
+        }
+
+        if (! $user) {
+            Hash::check($credentials['password'], self::DUMMY_PASSWORD_HASH);
+            $this->throttle->hit($request);
+
             throw ValidationException::withMessages([
-                'email' => 'Akun terkunci sementara karena terlalu banyak login gagal. Coba lagi nanti.',
+                'email' => 'Email atau password salah.',
             ]);
         }
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        if (! Hash::check($credentials['password'], $user->password)) {
             $this->throttle->hit($request);
-            if ($user) {
-                $user->failed_login_attempts = ($user->failed_login_attempts ?? 0) + 1;
-                $hardLockAfter = (int) setting('auth_login_lockout_after', 10);
-                if ($user->failed_login_attempts >= $hardLockAfter) {
-                    $user->locked_until = now()->addMinutes((int) setting('auth_login_lockout_minutes', 30));
-                    activity()->log('auth.lockout', $user, "Account locked: {$user->email}");
-                }
-                $user->save();
+            $user->failed_login_attempts = ($user->failed_login_attempts ?? 0) + 1;
+            $hardLockAfter = (int) setting('auth_login_lockout_after', 10);
+            if ($user->failed_login_attempts >= $hardLockAfter) {
+                $user->locked_until = now()->addMinutes((int) setting('auth_login_lockout_minutes', 30));
+                activity()->log('auth.lockout', $user, "Account locked: {$user->email}");
             }
+            $user->save();
+
             throw ValidationException::withMessages([
                 'email' => 'Email atau password salah.',
             ]);
@@ -78,6 +98,8 @@ class AuthController extends Controller
             $this->throttle->clear($request);
             $request->session()->put('2fa.user_id', $user->id);
             $request->session()->put('2fa.remember', $remember);
+            $request->session()->put('2fa.expires_at', now()->addMinutes(5)->timestamp);
+            $request->session()->put('2fa.attempts', 0);
 
             return redirect()->route('two-factor.challenge');
         }
@@ -103,6 +125,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        cookie()->queue(cookie()->forget('cms_logged_in'));
 
         return redirect()->route('login')
             ->with('success', 'Anda telah berhasil logout.');

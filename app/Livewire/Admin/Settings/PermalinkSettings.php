@@ -48,6 +48,8 @@ class PermalinkSettings extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->hasPermission('settings.edit'), 403);
+
         $this->validate([
             'postBase' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9\-]+$/'],
             'categoryBase' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9\-]+$/'],

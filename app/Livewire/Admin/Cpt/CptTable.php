@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Cpt;
 
 use App\Models\CustomPostType;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -42,6 +43,10 @@ class CptTable extends Component
 
     public function sortBy(string $field)
     {
+        if (! in_array($field, ['name', 'singular_label', 'plural_label', 'slug', 'is_active', 'created_at'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -52,6 +57,8 @@ class CptTable extends Component
 
     public function toggleStatus(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('cpt.edit'), 403);
+
         $cpt = CustomPostType::findOrFail($id);
         $cpt->update(['is_active' => ! $cpt->is_active]);
 
@@ -61,6 +68,7 @@ class CptTable extends Component
         ]);
     }
 
+    #[Locked]
     public $targetDeleteId = null;
 
     public $showDeleteModal = false;
@@ -69,6 +77,8 @@ class CptTable extends Component
 
     public function confirmDelete(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('cpt.delete'), 403);
+
         $this->targetDeleteId = $id;
         $this->showDeleteModal = true;
     }
@@ -81,6 +91,8 @@ class CptTable extends Component
 
     public function performDelete()
     {
+        abort_unless(auth()->user()?->hasPermission('cpt.delete'), 403);
+
         if (! $this->targetDeleteId) {
             return;
         }
@@ -122,6 +134,11 @@ class CptTable extends Component
 
     public function render()
     {
+        $sortField = in_array($this->sortField, ['name', 'singular_label', 'plural_label', 'slug', 'is_active', 'created_at'], true)
+            ? $this->sortField
+            : 'created_at';
+        $sortDirection = strtolower($this->sortDirection) === 'asc' ? 'asc' : 'desc';
+
         $postTypes = CustomPostType::query()
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
@@ -138,7 +155,7 @@ class CptTable extends Component
                     $query->where('is_active', false);
                 }
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->orderBy($sortField, $sortDirection)
             ->paginate($this->perPage);
 
         return view('livewire.admin.cpt.cpt-table', [

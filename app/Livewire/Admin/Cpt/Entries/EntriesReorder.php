@@ -4,10 +4,12 @@ namespace App\Livewire\Admin\Cpt\Entries;
 
 use App\Models\CptEntry;
 use App\Models\CustomPostType;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class EntriesReorder extends Component
 {
+    #[Locked]
     public CustomPostType $postType;
 
     public ?int $parentId = null;
@@ -19,8 +21,12 @@ class EntriesReorder extends Component
 
     public function updateOrder(array $orderedIds)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.edit', 'cpt.entries.edit']), 403);
+
         foreach ($orderedIds as $index => $id) {
-            CptEntry::where('id', $id)->update(['menu_order' => $index]);
+            CptEntry::where('post_type_id', $this->postType->id)
+                ->where('id', (int) $id)
+                ->update(['menu_order' => (int) $index]);
         }
 
         session()->flash('success', 'Menu order updated successfully!');

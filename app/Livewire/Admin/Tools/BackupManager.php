@@ -3,19 +3,76 @@
 namespace App\Livewire\Admin\Tools;
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
 class BackupManager extends Component
 {
     public bool $isGenerating = false;
 
-    protected function getBackupDir(): string
+    public function mount(): void
     {
-        return storage_path('app/'.config('backup.backup.name', config('app.name', 'laravel-backup')));
+        $this->authorizeSuperAdmin();
+    }
+
+    protected function authorizeSuperAdmin(): void
+    {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+    }
+
+    protected function getBackupDiskName(): string
+    {
+        $disks = config('backup.backup.destination.disks', ['local']);
+
+        return is_array($disks) && ! empty($disks[0]) ? (string) $disks[0] : 'local';
+    }
+
+    protected function getBackupName(): string
+    {
+        return trim((string) config('backup.backup.name', config('app.name', 'laravel-backup')), '/\\');
+    }
+
+    /**
+     * Candidate backup directories: primary configured disk root first,
+     * with legacy storage/app/{name} fallback for older archives.
+     *
+     * @return list<string>
+     */
+    protected function getBackupDirs(): array
+    {
+        $name = $this->getBackupName();
+        $diskPath = Storage::disk($this->getBackupDiskName())->path($name);
+        $legacyPath = storage_path('app/'.$name);
+
+        $dirs = [$diskPath];
+        if (realpath($diskPath) !== realpath($legacyPath) && $diskPath !== $legacyPath) {
+            $dirs[] = $legacyPath;
+        }
+
+        return $dirs;
+    }
+
+    protected function resolveBackupFilePath(string $filename): ?string
+    {
+        $safeName = basename($filename);
+        if ($safeName === '' || $safeName !== $filename || ! str_ends_with(strtolower($safeName), '.zip')) {
+            return null;
+        }
+
+        foreach ($this->getBackupDirs() as $dir) {
+            $candidate = rtrim($dir, '/\\').DIRECTORY_SEPARATOR.$safeName;
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     public function createBackup()
     {
+        $this->authorizeSuperAdmin();
+
         $this->isGenerating = true;
         Artisan::call('backup:run');
         $this->isGenerating = false;
@@ -28,8 +85,10 @@ class BackupManager extends Component
 
     public function downloadBackup(string $filename)
     {
-        $filePath = $this->getBackupDir().'/'.basename($filename);
-        if (! file_exists($filePath)) {
+        $this->authorizeSuperAdmin();
+
+        $filePath = $this->resolveBackupFilePath($filename);
+        if (! $filePath) {
             $this->dispatch('notify', ['type' => 'error', 'message' => 'Backup file not found.']);
 
             return null;
@@ -40,8 +99,10 @@ class BackupManager extends Component
 
     public function deleteBackup(string $filename)
     {
-        $filePath = $this->getBackupDir().'/'.basename($filename);
-        if (file_exists($filePath)) {
+        $this->authorizeSuperAdmin();
+
+        $filePath = $this->resolveBackupFilePath($filename);
+        if ($filePath && is_file($filePath)) {
             unlink($filePath);
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Backup deleted.']);
         }
@@ -49,21 +110,34 @@ class BackupManager extends Component
 
     public function render()
     {
-        $backupDir = $this->getBackupDir();
-        $backups = [];
+        $this->authorizeSuperAdmin();
 
-        if (file_exists($backupDir)) {
-            $files = glob($backupDir.'/*.zip');
+        $backups = [];
+        $seen = [];
+
+        foreach ($this->getBackupDirs() as $backupDir) {
+            if (! is_dir($backupDir)) {
+                continue;
+            }
+
+            $files = glob(rtrim($backupDir, '/\\').'/*.zip') ?: [];
             foreach ($files as $file) {
+                $base = basename($file);
+                if (isset($seen[$base])) {
+                    continue;
+                }
+                $seen[$base] = true;
+
                 $backups[] = [
-                    'filename' => basename($file),
+                    'filename' => $base,
                     'size' => round(filesize($file) / (1024 * 1024), 2).' MB',
                     'created_at' => date('M d, Y @ H:i:s', filemtime($file)),
                     'timestamp' => filemtime($file),
                 ];
             }
-            usort($backups, fn ($a, $b) => $b['timestamp'] <=> $a['timestamp']);
         }
+
+        usort($backups, fn ($a, $b) => $b['timestamp'] <=> $a['timestamp']);
 
         return view('livewire.admin.tools.backup-manager', [
             'backups' => $backups,

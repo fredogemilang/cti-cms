@@ -46,8 +46,11 @@ class PluginController extends Controller
      */
     public function store(Request $request)
     {
+        $user = auth()->user();
+        abort_unless($user && $user->isSuperAdmin() && $user->hasPermission('plugins.install'), 403);
+
         $request->validate([
-            'plugin_zip' => ['required', 'file', 'mimes:zip', 'max:10240'], // 10MB max
+            'plugin_zip' => ['required', 'file', 'mimes:zip', 'extensions:zip', 'max:10240'], // 10MB max
         ]);
 
         try {
@@ -68,6 +71,8 @@ class PluginController extends Controller
      */
     public function activate(Plugin $plugin)
     {
+        abort_unless(auth()->user()?->hasPermission('plugins.activate'), 403);
+
         try {
             $this->pluginManager->activate($plugin);
 
@@ -84,6 +89,8 @@ class PluginController extends Controller
      */
     public function deactivate(Plugin $plugin)
     {
+        abort_unless(auth()->user()?->hasPermission('plugins.deactivate'), 403);
+
         try {
             $this->pluginManager->deactivate($plugin);
 
@@ -104,6 +111,9 @@ class PluginController extends Controller
      */
     public function destroy(Request $request, Plugin $plugin)
     {
+        $user = auth()->user();
+        abort_unless($user && $user->isSuperAdmin() && $user->hasPermission('plugins.delete'), 403);
+
         try {
             $deleteData = $request->boolean('delete_data', false);
             $this->pluginManager->uninstall($plugin, $deleteData);

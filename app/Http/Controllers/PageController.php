@@ -109,8 +109,10 @@ class PageController extends Controller
      */
     public function preview(int $id)
     {
+        $user = auth()->user();
+
         // Only allow preview for authenticated users with permission
-        if (! auth()->check() || ! auth()->user()->hasPermission('pages.edit')) {
+        if (! $user || ! $user->hasPermission('pages.edit')) {
             abort(403);
         }
 
@@ -124,6 +126,15 @@ class PageController extends Controller
                 ->with('childBlocks')
                 ->orderBy('order');
         }])->findOrFail($id);
+
+        if (
+            $page->status !== 'published'
+            && (int) $page->author_id !== (int) $user->id
+            && ! $user->isSuperAdmin()
+            && ! $user->hasPermission('content.approve')
+        ) {
+            abort(403);
+        }
 
         View::share('page', $page);
 

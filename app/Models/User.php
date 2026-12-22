@@ -69,6 +69,43 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        $revokeTokensAndSessions = function (self $user, bool $clearRememberToken = false): void {
+            try {
+                ApiToken::where('tokenable_type', self::class)
+                    ->where('tokenable_id', $user->id)
+                    ->delete();
+            } catch (\Throwable) {
+            }
+
+            try {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            } catch (\Throwable) {
+            }
+
+            if ($clearRememberToken && $user->remember_token !== null) {
+                try {
+                    DB::table($user->getTable())
+                        ->where('id', $user->id)
+                        ->update(['remember_token' => null]);
+                    $user->forceFill(['remember_token' => null])->syncOriginalAttribute('remember_token');
+                } catch (\Throwable) {
+                }
+            }
+        };
+
+        static::deleting(function (self $user) use ($revokeTokensAndSessions): void {
+            $revokeTokensAndSessions($user, false);
+        });
+
+        static::updated(function (self $user) use ($revokeTokensAndSessions): void {
+            if ($user->wasChanged('is_active') && ! $user->is_active) {
+                $revokeTokensAndSessions($user, true);
+            }
+        });
+    }
+
     /**
      * Get pages authored by this user.
      */

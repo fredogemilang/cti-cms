@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Webhook;
 use App\Models\WebhookDelivery;
+use App\Support\SafeUrlValidator;
+use Closure;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 
 class WebhookAdminController extends Controller
 {
@@ -28,12 +31,21 @@ class WebhookAdminController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'url' => 'required|url|max:500',
-            'events' => 'required|array',
-            'secret' => 'nullable|string|max:255',
-            'is_active' => 'nullable|boolean',
+            'name' => ['required', 'string', 'max:255'],
+            'url' => ['required', 'url', 'max:500', $this->safeWebhookUrlRule()],
+            'events' => ['required', 'array', 'min:1'],
+            'events.*' => ['string', 'max:100'],
+            'secret' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['nullable', 'boolean'],
         ]);
+
+        $signingSecret = (isset($validated['secret']) && $validated['secret'] !== '')
+            ? $validated['secret']
+            : Webhook::generateSecret();
+        unset($validated['secret']);
+
+        $validated['signing_secret'] = $signingSecret;
+        $validated['created_by'] = auth()->id();
 
         $webhook = Webhook::create($validated);
 
@@ -52,12 +64,20 @@ class WebhookAdminController extends Controller
         $webhook = Webhook::findOrFail($id);
 
         $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'url' => 'sometimes|required|url|max:500',
-            'events' => 'sometimes|required|array',
-            'secret' => 'nullable|string|max:255',
-            'is_active' => 'nullable|boolean',
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'url' => ['sometimes', 'required', 'url', 'max:500', $this->safeWebhookUrlRule()],
+            'events' => ['sometimes', 'required', 'array', 'min:1'],
+            'events.*' => ['string', 'max:100'],
+            'secret' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['nullable', 'boolean'],
         ]);
+
+        if (array_key_exists('secret', $validated)) {
+            if ($validated['secret'] !== null && $validated['secret'] !== '') {
+                $validated['signing_secret'] = $validated['secret'];
+            }
+            unset($validated['secret']);
+        }
 
         $webhook->update($validated);
 
@@ -94,5 +114,16 @@ class WebhookAdminController extends Controller
             'success' => true,
             'data' => $deliveries,
         ]);
+    }
+
+    protected function safeWebhookUrlRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            try {
+                SafeUrlValidator::validate((string) $value);
+            } catch (InvalidArgumentException $e) {
+                $fail($e->getMessage());
+            }
+        };
     }
 }

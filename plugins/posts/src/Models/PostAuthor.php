@@ -18,6 +18,10 @@ class PostAuthor extends Model
         'bio',
     ];
 
+    protected $hidden = [
+        'email',
+    ];
+
     protected static function boot()
     {
         parent::boot();

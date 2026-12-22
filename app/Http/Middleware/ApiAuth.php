@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use App\Models\ApiToken;
 use Closure;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -12,15 +14,25 @@ class ApiAuth
 {
     /**
      * Resolve `Authorization: Bearer <token>` into an authenticated API token
-     * (binds the owner onto $request->user()) and enforce per-token rate limit,
-     * IP allowlist, and optional ability requirement (passed via route arg).
+     * (binds the owner onto $request->user() and Auth::setUser()) and enforce
+     * active-owner check, per-token rate limit, IP allowlist, and optional
+     * ability requirement (passed via route arg).
      */
     public function handle(Request $request, Closure $next, ?string $ability = null): Response
     {
         $bearer = $request->bearerToken();
         if (! $bearer) {
-            if ($request->user()) {
-                return $next($request);
+            $existingUser = $request->user();
+            if ($existingUser) {
+                if (! ($existingUser->is_active ?? true)) {
+                    return $this->unauthorized('Invalid or inactive token owner.');
+                }
+
+                if ($existingUser instanceof Authenticatable) {
+                    Auth::setUser($existingUser);
+                }
+
+                return $this->withSecurityHeaders($next($request));
             }
 
             return $this->unauthorized('Missing bearer token.');
@@ -36,7 +48,12 @@ class ApiAuth
             return $this->unauthorized('Invalid or expired token.');
         }
 
-        if ($ability && ! $token->hasAbility($ability)) {
+        $owner = $token->tokenable;
+        if (! $owner || ! ($owner->is_active ?? true)) {
+            return $this->unauthorized('Invalid or inactive token owner.');
+        }
+
+        if ($ability && ! $this->hasAbility($token, $ability)) {
             return $this->forbidden("Token missing required ability: {$ability}");
         }
 
@@ -54,17 +71,35 @@ class ApiAuth
         }
         RateLimiter::hit($rateKey, 60);
 
-        // Bind owner to the request like a regular user.
-        $owner = $token->tokenable;
-        if ($owner) {
-            $request->setUserResolver(fn () => $owner);
+        // Bind owner to both Request and Auth guard so $request->user(), auth()->user(),
+        // auth()->id(), Gates, and permission:* middleware behave identically.
+        $request->setUserResolver(fn () => $owner);
+        if ($owner instanceof Authenticatable) {
+            Auth::setUser($owner);
         }
         $request->attributes->set('api_token', $token);
 
         $token->last_used_at = now();
         $token->saveQuietly();
 
-        return $next($request);
+        return $this->withSecurityHeaders($next($request));
+    }
+
+    protected function hasAbility(ApiToken $token, string $ability): bool
+    {
+        if ($ability === 'admin') {
+            return $token->hasAbility('admin') || $token->hasAbility('rest.admin');
+        }
+
+        return $token->hasAbility($ability);
+    }
+
+    protected function withSecurityHeaders(Response $response): Response
+    {
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     protected function unauthorized(string $msg): Response

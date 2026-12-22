@@ -21,8 +21,9 @@ class PasswordResetNotification extends Notification
 
     public function toMail($notifiable): MailMessage
     {
-        $adminPath = trim(config('admin.path', 'admin'), '/');
-        $url = url("/{$adminPath}/reset-password/{$this->token}?email=".urlencode($notifiable->email));
+        $adminPath = trim((string) config('admin.path', 'admin'), '/');
+        $baseUrl = rtrim((string) config('app.url', url('/')), '/');
+        $url = "{$baseUrl}/{$adminPath}/reset-password/".rawurlencode($this->token).'?email='.rawurlencode((string) $notifiable->email);
         $expires = (int) setting('auth_password_reset_expire_minutes', 60);
         $site = setting('site_name', config('app.name', 'Web CMS'));
 
@@ -32,7 +33,7 @@ class PasswordResetNotification extends Notification
         if ($template) {
             $renderer = app(EmailTemplateRenderer::class);
             $vars = [
-                'site' => ['name' => $site, 'url' => url('/')],
+                'site' => ['name' => $site, 'url' => $baseUrl],
                 'user' => [
                     'name' => $notifiable->name ?? '',
                     'email' => $notifiable->email,

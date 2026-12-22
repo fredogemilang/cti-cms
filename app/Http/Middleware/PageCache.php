@@ -70,15 +70,32 @@ class PageCache
             return false;
         }
 
+        // Skip non-empty query strings (except safe pagination `page`) so random /?cb=... cannot flood cache
+        $queryKeys = array_keys($request->query());
+        if (! empty(array_diff($queryKeys, ['page']))) {
+            return false;
+        }
+        if ($request->query->has('page')) {
+            $pageParam = $request->query('page');
+            if (! is_scalar($pageParam) || ! preg_match('/^[1-9]\d{0,4}$/', (string) $pageParam)) {
+                return false;
+            }
+        }
+
         // Skip deferred AJAX fragment paths
-        if (str_starts_with(ltrim($request->path(), '/'), '_deferred')) {
+        $trimmedPath = trim($request->path(), '/');
+        if (str_starts_with($trimmedPath, '_deferred')) {
             return false;
         }
 
         // Skip admin path
-        $adminPath = trim(config('admin.path', 'admin'), '/');
-        if ($adminPath !== '' && str_starts_with(ltrim($request->path(), '/'), $adminPath)) {
-            return false;
+        foreach (array_unique(array_filter([
+            trim((string) config('admin.path', 'admin'), '/'),
+            trim((string) config('cms.path', 'ctrlpanel'), '/'),
+        ])) as $adminPath) {
+            if ($trimmedPath === $adminPath || str_starts_with($trimmedPath, $adminPath.'/')) {
+                return false;
+            }
         }
 
         // Skip excluded paths
@@ -97,8 +114,11 @@ class PageCache
     protected function cacheKey(Request $request): string
     {
         $version = Cache::get('page-cache:version', 1);
+        $locale = app()->getLocale();
+        $page = $request->query('page');
+        $normalizedUrl = $request->url().($page !== null ? '?page='.$page : '');
 
-        return "page:v{$version}:".md5($request->fullUrl());
+        return "page:v{$version}:{$locale}:".md5($normalizedUrl);
     }
 
     public static function purgeAll(): void

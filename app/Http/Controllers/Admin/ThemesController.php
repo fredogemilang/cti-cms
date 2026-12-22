@@ -34,8 +34,11 @@ class ThemesController extends Controller
      */
     public function upload(Request $request)
     {
+        $user = auth()->user();
+        abort_unless($user && $user->isSuperAdmin() && $user->hasPermission('themes.manage'), 403);
+
         $request->validate([
-            'theme_zip' => ['required', 'file', 'mimes:zip', 'max:102400'], // 100MB max
+            'theme_zip' => ['required', 'file', 'mimes:zip', 'extensions:zip', 'max:102400'], // 100MB max
         ]);
 
         try {
@@ -56,6 +59,8 @@ class ThemesController extends Controller
      */
     public function activate(Theme $theme)
     {
+        abort_unless(auth()->user()?->hasPermission('themes.manage'), 403);
+
         try {
             $this->themeManager->activate($theme);
 
@@ -72,6 +77,9 @@ class ThemesController extends Controller
      */
     public function destroy(Theme $theme)
     {
+        $user = auth()->user();
+        abort_unless($user && $user->isSuperAdmin() && $user->hasPermission('themes.manage'), 403);
+
         try {
             // Prevent deleting active theme
             if ($theme->is_active) {

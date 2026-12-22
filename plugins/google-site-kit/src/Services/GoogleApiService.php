@@ -6,6 +6,7 @@ use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class GoogleApiService
 {
@@ -26,6 +27,14 @@ class GoogleApiService
             'https://www.googleapis.com/auth/analytics.readonly',
         ];
 
+        $state = Str::random(40);
+        try {
+            if (app()->bound('session')) {
+                session(['gsk_oauth_state' => $state]);
+            }
+        } catch (\Throwable) {
+        }
+
         $params = [
             'client_id' => $clientId,
             'redirect_uri' => $redirectUri,
@@ -33,6 +42,7 @@ class GoogleApiService
             'scope' => implode(' ', $scopes),
             'access_type' => 'offline',
             'prompt' => 'consent',
+            'state' => $state,
         ];
 
         return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($params);
@@ -41,8 +51,15 @@ class GoogleApiService
     /**
      * Exchange authorization code for access and refresh tokens.
      */
-    public function handleCallback(string $code): bool
+    public function handleCallback(string $code, ?string $state = null): bool
     {
+        if ($state !== null) {
+            $expected = (string) session()->pull('gsk_oauth_state', '');
+            if ($expected === '' || ! hash_equals($expected, $state)) {
+                return false;
+            }
+        }
+
         $clientId = setting('gsk_client_id');
         $clientSecret = setting('gsk_client_secret');
         $redirectUri = route('admin.google-site-kit.callback');

@@ -17,6 +17,8 @@ class UserController extends Controller
      */
     public function index()
     {
+        abort_unless(auth()->user()?->hasPermission('users.view'), 403);
+
         $users = User::with('roles')
             ->latest()
             ->paginate(15);
@@ -29,7 +31,9 @@ class UserController extends Controller
      */
     public function create()
     {
-        $roles = Role::all();
+        abort_unless(auth()->user()?->hasPermission('users.create'), 403);
+
+        $roles = Role::when(! auth()->user()?->isSuperAdmin(), fn ($q) => $q->where('is_super_admin', false))->get();
 
         return view('admin.users.create', compact('roles'));
     }
@@ -39,6 +43,8 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        abort_unless(auth()->user()?->hasPermission('users.create'), 403);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -50,6 +56,13 @@ class UserController extends Controller
             'is_active' => ['boolean'],
         ]);
 
+        if (! empty($validated['roles'])) {
+            $selectedRole = Role::findOrFail($validated['roles']);
+            if ($selectedRole->is_super_admin && ! auth()->user()?->isSuperAdmin()) {
+                abort(403, 'Only Super Admins can assign a Super Admin role.');
+            }
+        }
+
         $avatarPath = null;
         if ($request->hasFile('avatar')) {
             $avatarPath = $request->file('avatar')->store('avatars', 'public');
@@ -58,7 +71,7 @@ class UserController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'username' => $validated['username'],
+            'username' => $validated['username'] ?? null,
             'password' => Hash::make($validated['password']),
             'bio' => $validated['bio'] ?? null,
             'avatar' => $avatarPath,
@@ -66,8 +79,6 @@ class UserController extends Controller
         ]);
 
         if (! empty($validated['roles'])) {
-            // Template uses single select, but we support multiple roles in backend
-            // For now, we'll just attach the selected role
             $user->roles()->sync([$validated['roles']]);
         }
 
@@ -81,6 +92,8 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
+        abort_unless(auth()->user()?->hasPermission('users.view'), 403);
+
         $user->load('roles');
 
         return view('admin.users.show', compact('user'));
@@ -91,8 +104,14 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
-        $roles = Role::all();
+        abort_unless(auth()->user()?->hasPermission('users.edit'), 403);
+
         $user->load('roles');
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can edit a Super Admin account.');
+        }
+
+        $roles = Role::when(! auth()->user()?->isSuperAdmin(), fn ($q) => $q->where('is_super_admin', false))->get();
 
         return view('admin.users.edit', compact('user', 'roles'));
     }
@@ -102,6 +121,13 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        abort_unless(auth()->user()?->hasPermission('users.edit'), 403);
+
+        $user->load('roles');
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can modify a Super Admin account.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
@@ -109,6 +135,15 @@ class UserController extends Controller
             'roles' => ['array'],
             'roles.*' => ['exists:roles,id'],
         ]);
+
+        if (isset($validated['roles']) && ! auth()->user()?->isSuperAdmin()) {
+            $hasSuperAdminRole = Role::whereIn('id', $validated['roles'])
+                ->where('is_super_admin', true)
+                ->exists();
+            if ($hasSuperAdminRole) {
+                abort(403, 'Only Super Admins can assign a Super Admin role.');
+            }
+        }
 
         $user->update([
             'name' => $validated['name'],
@@ -118,6 +153,7 @@ class UserController extends Controller
         if (! empty($validated['password'])) {
             $user->update([
                 'password' => Hash::make($validated['password']),
+                'password_changed_at' => now(),
             ]);
         }
 
@@ -135,6 +171,13 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user)
     {
+        abort_unless(auth()->user()?->hasPermission('users.delete'), 403);
+
+        $user->load('roles');
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can delete a Super Admin account.');
+        }
+
         // Prevent deleting yourself
         if ($user->id === auth()->id()) {
             return redirect()

@@ -372,6 +372,8 @@ class SeoGeneralSettings extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->hasPermission('seo.edit'), 403);
+
         $this->validate([
             'siteName' => 'required|string|max:200',
             'siteAlternateName' => 'nullable|string|max:200',

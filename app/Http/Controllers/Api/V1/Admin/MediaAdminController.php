@@ -26,7 +26,13 @@ class MediaAdminController extends Controller
         $allowedExt = config('media.allowed_extensions', ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'pdf', 'doc', 'docx']);
 
         $validator = Validator::make($request->all(), [
-            'file' => 'required|file|max:'.$maxSize,
+            'file' => [
+                'required',
+                'file',
+                'max:'.$maxSize,
+                'mimes:'.implode(',', $allowedExt),
+                'extensions:'.implode(',', $allowedExt),
+            ],
             'alt_text' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:1000',

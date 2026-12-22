@@ -2,10 +2,12 @@
 
 namespace Plugins\Posts\Livewire;
 
-use App\Models\Media;
 use App\Models\User;
+use App\Services\MediaService;
+use App\Services\SvgSanitizerService;
+use App\Support\SafeUrlValidator;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -71,8 +73,20 @@ class WordPressMigration extends Component
         'wpUrl' => 'required|url',
     ];
 
+    public function mount(): void
+    {
+        $this->authorizeMigration();
+    }
+
+    protected function authorizeMigration(): void
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->isSuperAdmin() || $user->hasPermission('posts.create')), 403);
+    }
+
     public function validateUrl()
     {
+        $this->authorizeMigration();
         $this->validate();
 
         // Normalize URL
@@ -87,6 +101,9 @@ class WordPressMigration extends Component
             }
         }
 
+        // SSRF check against internal/private/CGNAT hosts
+        SafeUrlValidator::validate($url);
+
         $this->wpUrl = $url;
         $this->isValidUrl = true;
     }
@@ -98,6 +115,7 @@ class WordPressMigration extends Component
 
     public function fetchPostsInfo()
     {
+        $this->authorizeMigration();
         $this->isLoading = true;
         $this->errorMessage = '';
 
@@ -105,7 +123,7 @@ class WordPressMigration extends Component
             $this->validateUrl();
 
             // Fetch first page to get total count
-            $response = Http::timeout(30)->get($this->wpUrl, [
+            $response = SafeUrlValidator::httpClient($this->wpUrl, 20)->get($this->wpUrl, [
                 'per_page' => $this->perPage,
                 'page' => 1,
                 '_embed' => true,
@@ -154,7 +172,8 @@ class WordPressMigration extends Component
         // 1. Try WP REST API taxonomies endpoint
         try {
             $baseUrl = Str::before($this->wpUrl, '/wp/v2/posts');
-            $taxResponse = Http::timeout(15)->get($baseUrl.'/wp/v2/taxonomies');
+            $taxUrl = $baseUrl.'/wp/v2/taxonomies';
+            $taxResponse = SafeUrlValidator::httpClient($taxUrl, 15)->get($taxUrl);
             if ($taxResponse->successful()) {
                 $taxData = $taxResponse->json();
                 foreach ($taxData as $slug => $tax) {
@@ -229,6 +248,9 @@ class WordPressMigration extends Component
 
     public function startBatchImport(int $limit = 0)
     {
+        $this->authorizeMigration();
+        SafeUrlValidator::validate($this->wpUrl);
+
         $this->targetTotalPosts = ($limit > 0) ? min($limit, $this->totalPosts) : $this->totalPosts;
         $this->totalBatchCount = (int) max(1, ceil($this->targetTotalPosts / $this->batchSize));
         $this->currentBatchIndex = 0;
@@ -255,6 +277,8 @@ class WordPressMigration extends Component
 
     public function processNextBatch()
     {
+        $this->authorizeMigration();
+
         if (! $this->isBatchImporting || $this->importFinished) {
             return;
         }
@@ -272,7 +296,7 @@ class WordPressMigration extends Component
         $this->currentBatchStatus = "Processing batch {$batchPage} of {$this->totalBatchCount} (12 posts/batch)...";
 
         try {
-            $response = Http::timeout(60)->withOptions(['verify' => false])->get($this->wpUrl, [
+            $response = SafeUrlValidator::httpClient($this->wpUrl, 20)->get($this->wpUrl, [
                 'per_page' => $this->batchSize,
                 'page' => $batchPage,
                 '_embed' => true,
@@ -318,11 +342,13 @@ class WordPressMigration extends Component
 
     public function importPosts(int $limit = 0)
     {
+        $this->authorizeMigration();
         $this->startBatchImport($limit);
     }
 
     public function importAllPosts()
     {
+        $this->authorizeMigration();
         $this->startBatchImport(0);
     }
 
@@ -615,59 +641,101 @@ class WordPressMigration extends Component
     }
 
     /**
-     * Download image to storage and register in Media Library
+     * Download image to storage and register in Media Library via MediaService
      */
     protected function downloadImage($url)
     {
+        $tmpPath = null;
+
         try {
+            if (! is_string($url) || trim($url) === '') {
+                return null;
+            }
+
             if (Str::startsWith($url, '//')) {
                 $url = 'https:'.$url;
             }
 
-            $response = Http::timeout(45)->withOptions([
-                'verify' => false,
-            ])->get($url);
+            $response = SafeUrlValidator::httpClient($url, 20)->get($url);
 
             if (! $response->successful()) {
                 return null;
             }
 
-            // Generate filename
-            $urlPath = parse_url($url, PHP_URL_PATH) ?? '';
-            $originalFilename = basename($urlPath);
-            $extension = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
-
-            if (empty($extension) || ! in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'])) {
-                $extension = 'jpg';
+            $body = $response->body();
+            $maxBytes = (int) config('media.max_file_size', 10240) * 1024;
+            if ($body === '' || strlen($body) > $maxBytes) {
+                return null;
             }
 
-            $filename = 'wp-import-'.time().'-'.Str::random(8).'.'.$extension;
+            $tmpPath = tempnam(sys_get_temp_dir(), 'wp_post_img_');
+            if ($tmpPath === false) {
+                return null;
+            }
+            file_put_contents($tmpPath, $body);
 
-            // Store file
-            $path = 'media/'.$filename;
-            Storage::disk('public')->put($path, $response->body());
+            $urlPath = (string) (parse_url($url, PHP_URL_PATH) ?? '');
+            $originalFilename = basename($urlPath);
+            $urlExt = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
+            $contentTypeHeader = strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0] ?? ''));
+
+            $detectedMime = null;
+            $detectedExt = null;
+
+            // 1. Check real raster image bytes via getimagesize()
+            $imageInfo = @getimagesize($tmpPath);
+            if (is_array($imageInfo) && ! empty($imageInfo['mime'])) {
+                $rasterMap = [
+                    'image/jpeg' => 'jpg',
+                    'image/jpg' => 'jpg',
+                    'image/png' => 'png',
+                    'image/gif' => 'gif',
+                    'image/webp' => 'webp',
+                ];
+                $mime = strtolower((string) $imageInfo['mime']);
+                if (isset($rasterMap[$mime])) {
+                    $detectedMime = $mime === 'image/jpg' ? 'image/jpeg' : $mime;
+                    $detectedExt = $rasterMap[$mime];
+                }
+            }
+
+            // 2. Otherwise check if it is a genuine, sanitizable SVG
+            if ($detectedMime === null && ($contentTypeHeader === 'image/svg+xml' || $urlExt === 'svg')) {
+                $cleanSvg = app(SvgSanitizerService::class)->clean($body);
+                if ($cleanSvg !== null && stripos($cleanSvg, '<svg') !== false) {
+                    file_put_contents($tmpPath, $cleanSvg);
+                    $detectedMime = 'image/svg+xml';
+                    $detectedExt = 'svg';
+                }
+            }
+
+            if ($detectedMime === null || $detectedExt === null) {
+                Log::warning('Rejected non-image payload during WordPress post import', ['url' => $url]);
+
+                return null;
+            }
 
             $userId = auth()->id() ?? (User::first()->id ?? 1);
+            $baseTitle = pathinfo($originalFilename ?: 'wp-import', PATHINFO_FILENAME);
+            $safeName = (Str::slug($baseTitle) ?: 'wp-import').'.'.$detectedExt;
 
-            // Register in Media Library
-            Media::create([
-                'filename' => $filename,
-                'original_filename' => $originalFilename ?: $filename,
-                'mime_type' => $response->header('Content-Type') ?? 'image/jpeg',
-                'file_extension' => $extension,
-                'size' => strlen($response->body()),
-                'path' => $path,
-                'title' => pathinfo($originalFilename ?: $filename, PATHINFO_FILENAME),
+            $uploadedFile = new UploadedFile($tmpPath, $safeName, $detectedMime, null, true);
+            $media = app(MediaService::class)->upload($uploadedFile, [
+                'title' => $baseTitle ?: 'Imported Image',
                 'description' => 'Imported from WordPress',
                 'uploaded_by' => $userId,
             ]);
 
-            return $path;
+            return $media->path;
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Failed to download image: '.$url, ['error' => $e->getMessage()]);
 
             return null;
+        } finally {
+            if ($tmpPath && file_exists($tmpPath)) {
+                @unlink($tmpPath);
+            }
         }
     }
 
@@ -780,6 +848,7 @@ class WordPressMigration extends Component
 
     public function runScanner1()
     {
+        $this->authorizeMigration();
         $this->isLoading = true;
         $this->errorMessage = '';
 
@@ -850,6 +919,8 @@ class WordPressMigration extends Component
 
     public function runScanner2()
     {
+        $this->authorizeMigration();
+
         if (! $this->scanner1Completed) {
             $this->errorMessage = 'Scanner 2 can only be run after Scanner 1 is completed.';
 
@@ -944,6 +1015,8 @@ class WordPressMigration extends Component
 
     public function resetMigration()
     {
+        $this->authorizeMigration();
+
         $this->step = 1;
         $this->wpUrl = '';
         $this->totalPosts = 0;

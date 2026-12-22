@@ -3,6 +3,7 @@
 namespace Plugins\GoogleSiteKit\Livewire;
 
 use App\Models\Setting;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Plugins\GoogleSiteKit\Services\GoogleApiService;
 
@@ -11,6 +12,9 @@ class Settings extends Component
     public string $clientId = '';
 
     public string $clientSecret = '';
+
+    #[Locked]
+    public bool $hasClientSecret = false;
 
     public string $propertyId = '';
 
@@ -25,17 +29,24 @@ class Settings extends Component
     public function mount(GoogleApiService $api)
     {
         $this->clientId = (string) setting('gsk_client_id', '');
-        $this->clientSecret = (string) setting('gsk_client_secret', '');
+        $this->hasClientSecret = ! empty(setting('gsk_client_secret', ''));
+        $this->clientSecret = '';
         $this->propertyId = (string) setting('gsk_ga4_property_id', '');
         $this->isConnected = $api->isConnected();
     }
 
     public function save()
     {
+        abort_unless(auth()->user()?->hasPermission('google-site-kit.edit'), 403);
+
         $this->validate();
 
         $this->saveSetting('gsk_client_id', $this->clientId);
-        $this->saveSetting('gsk_client_secret', $this->clientSecret);
+        if ($this->clientSecret !== '') {
+            $this->saveSetting('gsk_client_secret', $this->clientSecret);
+            $this->hasClientSecret = true;
+            $this->clientSecret = '';
+        }
         $this->saveSetting('gsk_ga4_property_id', $this->propertyId);
 
         session()->flash('success', 'Google Site Kit credentials saved successfully.');

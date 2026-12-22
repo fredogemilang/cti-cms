@@ -7,12 +7,15 @@ use App\Models\CustomTaxonomy;
 use App\Models\TaxonomyTerm;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class TaxonomyForm extends Component
 {
+    #[Locked]
     public ?int $taxonomyId = null;
 
+    #[Locked]
     public bool $isEdit = false;
 
     // General Tab
@@ -115,6 +118,8 @@ class TaxonomyForm extends Component
 
     public function save()
     {
+        abort_unless(auth()->user()?->hasPermission($this->isEdit ? 'taxonomies.edit' : 'taxonomies.create'), 403);
+
         $this->validate();
 
         $data = [
@@ -159,6 +164,8 @@ class TaxonomyForm extends Component
 
     public function delete()
     {
+        abort_unless(auth()->user()?->hasPermission('taxonomies.delete'), 403);
+
         if (! $this->isEdit || ! $this->taxonomyId) {
             return;
         }

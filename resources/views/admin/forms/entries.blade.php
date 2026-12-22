@@ -291,6 +291,11 @@
                     if (is_array($value)) {
                         $value = implode(', ', $value);
                     }
+                    if (in_array($field->type, ['file', 'image'], true) && is_string($value) && $value !== '' && $value !== '-') {
+                        if (preg_match('#^(media|uploads|form-submissions)/#', $value)) {
+                            $value = '/storage/' . ltrim($value, '/');
+                        }
+                    }
                     $data[] = [
                         'label' => $field->label,
                         'value' => $value ?? '-',
@@ -302,6 +307,7 @@
                 'id' => $entry->id,
                 'submitted_at' => $entry->created_at->format('M d, Y \a\t H:i'),
                 'ip_address' => $entry->ip_address,
+                'user_agent' => $entry->user_agent,
                 'fields' => $data,
                 'attribution' => $entry->getAttributionData()
             ];
@@ -312,6 +318,29 @@
         // Store entries data for modal
         const entriesData = @json($entriesDataForModal);
 
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function safeHref(url) {
+            if (url === null || url === undefined) return '#';
+            const trimmed = String(url).trim();
+            if (
+                trimmed.startsWith('https://') ||
+                trimmed.startsWith('http://') ||
+                (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\'))
+            ) {
+                return trimmed;
+            }
+            return '#';
+        }
+
         function viewEntry(id) {
             const entry = entriesData[id];
             if (!entry) return;
@@ -319,30 +348,39 @@
             // Update header
             document.getElementById('entryId').textContent = '#' + entry.id + ' • ' + entry.submitted_at;
 
-            // Build content
+            // Build content with strict HTML escaping on every dynamic value
             let html = '<div class="space-y-4">';
             
             entry.fields.forEach(field => {
                 let valueHtml = '';
                 if (field.type === 'file' || field.type === 'image') {
-                    if (field.value && field.value !== '-') {
-                        valueHtml = `<a href="${field.value}" target="_blank" class="inline-flex items-center gap-2 text-[#2563EB] hover:underline">
-                            <span class="material-symbols-outlined text-[18px]">${field.type === 'image' ? 'image' : 'description'}</span>
+                    const href = safeHref(field.value);
+                    if (field.value && field.value !== '-' && href !== '#') {
+                        const iconName = field.type === 'image' ? 'image' : 'description';
+                        valueHtml = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-[#2563EB] hover:underline">
+                            <span class="material-symbols-outlined text-[18px]">${iconName}</span>
                             View File
                         </a>`;
                     } else {
                         valueHtml = '<span class="text-[#6F767E]">-</span>';
                     }
+                } else if (field.type === 'url') {
+                    const href = safeHref(field.value);
+                    if (field.value && field.value !== '-' && href !== '#') {
+                        valueHtml = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-[#2563EB] hover:underline break-all">${escapeHtml(field.value)}</a>`;
+                    } else {
+                        valueHtml = `<div class="text-[#111827] dark:text-[#FCFCFC]">${escapeHtml(field.value || '-')}</div>`;
+                    }
                 } else if (field.type === 'textarea') {
-                    valueHtml = `<div class="whitespace-pre-wrap text-[#111827] dark:text-[#FCFCFC]">${field.value || '-'}</div>`;
+                    valueHtml = `<div class="whitespace-pre-wrap text-[#111827] dark:text-[#FCFCFC]">${escapeHtml(field.value || '-')}</div>`;
                 } else {
-                    valueHtml = `<div class="text-[#111827] dark:text-[#FCFCFC]">${field.value || '-'}</div>`;
+                    valueHtml = `<div class="text-[#111827] dark:text-[#FCFCFC]">${escapeHtml(field.value || '-')}</div>`;
                 }
 
                 html += `
                     <div class="bg-gray-50 dark:bg-[#0B0B0B] rounded-xl p-4">
-                        <div class="text-xs font-bold text-[#6F767E] uppercase tracking-wider mb-2">${field.label}</div>
-                        \${valueHtml}
+                        <div class="text-xs font-bold text-[#6F767E] uppercase tracking-wider mb-2">${escapeHtml(field.label)}</div>
+                        ${valueHtml}
                     </div>
                 `;
             });
@@ -357,17 +395,17 @@
                             Attribution & Marketing Analytics
                         </div>
                         <div class="space-y-2 text-xs">
-                            \${attr.utm_source ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">UTM Source</span><span class="font-bold text-gray-900 dark:text-white bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 px-2 py-0.5 rounded font-mono">\${attr.utm_source}</span></div>` : ''}
-                            \${attr.utm_medium ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">UTM Medium</span><span class="font-bold text-gray-900 dark:text-white bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 px-2 py-0.5 rounded font-mono">\${attr.utm_medium}</span></div>` : ''}
-                            \${attr.utm_campaign ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">UTM Campaign</span><span class="font-bold text-gray-900 dark:text-white bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 px-2 py-0.5 rounded font-mono">\${attr.utm_campaign}</span></div>` : ''}
-                            \${attr.gclid ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Google Click ID (gclid)</span><span class="font-mono text-gray-900 dark:text-white break-all text-[11px]">\${attr.gclid}</span></div>` : ''}
-                            \${attr.fbclid ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Facebook Click ID (fbclid)</span><span class="font-mono text-gray-900 dark:text-white break-all text-[11px]">\${attr.fbclid}</span></div>` : ''}
-                            \${attr.device_type ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Device & OS</span><span class="font-medium text-gray-900 dark:text-white">\${attr.device_type} • \${attr.os || ''} (\${attr.browser || ''})</span></div>` : ''}
-                            \${attr.screen_resolution ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Screen & Lang</span><span class="font-mono text-gray-900 dark:text-white">\${attr.screen_resolution} (\${attr.browser_language || ''})</span></div>` : ''}
-                            \${attr.page_views_count ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Behavior Context</span><span class="font-medium text-gray-900 dark:text-white">\${attr.page_views_count} views • Converted in \${attr.time_to_convert || '-'}</span></div>` : ''}
-                            \${attr.initial_landing_page ? `<div class="py-2 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><div class="font-semibold text-gray-600 dark:text-gray-400 mb-1">Initial Landing Page</div><div class="font-mono text-blue-600 dark:text-blue-400 break-all text-[11px]">\${attr.initial_landing_page}</div></div>` : ''}
-                            \${attr.submission_page ? `<div class="py-2 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><div class="font-semibold text-gray-600 dark:text-gray-400 mb-1">Submission Page</div><div class="font-mono text-gray-900 dark:text-white break-all text-[11px]">\${attr.submission_page}</div></div>` : ''}
-                            \${attr.http_referrer ? `<div class="py-2 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><div class="font-semibold text-gray-600 dark:text-gray-400 mb-1">HTTP Referrer</div><div class="font-mono text-gray-500 break-all text-[11px]">\${attr.http_referrer}</div></div>` : ''}
+                            ${attr.utm_source ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">UTM Source</span><span class="font-bold text-gray-900 dark:text-white bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 px-2 py-0.5 rounded font-mono">${escapeHtml(attr.utm_source)}</span></div>` : ''}
+                            ${attr.utm_medium ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">UTM Medium</span><span class="font-bold text-gray-900 dark:text-white bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 px-2 py-0.5 rounded font-mono">${escapeHtml(attr.utm_medium)}</span></div>` : ''}
+                            ${attr.utm_campaign ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">UTM Campaign</span><span class="font-bold text-gray-900 dark:text-white bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 px-2 py-0.5 rounded font-mono">${escapeHtml(attr.utm_campaign)}</span></div>` : ''}
+                            ${attr.gclid ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Google Click ID (gclid)</span><span class="font-mono text-gray-900 dark:text-white break-all text-[11px]">${escapeHtml(attr.gclid)}</span></div>` : ''}
+                            ${attr.fbclid ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Facebook Click ID (fbclid)</span><span class="font-mono text-gray-900 dark:text-white break-all text-[11px]">${escapeHtml(attr.fbclid)}</span></div>` : ''}
+                            ${attr.device_type ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Device & OS</span><span class="font-medium text-gray-900 dark:text-white">${escapeHtml(attr.device_type)} • ${escapeHtml(attr.os || '')} (${escapeHtml(attr.browser || '')})</span></div>` : ''}
+                            ${attr.screen_resolution ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Screen & Lang</span><span class="font-mono text-gray-900 dark:text-white">${escapeHtml(attr.screen_resolution)} (${escapeHtml(attr.browser_language || '')})</span></div>` : ''}
+                            ${attr.page_views_count ? `<div class="flex items-center justify-between py-1.5 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><span class="font-semibold text-gray-600 dark:text-gray-400">Behavior Context</span><span class="font-medium text-gray-900 dark:text-white">${escapeHtml(attr.page_views_count)} views • Converted in ${escapeHtml(attr.time_to_convert || '-')}</span></div>` : ''}
+                            ${attr.initial_landing_page ? `<div class="py-2 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><div class="font-semibold text-gray-600 dark:text-gray-400 mb-1">Initial Landing Page</div><div class="font-mono text-blue-600 dark:text-blue-400 break-all text-[11px]">${escapeHtml(attr.initial_landing_page)}</div></div>` : ''}
+                            ${attr.submission_page ? `<div class="py-2 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><div class="font-semibold text-gray-600 dark:text-gray-400 mb-1">Submission Page</div><div class="font-mono text-gray-900 dark:text-white break-all text-[11px]">${escapeHtml(attr.submission_page)}</div></div>` : ''}
+                            ${attr.http_referrer ? `<div class="py-2 px-3 bg-gray-50 dark:bg-zinc-900 rounded-lg"><div class="font-semibold text-gray-600 dark:text-gray-400 mb-1">HTTP Referrer</div><div class="font-mono text-gray-500 break-all text-[11px]">${escapeHtml(attr.http_referrer)}</div></div>` : ''}
                         </div>
                     </div>
                 `;
@@ -380,11 +418,12 @@
                     <div class="text-sm text-[#6F767E]">
                         <div class="flex justify-between py-1">
                             <span>IP Address</span>
-                            <span class="font-mono">\${entry.ip_address || 'N/A'}</span>
+                            <span class="font-mono">${escapeHtml(entry.ip_address || 'N/A')}</span>
                         </div>
+                        ${entry.user_agent ? `<div class="py-1"><span class="block mb-0.5">User Agent</span><span class="font-mono text-xs break-all">${escapeHtml(entry.user_agent)}</span></div>` : ''}
                         <div class="flex justify-between py-1">
                             <span>Submitted</span>
-                            <span>\${entry.submitted_at}</span>
+                            <span>${escapeHtml(entry.submitted_at)}</span>
                         </div>
                     </div>
                 </div>

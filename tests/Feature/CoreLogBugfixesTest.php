@@ -69,7 +69,9 @@ class CoreLogBugfixesTest extends TestCase
         ]);
         app('router')->getRoutes()->refreshNameLookups();
 
-        $user = User::factory()->create();
+        $adminRole = Role::create(['name' => 'Administrator', 'slug' => 'administrator', 'is_super_admin' => true]);
+        $user = User::factory()->create(['is_active' => true]);
+        $user->assignRole($adminRole);
         $author = PostAuthor::create(['name' => $user->name, 'slug' => 'author-1', 'email' => $user->email]);
         $category = Category::create(['name' => 'Cloud', 'slug' => 'cloud']);
 
@@ -96,7 +98,7 @@ class CoreLogBugfixesTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.categories.0.slug', 'cloud');
 
-        $this->getJson('/api/v1/admin/posts')
+        $this->actingAs($user)->getJson('/api/v1/admin/posts')
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.data.0.categories.0.slug', 'cloud');

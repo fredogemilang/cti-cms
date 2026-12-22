@@ -38,6 +38,7 @@ use App\Livewire\Admin\Tools\BackupManager;
 use App\Models\CustomPostType;
 use App\Models\CustomTaxonomy;
 use App\Services\SettingsRegistry;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Get admin path from config
@@ -75,7 +76,7 @@ if (! empty($nonDefaultLocales)) {
 }
 
 // Public Language Switcher
-Route::get('/lang/{locale}', function (string $locale) {
+Route::get('/lang/{locale}', function (Request $request, string $locale) {
     $available = available_locales();
     if (in_array($locale, $available, true)) {
         session(['locale' => $locale]);
@@ -85,7 +86,13 @@ Route::get('/lang/{locale}', function (string $locale) {
         return redirect(current_page_localized_url($locale));
     }
 
-    return redirect()->back(fallback: url('/'));
+    $previous = url()->previous();
+    $prevHost = is_string($previous) ? parse_url($previous, PHP_URL_HOST) : null;
+    if ($prevHost && strcasecmp($prevHost, $request->getHost()) === 0) {
+        return redirect()->to($previous);
+    }
+
+    return redirect()->to(url('/'));
 })->name('locale.switch');
 
 // Public SEO & GEO
@@ -128,11 +135,13 @@ Route::prefix($adminPath)->group(function () {
         Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])
             ->name('password.request');
         Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])
-            ->name('password.email');
+            ->name('password.email')
+            ->middleware('throttle:10,1');
         Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showForm'])
             ->name('password.reset');
         Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
-            ->name('password.update');
+            ->name('password.update')
+            ->middleware('throttle:10,1');
 
         Route::get('/two-factor', [TwoFactorController::class, 'showChallenge'])
             ->name('two-factor.challenge');
@@ -146,8 +155,9 @@ Route::prefix($adminPath)->group(function () {
 // Admin Routes
 Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'enforce-2fa'])->group(function () {
     // Preview routes
-    Route::get('/pages/{id}/preview', [PageController::class, 'preview'])->name('pages.preview');
-    Route::get('/cpt-entries/{id}/preview', [ArchiveController::class, 'previewById'])->name('cpt-entries.preview');
+    Route::get('/cpt-entries/{id}/preview', [ArchiveController::class, 'previewById'])
+        ->name('cpt-entries.preview')
+        ->middleware('permission:cpt.view');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -160,7 +170,23 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'enforce-2fa'])->
 
     // Users Management
     Route::middleware('permission:users.view')->group(function () {
-        Route::resource('users', UserController::class);
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::get('users/create', [UserController::class, 'create'])
+            ->name('users.create')
+            ->middleware('permission:users.create');
+        Route::post('users', [UserController::class, 'store'])
+            ->name('users.store')
+            ->middleware('permission:users.create');
+        Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+        Route::get('users/{user}/edit', [UserController::class, 'edit'])
+            ->name('users.edit')
+            ->middleware('permission:users.edit');
+        Route::match(['put', 'patch'], 'users/{user}', [UserController::class, 'update'])
+            ->name('users.update')
+            ->middleware('permission:users.edit');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])
+            ->name('users.destroy')
+            ->middleware('permission:users.delete');
     });
 
     // Roles Management
@@ -203,7 +229,9 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'enforce-2fa'])->
     // Menus Management
     Route::middleware('permission:menus.view')->group(function () {
         Route::get('menus', [MenuController::class, 'index'])->name('menus.index');
-        Route::post('menus/reorder', [MenuController::class, 'reorder'])->name('menus.reorder');
+        Route::post('menus/reorder', [MenuController::class, 'reorder'])
+            ->name('menus.reorder')
+            ->middleware('permission:menus.edit');
     });
 
     // Media Management
@@ -310,7 +338,9 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'enforce-2fa'])->
             ->name('store')
             ->middleware('permission:forms.create');
         Route::get('/assignments', [FormController::class, 'assignments'])->name('assignments');
-        Route::post('/assignments', [FormController::class, 'saveAssignments'])->name('assignments.save');
+        Route::post('/assignments', [FormController::class, 'saveAssignments'])
+            ->name('assignments.save')
+            ->middleware('permission:forms.edit');
         Route::get('/{form}', [FormController::class, 'show'])->name('show');
         Route::get('/{form}/edit', [FormController::class, 'edit'])
             ->name('edit')

@@ -91,6 +91,16 @@ return [
             'databases' => [
                 env('DB_CONNECTION', 'mysql'),
             ],
+
+            /*
+             * Transient/sensitive runtime tables excluded from SQL dumps
+             * (wired into database.connections.{conn}.dump.exclude_tables on boot).
+             */
+            'exclude_tables' => [
+                'sessions',
+                'cache',
+                'cache_locks',
+            ],
         ],
 
         /*

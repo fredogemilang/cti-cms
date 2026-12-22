@@ -62,8 +62,20 @@ class ArchiveController extends Controller
      */
     public function previewById(int $id)
     {
-        abort_unless(auth()->check() && auth()->user()->can('cpt.entries.edit'), 403);
+        $user = auth()->user();
+        abort_unless($user && $user->hasAnyPermission(['cpt.edit', 'cpt.entries.edit']), 403);
+
         $entry = CptEntry::with(['author', 'postType', 'terms.taxonomy'])->findOrFail($id);
+
+        if (
+            $entry->status !== 'published'
+            && (int) $entry->author_id !== (int) $user->id
+            && ! $user->isSuperAdmin()
+            && ! $user->hasPermission('content.approve')
+        ) {
+            abort(403);
+        }
+
         $this->shareEntry($entry);
         $postType = $entry->postType;
 

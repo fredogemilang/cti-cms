@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CustomTaxonomy;
 use App\Models\TaxonomyTerm;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class TaxonomyAdminController extends Controller
@@ -36,7 +37,12 @@ class TaxonomyAdminController extends Controller
             'is_hierarchical' => 'nullable|boolean',
             'show_in_menu' => 'nullable|boolean',
             'publicly_queryable' => 'nullable|boolean',
+            'post_types' => 'nullable|array',
         ]);
+
+        if (! Schema::hasColumn('custom_taxonomies', 'publicly_queryable')) {
+            unset($validated['publicly_queryable']);
+        }
 
         $validated['slug'] = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
         $taxonomy = CustomTaxonomy::create($validated);
@@ -62,7 +68,12 @@ class TaxonomyAdminController extends Controller
             'slug' => 'sometimes|required|string|max:255|unique:custom_taxonomies,slug,'.$taxonomy->id,
             'is_hierarchical' => 'nullable|boolean',
             'publicly_queryable' => 'nullable|boolean',
+            'post_types' => 'nullable|array',
         ]);
+
+        if (! Schema::hasColumn('custom_taxonomies', 'publicly_queryable')) {
+            unset($validated['publicly_queryable']);
+        }
 
         $taxonomy->update($validated);
 

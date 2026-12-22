@@ -58,12 +58,14 @@ class GlobalSearch extends Component
                     ->get(['id', 'name', 'slug']);
             }
 
-            $results['cpt_entries'] = CptEntry::query()
-                ->with('postType:id,slug,plural_label')
-                ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('slug', 'like', $like))
-                ->latest('updated_at')
-                ->limit(4)
-                ->get(['id', 'title', 'slug', 'post_type_id', 'status']);
+            if ($user?->hasAnyPermission(['cpt.view', 'cpt.entries.view']) || $user?->isSuperAdmin()) {
+                $results['cpt_entries'] = CptEntry::query()
+                    ->with('postType:id,slug,plural_label')
+                    ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('slug', 'like', $like))
+                    ->latest('updated_at')
+                    ->limit(4)
+                    ->get(['id', 'title', 'slug', 'post_type_id', 'status']);
+            }
         }
 
         $totalResults = array_sum(array_map(fn ($r) => $r instanceof \Countable || is_array($r) ? count($r) : $r->count(), $results));

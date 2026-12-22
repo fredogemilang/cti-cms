@@ -14,6 +14,10 @@ class PostAdminController extends Controller
      */
     public function index(Request $request)
     {
+        if (! $request->user()?->hasPermission('posts.view')) {
+            return response()->json(['error' => 'Forbidden. Missing required permission.'], 403);
+        }
+
         $perPage = min(100, max(1, (int) $request->query('per_page', 20)));
         $posts = Post::with(['categories', 'author'])->latest()->paginate($perPage);
 
@@ -28,6 +32,10 @@ class PostAdminController extends Controller
      */
     public function store(Request $request)
     {
+        if (! $request->user()?->hasPermission('posts.create')) {
+            return response()->json(['error' => 'Forbidden. Missing required permission.'], 403);
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:posts,slug',
@@ -66,6 +74,10 @@ class PostAdminController extends Controller
      */
     public function update(Request $request, int $id)
     {
+        if (! $request->user()?->hasPermission('posts.edit')) {
+            return response()->json(['error' => 'Forbidden. Missing required permission.'], 403);
+        }
+
         $post = Post::findOrFail($id);
 
         $validated = $request->validate([
@@ -121,8 +133,12 @@ class PostAdminController extends Controller
     /**
      * Delete a post
      */
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
+        if (! $request->user()?->hasPermission('posts.delete')) {
+            return response()->json(['error' => 'Forbidden. Missing required permission.'], 403);
+        }
+
         $post = Post::findOrFail($id);
         $post->delete();
 

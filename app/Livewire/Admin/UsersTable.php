@@ -66,6 +66,10 @@ class UsersTable extends Component
 
     public function sortBy($field)
     {
+        if (! in_array($field, ['name', 'email', 'created_at', 'last_login_at', 'is_active'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -86,6 +90,11 @@ class UsersTable extends Component
 
     public function getUsersProperty()
     {
+        $sortField = in_array($this->sortField, ['name', 'email', 'created_at', 'last_login_at', 'is_active'], true)
+            ? $this->sortField
+            : 'created_at';
+        $sortDirection = strtolower((string) $this->sortDirection) === 'asc' ? 'asc' : 'desc';
+
         return User::query()
             ->with('roles')
             ->when($this->search, function ($query) {
@@ -106,7 +115,7 @@ class UsersTable extends Component
                     $query->where('is_active', false);
                 }
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->orderBy($sortField, $sortDirection)
             ->paginate($this->perPage);
     }
 
@@ -134,7 +143,9 @@ class UsersTable extends Component
 
     public function getRolesProperty()
     {
-        return Role::orderBy('name')->get();
+        return Role::when(! auth()->user()?->isSuperAdmin(), fn ($q) => $q->where('is_super_admin', false))
+            ->orderBy('name')
+            ->get();
     }
 
     public function clearFilters()
@@ -172,10 +183,16 @@ class UsersTable extends Component
 
     public function confirmDeleteUser($userId)
     {
-        $user = User::find($userId);
+        abort_unless(auth()->user()?->hasPermission('users.delete'), 403);
+
+        $user = User::with('roles')->find($userId);
 
         if (! $user || $user->id === auth()->id()) {
             return;
+        }
+
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can delete a Super Admin account.');
         }
 
         $this->userToDeleteId = $user->id;
@@ -196,16 +213,23 @@ class UsersTable extends Component
 
     public function deleteUserConfirmed()
     {
+        abort_unless(auth()->user()?->hasPermission('users.delete'), 403);
+
         if (! $this->userToDeleteId) {
             return;
         }
 
-        $user = User::find($this->userToDeleteId);
+        $user = User::with('roles')->find($this->userToDeleteId);
 
         if (! $user || $user->id === auth()->id()) {
             $this->cancelDeleteUser();
 
             return;
+        }
+
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            $this->cancelDeleteUser();
+            abort(403, 'Only Super Admins can delete a Super Admin account.');
         }
 
         $totalContent = array_sum($this->userToDeleteContent);
@@ -245,9 +269,16 @@ class UsersTable extends Component
 
     public function deleteSelected()
     {
-        $users = User::whereIn('id', $this->selectedUsers)
+        abort_unless(auth()->user()?->hasPermission('users.delete'), 403);
+
+        $users = User::with('roles')
+            ->whereIn('id', $this->selectedUsers)
             ->where('id', '!=', auth()->id())
             ->get();
+
+        if (! auth()->user()?->isSuperAdmin() && $users->contains(fn (User $u) => $u->isSuperAdmin())) {
+            abort(403, 'Only Super Admins can delete a Super Admin account.');
+        }
 
         $deletedCount = 0;
         $skippedCount = 0;
@@ -280,6 +311,8 @@ class UsersTable extends Component
 
     public function changeRoleSelected($roleId)
     {
+        abort_unless(auth()->user()?->hasPermission('users.edit'), 403);
+
         if (empty($roleId)) {
             return;
         }
@@ -289,9 +322,18 @@ class UsersTable extends Component
             return;
         }
 
-        $users = User::whereIn('id', $this->selectedUsers)
+        if ($role->is_super_admin && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can assign a Super Admin role.');
+        }
+
+        $users = User::with('roles')
+            ->whereIn('id', $this->selectedUsers)
             ->where('id', '!=', auth()->id())
             ->get();
+
+        if (! auth()->user()?->isSuperAdmin() && $users->contains(fn (User $u) => $u->isSuperAdmin())) {
+            abort(403, 'Only Super Admins can modify a Super Admin account.');
+        }
 
         foreach ($users as $user) {
             $user->roles()->sync([$roleId]);
@@ -305,9 +347,22 @@ class UsersTable extends Component
 
     public function activateSelected()
     {
-        $count = User::whereIn('id', $this->selectedUsers)
+        abort_unless(auth()->user()?->hasPermission('users.edit'), 403);
+
+        $users = User::with('roles')
+            ->whereIn('id', $this->selectedUsers)
             ->where('id', '!=', auth()->id())
-            ->update(['is_active' => true]);
+            ->get();
+
+        if (! auth()->user()?->isSuperAdmin() && $users->contains(fn (User $u) => $u->isSuperAdmin())) {
+            abort(403, 'Only Super Admins can modify a Super Admin account.');
+        }
+
+        $count = 0;
+        foreach ($users as $user) {
+            $user->update(['is_active' => true]);
+            $count++;
+        }
 
         $this->clearSelection();
 
@@ -316,9 +371,22 @@ class UsersTable extends Component
 
     public function deactivateSelected()
     {
-        $count = User::whereIn('id', $this->selectedUsers)
+        abort_unless(auth()->user()?->hasPermission('users.edit'), 403);
+
+        $users = User::with('roles')
+            ->whereIn('id', $this->selectedUsers)
             ->where('id', '!=', auth()->id())
-            ->update(['is_active' => false]);
+            ->get();
+
+        if (! auth()->user()?->isSuperAdmin() && $users->contains(fn (User $u) => $u->isSuperAdmin())) {
+            abort(403, 'Only Super Admins can deactivate a Super Admin account.');
+        }
+
+        $count = 0;
+        foreach ($users as $user) {
+            $user->update(['is_active' => false]);
+            $count++;
+        }
 
         $this->clearSelection();
 

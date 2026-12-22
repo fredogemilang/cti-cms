@@ -46,6 +46,8 @@ class StringTranslationManager extends Component
      */
     public function scanStrings(TranslationScannerService $scanner): void
     {
+        abort_unless(auth()->user()?->hasPermission('settings.edit'), 403);
+
         $discovered = $scanner->scanAll();
         $msg = 'Successfully scanned website strings! Discovered '.count($discovered).' translation items.';
         session()->flash('message', $msg);
@@ -61,6 +63,9 @@ class StringTranslationManager extends Component
      */
     public function saveTranslation(int $keyId, string $value): void
     {
+        abort_unless(auth()->user()?->hasPermission('settings.edit'), 403);
+        abort_unless(in_array($this->targetLocale, available_locales(), true), 422);
+
         $translationKey = StringTranslationKey::findOrFail($keyId);
 
         StringTranslation::updateOrCreate(

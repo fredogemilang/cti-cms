@@ -14,8 +14,10 @@ class PageController extends Controller
         $perPage = min(100, max(1, (int) $request->query('per_page', 20)));
         $q = Page::published();
 
-        if ($search = $request->query('q')) {
-            $q->where('title', 'like', "%{$search}%");
+        if (($search = trim((string) $request->query('q', ''))) !== '') {
+            $search = mb_substr($search, 0, 100);
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $q->where('title', 'like', "%{$escaped}%");
         }
 
         return PageResource::collection($q->orderByDesc('published_at')->paginate($perPage));

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 
@@ -41,15 +42,22 @@ class TwoFactorService
         return "otpauth://totp/{$label}?{$params}";
     }
 
-    public function verify(string $secret, string $code, int $window = 1): bool
+    public function verify(string $secret, string $code, int $window = 1, ?User $user = null): bool
     {
         $code = preg_replace('/\s+/', '', $code);
         if (! preg_match('/^\d{6}$/', $code)) {
             return false;
         }
-        $timestamp = floor(time() / 30);
+        $timestamp = (int) floor(time() / 30);
         for ($i = -$window; $i <= $window; $i++) {
-            if (hash_equals($this->computeOtp($secret, $timestamp + $i), $code)) {
+            $counter = $timestamp + $i;
+            if (hash_equals($this->computeOtp($secret, $counter), $code)) {
+                if ($user !== null) {
+                    if (! Cache::add("2fa_used:{$user->id}:{$counter}", true, 120)) {
+                        return false;
+                    }
+                }
+
                 return true;
             }
         }
@@ -119,7 +127,7 @@ class TwoFactorService
     public function isEnforcedFor(User $user): bool
     {
         $raw = (string) setting('auth_force_2fa_roles', '');
-        $roles = array_filter(array_map('trim', explode(',', $raw)));
+        $roles = array_values(array_filter(array_map(fn ($r) => mb_strtolower(trim($r)), explode(',', $raw))));
         if (empty($roles)) {
             return false;
         }
@@ -127,7 +135,10 @@ class TwoFactorService
             return false;
         }
 
-        return $user->roles()->whereIn('name', $roles)->exists();
+        return $user->roles()->get(['name', 'slug'])->contains(function ($role) use ($roles) {
+            return in_array(mb_strtolower((string) $role->name), $roles, true)
+                || in_array(mb_strtolower((string) $role->slug), $roles, true);
+        });
     }
 
     protected function computeOtp(string $secret, int|float $counter): string

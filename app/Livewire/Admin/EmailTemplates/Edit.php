@@ -6,12 +6,15 @@ use App\Models\EmailTemplate;
 use App\Models\EmailTemplateVersion;
 use App\Services\EmailTemplateRenderer;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Edit extends Component
 {
+    #[Locked]
     public ?int $templateId = null;
 
+    #[Locked]
     public EmailTemplate $template;
 
     public string $name = '';
@@ -37,6 +40,12 @@ class Edit extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->hasPermission('email-templates.edit'), 403);
+
+        if ($this->template->is_system) {
+            $this->key_name = $this->template->key_name;
+        }
+
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'key_name' => ['required', 'string', 'max:100', Rule::unique('email_templates', 'key_name')->ignore($this->template->id)],
@@ -75,6 +84,8 @@ class Edit extends Component
 
     public function rollback(int $versionId, EmailTemplateRenderer $renderer): void
     {
+        abort_unless(auth()->user()?->hasPermission('email-templates.edit'), 403);
+
         $version = EmailTemplateVersion::where('template_id', $this->template->id)
             ->findOrFail($versionId);
 
@@ -86,16 +97,24 @@ class Edit extends Component
 
     public function sendTest(EmailTemplateRenderer $renderer): void
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['email-templates.test', 'email-templates.edit']), 403);
+
         $this->validate(['testEmail' => ['required', 'email']]);
         $dummy = $this->dummyVariables();
-        // Persist current form state without bumping version, so what's sent
-        // matches what the admin sees on screen.
-        $tpl = clone $this->template;
-        $tpl->subject = $this->subject;
-        $tpl->body_html = $this->body_html;
-        $tpl->body_text = $this->body_text;
-        $tpl->save();
-        $renderer->send($tpl->key_name, $this->testEmail, $dummy);
+
+        if (auth()->user()?->hasPermission('email-templates.edit')) {
+            // Persist current form state without bumping version, so what's sent
+            // matches what the admin sees on screen.
+            $tpl = clone $this->template;
+            $tpl->subject = $this->subject;
+            $tpl->body_html = $this->body_html;
+            $tpl->body_text = $this->body_text;
+            $tpl->save();
+            $renderer->send($tpl->key_name, $this->testEmail, $dummy);
+        } else {
+            $renderer->send($this->template->key_name, $this->testEmail, $dummy);
+        }
+
         session()->flash('success', "Test email sent to {$this->testEmail}.");
     }
 

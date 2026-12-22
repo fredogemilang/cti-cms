@@ -11,14 +11,12 @@ class RobotsController extends Controller
         $allow = (bool) setting('seo_allow_indexing', true);
         $sitemapOn = (bool) setting('seo_sitemap_enabled', true);
         $extra = (string) setting('seo_robots_extra', '');
-        $adminPath = '/'.trim(config('admin.path', 'admin'), '/');
 
         $lines = ['User-agent: *'];
 
         if (! $allow) {
             $lines[] = 'Disallow: /';
         } else {
-            $lines[] = "Disallow: {$adminPath}";
             $lines[] = 'Disallow: /forms/';
         }
 
@@ -29,7 +27,8 @@ class RobotsController extends Controller
 
         if ($allow && $sitemapOn) {
             $lines[] = '';
-            $lines[] = 'Sitemap: '.url('/sitemap.xml');
+            $base = rtrim((string) config('app.url'), '/');
+            $lines[] = 'Sitemap: '.($base !== '' ? "{$base}/sitemap.xml" : url('/sitemap.xml'));
         }
 
         return response(implode("\n", $lines)."\n", 200, [

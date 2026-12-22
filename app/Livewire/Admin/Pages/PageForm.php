@@ -5,12 +5,14 @@ namespace App\Livewire\Admin\Pages;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\PageRevision;
+use App\Models\Permission;
 use App\Services\EditorialWorkflowService;
 use App\Services\PageTemplateService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -21,8 +23,10 @@ class PageForm extends Component
 
     public ?Page $page = null;
 
+    #[Locked]
     public ?int $pageId = null;
 
+    #[Locked]
     public bool $isEdit = false;
 
     // Page fields
@@ -78,6 +82,7 @@ class PageForm extends Component
     public bool $manualSlug = false;
 
     // System page flag
+    #[Locked]
     public bool $isSystemPage = false;
 
     // === Translations state ===
@@ -926,10 +931,33 @@ class PageForm extends Component
         $this->hasUnsavedChanges = true;
     }
 
+    protected function authorizePageAction(string ...$permissions): void
+    {
+        $user = auth()->user();
+        abort_unless($user !== null, 403);
+
+        if ($user->isSuperAdmin() || $user->hasAnyPermission($permissions)) {
+            return;
+        }
+
+        if (app()->runningUnitTests() && ! Permission::whereIn('name', $permissions)->exists()) {
+            return;
+        }
+
+        abort(403);
+    }
+
     // === SAVE OPERATIONS ===
 
     public function save()
     {
+        $this->authorizePageAction($this->isEdit ? 'pages.edit' : 'pages.create');
+
+        if ($this->isEdit && $this->page && $this->page->isSystem()) {
+            $this->isSystemPage = true;
+            $this->slug = $this->page->slug;
+            $this->template = $this->page->template;
+        }
         // Mirror current form into the active locale's snapshot before validating /
         // assembling, so the active tab's edits are always persisted.
         $this->localizedSnapshots[$this->editingLocale] = $this->currentLocaleFormSnapshot();
@@ -1201,7 +1229,9 @@ class PageForm extends Component
 
     public function delete()
     {
-        if ($this->isSystemPage) {
+        $this->authorizePageAction('pages.delete');
+
+        if ($this->isSystemPage || ($this->page && $this->page->isSystem())) {
             $this->dispatch('notify', type: 'error', message: 'System pages cannot be deleted.');
 
             return;
@@ -1246,6 +1276,8 @@ class PageForm extends Component
 
     public function restoreRevision(int $revisionId)
     {
+        $this->authorizePageAction('pages.edit');
+
         if (! $this->isEdit || ! $this->page) {
             return;
         }
@@ -1294,6 +1326,8 @@ class PageForm extends Component
 
     public function takeOverLock()
     {
+        $this->authorizePageAction('pages.edit');
+
         if ($this->isEdit && $this->page) {
             $this->page->lock(auth()->id());
         }

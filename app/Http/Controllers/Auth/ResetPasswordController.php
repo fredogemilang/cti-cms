@@ -50,6 +50,11 @@ class ResetPasswordController extends Controller
         }
 
         $user = User::where('email', $data['email'])->firstOrFail();
+        if (! ($user->is_active ?? true)) {
+            DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
+            throw ValidationException::withMessages(['email' => 'Akun Anda dinonaktifkan.']);
+        }
+
         $user->password = $data['password'];
         $user->password_changed_at = now();
         $user->failed_login_attempts = 0;

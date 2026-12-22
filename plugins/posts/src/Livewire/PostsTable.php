@@ -2,6 +2,7 @@
 
 namespace Plugins\Posts\Livewire;
 
+use App\Services\EditorialWorkflowService;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Plugins\Posts\Models\Category;
@@ -60,6 +61,10 @@ class PostsTable extends Component
 
     public function sortBy($field)
     {
+        if (! in_array($field, ['title', 'status', 'created_at', 'published_at', 'views_count'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -79,6 +84,11 @@ class PostsTable extends Component
 
     public function getPostsProperty()
     {
+        $sortField = in_array($this->sortField, ['title', 'status', 'created_at', 'published_at', 'views_count'], true)
+            ? $this->sortField
+            : 'published_at';
+        $sortDirection = strtolower((string) $this->sortDirection) === 'asc' ? 'asc' : 'desc';
+
         return Post::query()
             ->with(['author', 'categories'])
             ->when($this->search, function ($query) {
@@ -99,7 +109,7 @@ class PostsTable extends Component
                     $q->where('categories.id', $this->categoryFilter);
                 });
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->orderBy($sortField, $sortDirection)
             ->paginate($this->perPage);
     }
 
@@ -150,6 +160,8 @@ class PostsTable extends Component
 
     public function deletePost($postId)
     {
+        abort_unless(auth()->user()?->hasPermission('posts.delete'), 403);
+
         $post = Post::find($postId);
 
         if ($post) {
@@ -162,6 +174,8 @@ class PostsTable extends Component
 
     public function deleteSelected()
     {
+        abort_unless(auth()->user()?->hasPermission('posts.delete'), 403);
+
         $count = Post::whereIn('id', $this->selectedPosts)->delete();
 
         $this->clearSelection();
@@ -171,6 +185,9 @@ class PostsTable extends Component
 
     public function publishSelected()
     {
+        abort_unless(auth()->user()?->hasPermission('posts.edit'), 403);
+        abort_unless(app(EditorialWorkflowService::class)->canApprove(), 403);
+
         $count = Post::whereIn('id', $this->selectedPosts)
             ->update([
                 'status' => 'published',
@@ -184,6 +201,8 @@ class PostsTable extends Component
 
     public function draftSelected()
     {
+        abort_unless(auth()->user()?->hasPermission('posts.edit'), 403);
+
         $count = Post::whereIn('id', $this->selectedPosts)
             ->update(['status' => 'draft']);
 
@@ -194,6 +213,8 @@ class PostsTable extends Component
 
     public function restore($postId)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['posts.delete', 'content.trash.manage']), 403);
+
         $post = Post::onlyTrashed()->find($postId);
 
         if ($post) {
@@ -204,6 +225,8 @@ class PostsTable extends Component
 
     public function forceDelete($postId)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['posts.delete', 'content.trash.manage']), 403);
+
         $post = Post::onlyTrashed()->find($postId);
 
         if ($post) {
@@ -214,6 +237,8 @@ class PostsTable extends Component
 
     public function restoreSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['posts.delete', 'content.trash.manage']), 403);
+
         $count = Post::onlyTrashed()->whereIn('id', $this->selectedPosts)->restore();
 
         $this->clearSelection();
@@ -223,6 +248,8 @@ class PostsTable extends Component
 
     public function forceDeleteSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['posts.delete', 'content.trash.manage']), 403);
+
         $count = Post::onlyTrashed()->whereIn('id', $this->selectedPosts)->forceDelete();
 
         $this->clearSelection();

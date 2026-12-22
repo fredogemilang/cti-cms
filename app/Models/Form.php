@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 class Form extends Model
@@ -74,7 +75,7 @@ class Form extends Model
     }
 
     /**
-     * Get localized redirect URL based on active locale.
+     * Get localized redirect URL based on active locale, strictly validated to internal host & safe scheme.
      */
     public function getConfirmationRedirectUrl(?string $locale = null): string
     {
@@ -82,11 +83,61 @@ class Form extends Model
         $translations = $this->translations ?? [];
         $transUrl = $translations[$locale]['confirmations']['redirect_url'] ?? null;
 
-        if (! empty($transUrl)) {
-            return $transUrl;
+        $rawUrl = ! empty($transUrl)
+            ? (string) $transUrl
+            : (string) ($this->confirmations['redirect_url'] ?? '');
+
+        return static::sanitizeRedirectUrl($rawUrl);
+    }
+
+    /**
+     * Enforce internal-host and safe-scheme (/path or http(s):// matching application/request host) on redirect URLs.
+     */
+    public static function sanitizeRedirectUrl(?string $rawUrl, ?string $allowedHost = null): string
+    {
+        $fallback = url('/');
+        $url = trim((string) $rawUrl);
+
+        if ($url === '' || preg_match('/[\x00-\x1F\x7F]/', $url)) {
+            return $fallback;
         }
 
-        return $this->confirmations['redirect_url'] ?? url('/');
+        // Allow internal relative path starting with a single '/' (reject '//' protocol-relative and '/\' browser normalization)
+        if (str_starts_with($url, '/')) {
+            if (! str_starts_with($url, '//') && ! str_starts_with($url, '/\\')) {
+                return $url;
+            }
+
+            return $fallback;
+        }
+
+        $parsed = parse_url($url);
+        if (! is_array($parsed) || empty($parsed['scheme']) || empty($parsed['host'])) {
+            return $fallback;
+        }
+
+        if (! empty($parsed['user']) || ! empty($parsed['pass'])) {
+            return $fallback;
+        }
+
+        $scheme = strtolower((string) $parsed['scheme']);
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            return $fallback;
+        }
+
+        $targetHost = strtolower((string) $parsed['host']);
+        $requestHost = strtolower((string) ($allowedHost ?? (app()->bound('request') ? request()->getHost() : '')));
+        $configuredHost = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+
+        if ($requestHost !== '' && $targetHost === $requestHost) {
+            return $url;
+        }
+
+        if ($requestHost === '' && $configuredHost !== '' && $targetHost === $configuredHost) {
+            return $url;
+        }
+
+        return $fallback;
     }
 
     /**
@@ -152,7 +203,7 @@ class Form extends Model
 
         $attributes = array_merge($defaultAttributes, $attributes);
         $attributeString = collect($attributes)
-            ->map(fn ($value, $key) => "{$key}=\"{$value}\"")
+            ->map(fn ($value, $key) => e((string) $key).'="'.e((string) $value).'"')
             ->implode(' ');
 
         $html = "<form {$attributeString}>";
@@ -170,7 +221,7 @@ class Form extends Model
             $fieldHtml = $field->renderField();
             $fieldHtml = str_replace(
                 '<div class="form-group',
-                '<div data-field-id="'.$field->field_id.'" class="form-group',
+                '<div data-field-id="'.e((string) $field->field_id).'" class="form-group',
                 $fieldHtml
             );
             $html .= $fieldHtml;
@@ -236,6 +287,7 @@ class Form extends Model
 
         // Initialize conditional logic evaluator
         $conditionalLogic = new FormConditionalLogic;
+        $pendingUploads = [];
 
         foreach ($this->fields as $field) {
             if (in_array($field->type, ['section', 'divider', 'html'], true)) {
@@ -252,32 +304,83 @@ class Form extends Model
                 continue;
             }
 
-            // Handle file upload fields if the request has a file
-            if (($field->type === 'file' || $field->type === 'image') && $request && $request->hasFile($field->field_id)) {
-                $file = $request->file($field->field_id);
-                // Custom upload via MediaService or local fallback
-                if (class_exists(MediaService::class)) {
-                    try {
-                        $media = app(MediaService::class)->upload($file, [
-                            'title' => 'Form Upload - '.$file->getClientOriginalName(),
-                            'folder' => 'form-submissions',
-                        ]);
-                        $value = $media->path; // Store relative path
-                    } catch (\Throwable $e) {
-                        // Fallback to storing original filename / basic upload
-                        $value = $file->store('form-submissions', 'public');
+            // Validate file upload fields BEFORE storing anything to disk
+            if ($field->type === 'file' || $field->type === 'image') {
+                $rawFile = ($request && $request->hasFile($field->field_id))
+                    ? $request->file($field->field_id)
+                    : $value;
+
+                if (! $field->isValueEmpty($rawFile)) {
+                    $fileItems = is_array($rawFile) ? $rawFile : [$rawFile];
+                    $allValidInstances = true;
+                    foreach ($fileItems as $item) {
+                        if (! ($item instanceof UploadedFile)) {
+                            $allValidInstances = false;
+                            break;
+                        }
                     }
-                } else {
-                    $value = $file->store('form-submissions', 'public');
+
+                    if (! $allValidInstances) {
+                        $errors[$field->field_id] = "{$field->label} must be a valid uploaded file.";
+
+                        continue;
+                    }
                 }
+
+                $validation = $field->validateValue($rawFile);
+                if ($validation !== true) {
+                    $errors[$field->field_id] = $validation;
+                } elseif (! $field->isValueEmpty($rawFile)) {
+                    $pendingUploads[$field->field_id] = [
+                        'field' => $field,
+                        'raw' => $rawFile,
+                    ];
+                } else {
+                    $validatedData[$field->field_id] = null;
+                }
+
+                continue;
             }
 
-            // Validate field
+            // Validate non-file field
             $validation = $field->validateValue($value);
             if ($validation !== true) {
                 $errors[$field->field_id] = $validation;
             } else {
                 $validatedData[$field->field_id] = $value;
+            }
+        }
+
+        // Only upload validated files via MediaService (never fallback to raw unsanitized $file->store())
+        if (empty($errors) && ! empty($pendingUploads)) {
+            $mediaService = app(MediaService::class);
+
+            foreach ($pendingUploads as $fieldId => $uploadPayload) {
+                /** @var FormField $uploadField */
+                $uploadField = $uploadPayload['field'];
+                $rawFile = $uploadPayload['raw'];
+
+                try {
+                    if (is_array($rawFile)) {
+                        $storedPaths = [];
+                        foreach ($rawFile as $singleFile) {
+                            $media = $mediaService->upload($singleFile, [
+                                'title' => 'Form Upload - '.$singleFile->getClientOriginalName(),
+                                'folder' => 'form-submissions',
+                            ]);
+                            $storedPaths[] = $media->path;
+                        }
+                        $validatedData[$fieldId] = $storedPaths;
+                    } else {
+                        $media = $mediaService->upload($rawFile, [
+                            'title' => 'Form Upload - '.$rawFile->getClientOriginalName(),
+                            'folder' => 'form-submissions',
+                        ]);
+                        $validatedData[$fieldId] = $media->path;
+                    }
+                } catch (\Throwable $e) {
+                    $errors[$fieldId] = "{$uploadField->label} upload failed: file type or content was rejected.";
+                }
             }
         }
 

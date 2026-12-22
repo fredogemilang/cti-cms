@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Form;
 use App\Models\FormEntry;
 use App\Models\Setting;
+use App\Services\ContentSanitizerService;
 use App\Services\FormNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -283,37 +286,70 @@ class FormController extends Controller
                 $spreadsheet = new Spreadsheet;
                 $sheet = $spreadsheet->getActiveSheet();
 
-                // Header row
+                // Header row (explicit string type + formula neutralization)
                 $headers = ['ID', 'Submitted At', 'IP Address'];
                 foreach ($form->fields as $field) {
                     if (! in_array($field->type, ['section', 'divider', 'html'])) {
                         $headers[] = $field->label;
                     }
                 }
-                $sheet->fromArray($headers, null, 'A1');
+                foreach ($headers as $idx => $headerLabel) {
+                    $cellRef = Coordinate::stringFromColumnIndex($idx + 1).'1';
+                    $sheet->setCellValueExplicit($cellRef, $this->sanitizeSpreadsheetString($headerLabel), DataType::TYPE_STRING);
+                }
 
-                // Data rows
+                // Data rows (neutralize Excel/CSV formula injection: =, +, -, @, \t, \r)
                 $rowNumber = 2;
                 foreach ($entries as $entry) {
-                    $row = [$entry->id, $entry->created_at->format('Y-m-d H:i:s'), $entry->ip_address];
+                    $sheet->setCellValueExplicit('A'.$rowNumber, (int) $entry->id, DataType::TYPE_NUMERIC);
+                    $sheet->setCellValueExplicit('B'.$rowNumber, $this->sanitizeSpreadsheetString($entry->created_at?->format('Y-m-d H:i:s') ?? ''), DataType::TYPE_STRING);
+                    $sheet->setCellValueExplicit('C'.$rowNumber, $this->sanitizeSpreadsheetString($entry->ip_address ?? ''), DataType::TYPE_STRING);
+
+                    $colIndex = 4;
                     foreach ($form->fields as $field) {
                         if (! in_array($field->type, ['section', 'divider', 'html'])) {
                             $value = $entry->getFieldValue($field->field_id);
-                            $row[] = is_array($value) ? implode(', ', $value) : $value;
+                            $strVal = is_array($value) ? implode(', ', $value) : (string) ($value ?? '');
+                            $cellRef = Coordinate::stringFromColumnIndex($colIndex).$rowNumber;
+                            $sheet->setCellValueExplicit($cellRef, $this->sanitizeSpreadsheetString($strVal), DataType::TYPE_STRING);
+                            $colIndex++;
                         }
                     }
-                    $sheet->fromArray($row, null, 'A'.$rowNumber);
                     $rowNumber++;
                 }
 
                 return response()->streamDownload(function () use ($spreadsheet) {
                     $writer = new Xlsx($spreadsheet);
+                    $writer->setPreCalculateFormulas(false);
                     $writer->save('php://output');
                 }, $filename, [
                     'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                     'Content-Disposition' => "attachment; filename=\"{$filename}\"",
                 ]);
         }
+    }
+
+    /**
+     * Neutralize Excel/CSV formula injection payloads starting with =, +, -, @, Tab, or CR.
+     */
+    protected function sanitizeSpreadsheetString(mixed $value): string
+    {
+        $str = is_array($value) ? implode(', ', $value) : (string) ($value ?? '');
+        if ($str === '') {
+            return '';
+        }
+
+        $firstChar = $str[0];
+        $trimmedFirst = ltrim($str, ' ')[0] ?? '';
+
+        if (
+            in_array($firstChar, ['=', '+', '-', '@', "\t", "\r", "\n"], true) ||
+            in_array($trimmedFirst, ['=', '+', '-', '@', "\t", "\r"], true)
+        ) {
+            return "'".$str;
+        }
+
+        return $str;
     }
 
     /**
@@ -417,6 +453,8 @@ class FormController extends Controller
      */
     public function saveAssignments(Request $request)
     {
+        abort_unless(auth()->user()?->hasPermission('forms.edit'), 403);
+
         $theme = active_theme();
         if (! $theme) {
             return redirect()->route('admin.forms.index')
@@ -616,17 +654,25 @@ class FormController extends Controller
             $advanced = json_decode($advanced, true) ?? [];
         }
 
+        $sanitizer = app(ContentSanitizerService::class);
+
         if (! empty($fieldData['consent_text'])) {
-            $advanced['consent_text'] = $fieldData['consent_text'];
+            $advanced['consent_text'] = $sanitizer->sanitize((string) $fieldData['consent_text']);
         }
         if (! empty($fieldData['privacy_content'])) {
-            $advanced['consent_text'] = $fieldData['privacy_content'];
+            $advanced['consent_text'] = $sanitizer->sanitize((string) $fieldData['privacy_content']);
         }
         if (! empty($fieldData['terms_text'])) {
-            $advanced['terms_text'] = $fieldData['terms_text'];
+            $advanced['terms_text'] = $sanitizer->sanitize((string) $fieldData['terms_text']);
         }
         if (! empty($fieldData['html_content'])) {
-            $advanced['html_content'] = $fieldData['html_content'];
+            $advanced['html_content'] = $sanitizer->sanitize((string) $fieldData['html_content']);
+        }
+
+        foreach (['consent_text', 'privacy_content', 'terms_text', 'html_content'] as $htmlKey) {
+            if (! empty($advanced[$htmlKey]) && is_string($advanced[$htmlKey])) {
+                $advanced[$htmlKey] = $sanitizer->sanitize($advanced[$htmlKey]);
+            }
         }
 
         return ! empty($advanced) ? $advanced : null;
