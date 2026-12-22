@@ -23,8 +23,8 @@ class CsiSearchService
         'network' => ['sd-wan', 'switching', 'fabric', '400gbe', 'extreme', 'ruijie', 'cambium', 'smartoptics', 'edgecore', 'cpacket', 'bluecat'],
         'backup' => ['recovery', 'disaster recovery', 'nakivo', 'falconstor'],
         'cloud' => ['iaas', 'paas', 'saas', 'multicloud', 'hybrid cloud', 'kubernetes', 'finops', 'alibaba', 'digitalocean', 'byteplus'],
-        'security' => ['keamanan', 'waf', 'ndr', 'xdr', 'zero trust', 'soc', 'pam', 'thales', 'imperva', 'barracuda', 'menlo', 'axidian', 'versasec', 'swissbit'],
-        'waf' => ['web application firewall', 'imperva', 'barracuda'],
+        'security' => ['keamanan', 'waf', 'ndr', 'xdr', 'zero trust', 'soc', 'pam', 'thales', 'barracuda', 'menlo', 'axidian', 'versasec', 'swissbit'],
+        'waf' => ['web application firewall', 'barracuda'],
         'data' => ['database', 'analytics', 'gis', 'teradata', 'oracle', 'couchbase', 'oceanbase', 'esri', 'easishare'],
         'wa' => ['whatsapp', 'converion care hub'],
     ];
