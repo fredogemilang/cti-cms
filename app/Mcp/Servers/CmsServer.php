@@ -46,16 +46,14 @@ use App\Mcp\Tools\Theme\ListTemplateBlocksTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
-use Laravel\Mcp\Server\Attributes\Version;
 use Laravel\Mcp\Server\Prompt;
 use Laravel\Mcp\Server\Tool;
 
 #[Name('CTI CMS')]
-#[Version('1.0.0')]
 #[Instructions(<<<'INSTRUCTIONS'
 # CTI CMS — MCP Server
 
-You are connected to the CTI CMS MCP server. This is a modular, multi-tenant CMS built with Laravel 13, Livewire 4, and Tailwind CSS 4.
+You are connected to the CTI CMS MCP server.
 
 ## MANDATORY: Read Context First
 

@@ -37,7 +37,7 @@ class SkillResource extends Resource implements HasUriTemplate
 
     public function handle(Request $request): Response
     {
-        McpAbilityGuard::authorize('mcp.connect');
+        McpAbilityGuard::authorizeAny(['mcp.admin', 'mcp.theme.write']);
 
         $skillName = $request->get('skillName');
 
@@ -71,7 +71,7 @@ class SkillResource extends Resource implements HasUriTemplate
         $path = base_path("docs/ai-skills/{$filename}");
 
         if (! file_exists($path)) {
-            return Response::text("Skill file not found on disk: docs/ai-skills/{$filename}");
+            return Response::text("Requested skill documentation '{$skillName}' is currently unavailable.");
         }
 
         return Response::text(file_get_contents($path));

@@ -18,14 +18,12 @@ class RouteMapResource extends Resource
 {
     public function handle(Request $request): Response
     {
-        McpAbilityGuard::authorize('mcp.read');
+        McpAbilityGuard::authorizeAny(['mcp.admin', 'mcp.theme.write']);
 
         $routes = collect(Route::getRoutes())->map(fn ($route) => [
             'method' => implode('|', $route->methods()),
             'uri' => $route->uri(),
             'name' => $route->getName(),
-            'action' => $route->getActionName(),
-            'middleware' => implode(', ', $route->gatherMiddleware()),
         ]);
 
         $output = "# CTI CMS — Route Map\n\n";
@@ -35,16 +33,15 @@ class RouteMapResource extends Resource
 
         foreach ($groups as $prefix => $groupRoutes) {
             $output .= "## /{$prefix}\n\n";
-            $output .= "| Method | URI | Name | Action |\n";
-            $output .= "|--------|-----|------|--------|\n";
+            $output .= "| Method | URI | Name |\n";
+            $output .= "|--------|-----|------|\n";
 
             foreach ($groupRoutes->take(50) as $route) {
-                $action = str_replace('App\\Http\\Controllers\\', '', $route['action']);
-                $output .= "| {$route['method']} | `{$route['uri']}` | {$route['name']} | {$action} |\n";
+                $output .= "| {$route['method']} | `{$route['uri']}` | {$route['name']} |\n";
             }
 
             if ($groupRoutes->count() > 50) {
-                $output .= '| ... | *('.($groupRoutes->count() - 50)." more routes)* | | |\n";
+                $output .= '| ... | *('.($groupRoutes->count() - 50)." more routes)* | |\n";
             }
 
             $output .= "\n";

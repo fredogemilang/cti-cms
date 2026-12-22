@@ -3,7 +3,6 @@
 namespace App\Mcp\Resources;
 
 use App\Mcp\Guards\McpAbilityGuard;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -14,28 +13,54 @@ use Laravel\Mcp\Server\Resource;
 
 #[Uri('cms://schema/database')]
 #[MimeType('text/markdown')]
-#[Description('Live database schema — all table names, columns, types, and defaults across MySQL and SQLite. Requires mcp.read ability.')]
+#[Description('Content database schema — table names, columns, types, and defaults for CMS content models. Requires mcp.admin or developer mcp.theme.write ability.')]
 class DatabaseSchemaResource extends Resource
 {
+    /**
+     * Security-sensitive authentication, token, session, secret, and queue tables redacted from MCP schema exports.
+     *
+     * @var array<int, string>
+     */
+    protected const REDACTED_TABLES = [
+        'api_tokens',
+        'cache',
+        'cache_locks',
+        'failed_jobs',
+        'job_batches',
+        'jobs',
+        'password_reset_tokens',
+        'permission_role',
+        'permissions',
+        'role_user',
+        'roles',
+        'sessions',
+        'users',
+        'webhook_deliveries',
+        'webhooks',
+    ];
+
     public function handle(Request $request): Response
     {
-        McpAbilityGuard::authorize('mcp.read');
+        McpAbilityGuard::authorizeAny(['mcp.admin', 'mcp.theme.write']);
 
         $tables = Schema::getTableListing();
-        $dbName = DB::getDatabaseName();
 
         $output = "# CTI CMS — Database Schema\n\n";
-        $output .= "Database: `{$dbName}`\n\n";
 
         foreach ($tables as $table) {
-            $tableName = is_string($table) ? $table : (string) (is_array($table) ? reset($table) : array_values((array) $table)[0]);
+            $rawName = is_string($table) ? $table : (string) (is_array($table) ? reset($table) : array_values((array) $table)[0]);
+            $tableName = str_contains($rawName, '.') ? substr($rawName, strrpos($rawName, '.') + 1) : $rawName;
+
+            if (in_array(strtolower($tableName), self::REDACTED_TABLES, true)) {
+                continue;
+            }
 
             $output .= "## `{$tableName}`\n\n";
 
             try {
                 $columns = Schema::getColumns($tableName);
-            } catch (\Throwable $e) {
-                $output .= "_Could not inspect columns: {$e->getMessage()}_\n\n";
+            } catch (\Throwable) {
+                $output .= "_Could not inspect columns._\n\n";
 
                 continue;
             }
