@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Services\ThemeLoader;
+use App\Support\Filter;
 use Illuminate\Support\Facades\View;
 use Plugins\Posts\Models\Post;
 
@@ -136,14 +137,21 @@ class PageController extends Controller
             abort(403);
         }
 
+        request()->attributes->set('page', $page);
         View::share('page', $page);
 
         $viewName = $this->resolveTemplate($page->template, $page->slug);
 
-        return view($viewName, [
+        $data = [
             'page' => $page,
             'blocks' => $page->blocks,
             'isPreview' => true,
-        ]);
+        ];
+
+        if ($page->slug === 'home' || $page->template === 'home') {
+            $data = Filter::apply('home.view_data', $data, $page);
+        }
+
+        return view($viewName, $data);
     }
 }
