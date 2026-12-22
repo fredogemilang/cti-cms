@@ -410,9 +410,16 @@ class CsiDataProvider
         }
 
         $fallback = static::staticFallbackInsights();
+        $isId = app()->getLocale() === 'id';
+        $idIndustryMap = [
+            'education' => 'Pendidikan',
+            'construction' => 'Konstruksi',
+        ];
         $fallbackLabels = [];
         foreach (array_keys($fallback) as $key) {
-            $fallbackLabels[$key] = ucwords(str_replace('-', ' ', $key));
+            $fallbackLabels[$key] = ($isId && isset($idIndustryMap[$key]))
+                ? $idIndustryMap[$key]
+                : ucwords(str_replace('-', ' ', $key));
         }
 
         return [
