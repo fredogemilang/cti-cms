@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Mcp\Guards\McpAbilityGuard;
 use App\Models\ApiToken;
 use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -89,6 +90,10 @@ class ApiAuth
     {
         if ($ability === 'admin') {
             return $token->hasAbility('admin') || $token->hasAbility('rest.admin');
+        }
+
+        if (str_starts_with($ability, 'mcp.')) {
+            return McpAbilityGuard::tokenAndOwnerAllow($token, $ability);
         }
 
         return $token->hasAbility($ability);

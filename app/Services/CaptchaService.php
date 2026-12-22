@@ -17,6 +17,17 @@ class CaptchaService
         'turnstile' => 'Cloudflare Turnstile',
     ];
 
+    private const GOOGLE_TEST_SITE_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
+
+    private const GOOGLE_TEST_SECRET_KEY = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe';
+
+    private const TURNSTILE_TEST_SITE_KEYS = [
+        '1x00000000000000000000AA',
+        '3x00000000000000000000FF',
+    ];
+
+    private const TURNSTILE_TEST_SECRET_KEY = '1x0000000000000000000000000000000AA';
+
     /**
      * Verify CAPTCHA response.
      */
@@ -38,12 +49,19 @@ class CaptchaService
      */
     protected function verifyRecaptcha(string $response, ?string $ip = null): bool
     {
-        $secretKey = config('services.recaptcha.secret_key');
+        $secretKey = trim((string) config('services.recaptcha.secret_key'));
+        $siteKey = trim((string) config('services.recaptcha.site_key'));
 
-        if (empty($secretKey)) {
-            Log::warning('reCAPTCHA secret key not configured');
+        if ($secretKey === '') {
+            Log::error('reCAPTCHA verification rejected: secret key is not configured.');
 
-            return true; // Pass if not configured
+            return false;
+        }
+
+        if (app()->environment('production') && ($secretKey === self::GOOGLE_TEST_SECRET_KEY || $siteKey === self::GOOGLE_TEST_SITE_KEY)) {
+            Log::error('reCAPTCHA verification rejected: Google public test key cannot be used in production.');
+
+            return false;
         }
 
         try {
@@ -75,12 +93,19 @@ class CaptchaService
      */
     protected function verifyTurnstile(string $response, ?string $ip = null): bool
     {
-        $secretKey = config('services.turnstile.secret_key');
+        $secretKey = trim((string) config('services.turnstile.secret_key'));
+        $siteKey = trim((string) config('services.turnstile.site_key'));
 
-        if (empty($secretKey)) {
-            Log::warning('Turnstile secret key not configured');
+        if ($secretKey === '') {
+            Log::error('Turnstile verification rejected: secret key is not configured.');
 
-            return true; // Pass if not configured
+            return false;
+        }
+
+        if (app()->environment('production') && ($secretKey === self::TURNSTILE_TEST_SECRET_KEY || in_array($siteKey, self::TURNSTILE_TEST_SITE_KEYS, true))) {
+            Log::error('Turnstile verification rejected: Turnstile dummy test key cannot be used in production.');
+
+            return false;
         }
 
         try {

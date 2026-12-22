@@ -4,7 +4,13 @@ namespace Tests\Feature;
 
 use App\Livewire\Admin\IconLibrariesSettings;
 use App\Livewire\Admin\Tools\BackupManager;
+use App\Mcp\Resources\DatabaseSchemaResource;
+use App\Mcp\Resources\RouteMapResource;
+use App\Mcp\Resources\SkillResource;
+use App\Mcp\Tools\Schema\CreateCptTool;
 use App\Models\ApiToken;
+use App\Models\Form;
+use App\Models\FormField;
 use App\Models\Page;
 use App\Models\Permission;
 use App\Models\Plugin;
@@ -16,10 +22,13 @@ use App\Services\MediaService;
 use App\Support\SafeUrlValidator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Mcp\Request as McpRequest;
 use Livewire\Livewire;
 use Plugins\Posts\Livewire\PostForm;
 use Plugins\Posts\Providers\PostsServiceProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class CoreSecurityHardeningTest extends TestCase
@@ -274,5 +283,198 @@ class CoreSecurityHardeningTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$minted['plaintext'])
             ->getJson('/api/v1/me')
             ->assertStatus(401);
+    }
+
+    public function test_non_admin_with_user_crud_cannot_assign_or_modify_any_role_ids_without_role_assignment_permission(): void
+    {
+        $adminRole = Role::create(['name' => 'Administrator', 'slug' => 'administrator', 'is_super_admin' => true]);
+        $managerRole = Role::create(['name' => 'UserManager', 'slug' => 'user-manager', 'is_super_admin' => false]);
+        $editorRole = Role::create(['name' => 'Editor', 'slug' => 'editor', 'is_super_admin' => false]);
+
+        $createPerm = Permission::create(['name' => 'users.create', 'module' => 'users', 'action' => 'create', 'source' => 'core']);
+        $editPerm = Permission::create(['name' => 'users.edit', 'module' => 'users', 'action' => 'edit', 'source' => 'core']);
+        $assignRolePerm = Permission::create(['name' => 'roles.assign-permissions', 'module' => 'roles', 'action' => 'assign-permissions', 'source' => 'core']);
+
+        $managerRole->permissions()->attach([$createPerm->id, $editPerm->id]);
+
+        $manager = User::factory()->create(['is_active' => true]);
+        $manager->roles()->attach($managerRole->id);
+        $token = ApiToken::generateFor($manager, 'mgr-token', ['admin']);
+
+        // Cannot assign even a non-super-admin role without roles.assign-permissions
+        $this->withHeader('Authorization', 'Bearer '.$token['plaintext'])
+            ->postJson('/api/v1/admin/users', [
+                'name' => 'New Editor',
+                'email' => 'neweditor@example.com',
+                'password' => 'Str0ngPass!2026',
+                'role_ids' => [$editorRole->id],
+            ])
+            ->assertStatus(403);
+
+        // Once granted roles.assign-permissions, can assign Editor role, but still blocked from Administrator
+        $managerRole->permissions()->attach($assignRolePerm->id);
+
+        $this->withHeader('Authorization', 'Bearer '.$token['plaintext'])
+            ->postJson('/api/v1/admin/users', [
+                'name' => 'Escalated Admin',
+                'email' => 'escalated@example.com',
+                'password' => 'Str0ngPass!2026',
+                'role_ids' => [$adminRole->id],
+            ])
+            ->assertStatus(403);
+
+        $this->withHeader('Authorization', 'Bearer '.$token['plaintext'])
+            ->postJson('/api/v1/admin/users', [
+                'name' => 'Legit Editor',
+                'email' => 'legiteditor@example.com',
+                'password' => 'Str0ngPass!2026',
+                'role_ids' => [$editorRole->id],
+            ])
+            ->assertStatus(201);
+    }
+
+    public function test_forgot_password_returns_identical_200_response_even_when_mail_transport_throws(): void
+    {
+        $adminPath = trim((string) config('admin.path', 'ctrlpanel'), '/');
+        $registered = User::factory()->create([
+            'email' => 'pentest@admin.com',
+            'is_active' => true,
+        ]);
+
+        // Simulate broken outbound mail transport throwing an unhandled exception on send
+        Notification::shouldReceive('send')
+            ->andThrow(new \RuntimeException('SMTP connection refused'));
+
+        $unregisteredJson = $this->postJson("/{$adminPath}/forgot-password", [
+            'email' => 'not-a-user-xyz@example.invalid',
+        ]);
+        $registeredJson = $this->postJson("/{$adminPath}/forgot-password", [
+            'email' => $registered->email,
+        ]);
+
+        $unregisteredJson->assertStatus(200);
+        $registeredJson->assertStatus(200);
+        $this->assertSame($unregisteredJson->getContent(), $registeredJson->getContent());
+    }
+
+    public function test_public_rest_and_web_forms_enforce_captcha_verification_when_configured(): void
+    {
+        config([
+            'services.recaptcha.site_key' => 'prod-site-key',
+            'services.recaptcha.secret_key' => '', // missing secret must fail closed
+        ]);
+
+        $form = Form::create([
+            'name' => 'Download Playbook',
+            'slug' => 'download-playbook',
+            'is_active' => true,
+            'form_type' => 'standard',
+            'spam_protection' => [
+                'honeypot' => true,
+                'captcha_provider' => 'recaptcha_v2',
+            ],
+        ]);
+        FormField::create([
+            'form_id' => $form->id,
+            'field_id' => 'email',
+            'label' => 'Email',
+            'type' => 'email',
+            'is_required' => true,
+            'order' => 0,
+        ]);
+
+        // REST submission without captcha token -> 422
+        $this->postJson('/api/v1/forms/download-playbook/submit', [
+            'email' => 'probe@example.com',
+        ])->assertStatus(422);
+
+        // AJAX/web submission with dummy token & unconfigured secret -> 422 (fail-closed)
+        $this->postJson('/forms/download-playbook/ajax', [
+            'email' => 'probe@example.com',
+            'g-recaptcha-response' => 'qa-token-0001',
+        ])->assertStatus(422);
+
+        $this->assertSame(0, $form->entries()->count());
+    }
+
+    public function test_mcp_blocks_zero_permission_editor_and_redacts_internal_engineering_resources(): void
+    {
+        $adminRole = Role::create(['name' => 'Administrator', 'slug' => 'administrator', 'is_super_admin' => true]);
+        $zeroPermEditorRole = Role::create(['name' => 'Editor', 'slug' => 'editor', 'is_super_admin' => false]);
+        $contentEditorRole = Role::create(['name' => 'ContentEditor', 'slug' => 'content-editor', 'is_super_admin' => false]);
+
+        $pagesView = Permission::create(['name' => 'pages.view', 'module' => 'pages', 'action' => 'view', 'source' => 'core']);
+        $contentEditorRole->permissions()->attach($pagesView->id);
+
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->roles()->attach($adminRole->id);
+
+        $zeroEditor = User::factory()->create(['is_active' => true]);
+        $zeroEditor->roles()->attach($zeroPermEditorRole->id);
+
+        $contentEditor = User::factory()->create(['is_active' => true]);
+        $contentEditor->roles()->attach($contentEditorRole->id);
+
+        // 1. Zero-permission Editor cannot even initialize /mcp/cms via HTTP
+        $zeroToken = ApiToken::generateFor($zeroEditor, 'zero-editor-mcp', ApiToken::mcpEditorAbilities());
+        $this->withHeader('Authorization', 'Bearer '.$zeroToken['plaintext'])
+            ->postJson('/mcp/cms', [
+                'jsonrpc' => '2.0',
+                'id' => 1,
+                'method' => 'initialize',
+                'params' => [
+                    'protocolVersion' => '2024-11-05',
+                    'capabilities' => [],
+                    'clientInfo' => ['name' => 'probe', 'version' => '1.0'],
+                ],
+            ])
+            ->assertStatus(403);
+
+        // 2. Content Editor with mcp.read is blocked from DatabaseSchemaResource, RouteMapResource, and CreateCptTool
+        $contentToken = ApiToken::generateFor($contentEditor, 'content-editor-mcp', ApiToken::mcpEditorAbilities());
+        request()->attributes->set('api_token', $contentToken['model']);
+        try {
+            try {
+                (new DatabaseSchemaResource)->handle(new McpRequest([]));
+                $this->fail('Expected 403 for DatabaseSchemaResource on ContentEditor token.');
+            } catch (HttpException $e) {
+                $this->assertSame(403, $e->getStatusCode());
+            }
+
+            try {
+                (new RouteMapResource)->handle(new McpRequest([]));
+                $this->fail('Expected 403 for RouteMapResource on ContentEditor token.');
+            } catch (HttpException $e) {
+                $this->assertSame(403, $e->getStatusCode());
+            }
+
+            try {
+                (new CreateCptTool)->handle(new McpRequest(['name' => 'Rogue CPT']));
+                $this->fail('Expected 403 for CreateCptTool on ContentEditor token.');
+            } catch (HttpException $e) {
+                $this->assertSame(403, $e->getStatusCode());
+            }
+        } finally {
+            request()->attributes->remove('api_token');
+        }
+
+        // 3. Admin MCP token can read DatabaseSchemaResource & SkillResource, with sensitive tables & disk paths stripped
+        $adminToken = ApiToken::generateFor($admin, 'admin-mcp', ApiToken::mcpFullAbilities());
+        request()->attributes->set('api_token', $adminToken['model']);
+        try {
+            $schemaText = (string) (new DatabaseSchemaResource)->handle(new McpRequest([]))->content();
+            $this->assertStringContainsString('`pages`', $schemaText);
+            $this->assertStringNotContainsString('Database:', $schemaText);
+            $this->assertStringNotContainsString('`api_tokens`', $schemaText);
+            $this->assertStringNotContainsString('`password_reset_tokens`', $schemaText);
+            $this->assertStringNotContainsString('`sessions`', $schemaText);
+            $this->assertStringNotContainsString('`webhooks`', $schemaText);
+            $this->assertStringNotContainsString('`webhook_deliveries`', $schemaText);
+
+            $missingSkillText = (string) (new SkillResource)->handle(new McpRequest(['skillName' => 'form-system']))->content();
+            $this->assertStringNotContainsString('docs/ai-skills', $missingSkillText);
+        } finally {
+            request()->attributes->remove('api_token');
+        }
     }
 }

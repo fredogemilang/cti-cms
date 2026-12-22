@@ -51,13 +51,22 @@ class UserAdminController extends Controller
         ]);
 
         $roleIds = $validated['role_ids'] ?? [];
-        if (! empty($roleIds) && ! $request->user()?->isSuperAdmin()) {
-            $assignsSuperAdmin = Role::whereIn('id', $roleIds)->where('is_super_admin', true)->exists();
-            if ($assignsSuperAdmin) {
+        if (! empty($roleIds)) {
+            if (! $request->user()?->isSuperAdmin() && ! $request->user()?->hasPermission('roles.assign-permissions')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Only Super Admins can assign Super Admin roles.',
+                    'message' => 'Forbidden. Missing permission to assign user roles.',
                 ], 403);
+            }
+
+            if (! $request->user()?->isSuperAdmin()) {
+                $assignsSuperAdmin = Role::whereIn('id', $roleIds)->where('is_super_admin', true)->exists();
+                if ($assignsSuperAdmin) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Only Super Admins can assign Super Admin roles.',
+                    ], 403);
+                }
             }
         }
 
@@ -117,13 +126,22 @@ class UserAdminController extends Controller
         ]);
 
         $roleIds = $validated['role_ids'] ?? null;
-        if ($roleIds !== null && ! empty($roleIds) && ! $request->user()?->isSuperAdmin()) {
-            $assignsSuperAdmin = Role::whereIn('id', $roleIds)->where('is_super_admin', true)->exists();
-            if ($assignsSuperAdmin) {
+        if ($roleIds !== null) {
+            if (! $request->user()?->isSuperAdmin() && ! $request->user()?->hasPermission('roles.assign-permissions')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Only Super Admins can assign Super Admin roles.',
+                    'message' => 'Forbidden. Missing permission to modify user roles.',
                 ], 403);
+            }
+
+            if (! empty($roleIds) && ! $request->user()?->isSuperAdmin()) {
+                $assignsSuperAdmin = Role::whereIn('id', $roleIds)->where('is_super_admin', true)->exists();
+                if ($assignsSuperAdmin) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Only Super Admins can assign Super Admin roles.',
+                    ], 403);
+                }
             }
         }
 

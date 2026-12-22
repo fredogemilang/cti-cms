@@ -36,7 +36,19 @@ class McpAbilityGuard
     public static function can(string $ability): bool
     {
         $token = static::resolveToken();
-        if (! $token || $token->isExpired()) {
+        if (! $token) {
+            return false;
+        }
+
+        return static::tokenAndOwnerAllow($token, $ability);
+    }
+
+    /**
+     * Check if an explicit ApiToken and its owner are permitted to exercise an MCP ability.
+     */
+    public static function tokenAndOwnerAllow(ApiToken $token, string $ability): bool
+    {
+        if ($token->isExpired()) {
             return false;
         }
 
@@ -77,14 +89,10 @@ class McpAbilityGuard
     }
 
     /**
-     * Enforce owner RBAC permissions for mutating / administrative MCP abilities.
+     * Enforce owner RBAC permissions for MCP abilities.
      */
     protected static function ownerAllowsAbility(mixed $owner, string $ability): bool
     {
-        if (in_array($ability, ['mcp.connect', 'mcp.read', 'mcp.theme.read'], true)) {
-            return true;
-        }
-
         if (! $owner instanceof User) {
             return false;
         }
@@ -99,9 +107,29 @@ class McpAbilityGuard
         }
 
         // Once RBAC roles exist, users without any role or with only the read-only subscriber role
-        // cannot execute write, delete, or admin MCP abilities.
+        // cannot access MCP.
         if ($owner->roles->isEmpty() || $owner->roles->every(fn (Role $r) => $r->slug === 'subscriber')) {
             return false;
+        }
+
+        // When permissions are seeded, zero-permission accounts (e.g. a bare Editor role with permissions=[])
+        // hold no CMS privileges and must not connect to or read from MCP.
+        if (Permission::query()->exists()) {
+            $hasAnyGrantedPermission = $owner->roles()
+                ->whereHas('permissions')
+                ->exists();
+
+            if (! $hasAnyGrantedPermission) {
+                return false;
+            }
+        }
+
+        if (in_array($ability, ['mcp.connect', 'mcp.read'], true)) {
+            return true;
+        }
+
+        if ($ability === 'mcp.theme.read') {
+            return static::checkSeededOrEditorial($owner, ['themes.view', 'themes.manage', 'settings.view']);
         }
 
         return match ($ability) {
@@ -140,6 +168,20 @@ class McpAbilityGuard
     {
         if (! static::can($ability)) {
             abort(403, $message ?? "MCP token missing required ability: {$ability}");
+        }
+    }
+
+    /**
+     * Authorize that at least ONE of the given abilities is permitted, or abort with 403.
+     *
+     * @param  array<int, string>  $abilities
+     *
+     * @throws HttpException
+     */
+    public static function authorizeAny(array $abilities, ?string $message = null): void
+    {
+        if (! static::canAny($abilities)) {
+            abort(403, $message ?? 'MCP token missing required administrative/developer ability.');
         }
     }
 

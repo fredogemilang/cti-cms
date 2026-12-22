@@ -17,7 +17,7 @@ class ConventionsResource extends Resource
 {
     public function handle(Request $request): Response
     {
-        McpAbilityGuard::authorize('mcp.connect');
+        McpAbilityGuard::authorizeAny(['mcp.admin', 'mcp.theme.write']);
 
         $output = <<<'MD'
 # CTI CMS — Coding Conventions & Strict Rules

@@ -17,7 +17,7 @@ class CmsArchitectureResource extends Resource
 {
     public function handle(Request $request): Response
     {
-        McpAbilityGuard::authorize('mcp.connect');
+        McpAbilityGuard::authorizeAny(['mcp.admin', 'mcp.theme.write']);
 
         $path = base_path('docs/ai-skills/cms-architecture.md');
 
@@ -25,6 +25,6 @@ class CmsArchitectureResource extends Resource
             return Response::text(file_get_contents($path));
         }
 
-        return Response::text('# CMS Architecture document not found. Contact admin.');
+        return Response::text('# CMS Architecture document is currently unavailable.');
     }
 }

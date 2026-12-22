@@ -31,4 +31,42 @@ class CaptchaServiceTest extends TestCase
         $this->assertStringContainsString('IntersectionObserver', $html);
         $this->assertStringNotContainsString('<script src="https://www.google.com/recaptcha/api.js"', $html);
     }
+
+    #[Test]
+    public function recaptcha_and_turnstile_fail_closed_when_secret_key_is_missing(): void
+    {
+        config([
+            'services.recaptcha.secret_key' => '',
+            'services.turnstile.secret_key' => '',
+        ]);
+
+        $service = new CaptchaService;
+
+        $this->assertFalse($service->verify('recaptcha_v2', 'qa-token-0001'));
+        $this->assertFalse($service->verify('recaptcha_v3', 'qa-token-0001'));
+        $this->assertFalse($service->verify('turnstile', 'qa-token-0001'));
+    }
+
+    #[Test]
+    public function public_test_captcha_keys_are_rejected_in_production_environment(): void
+    {
+        $originalEnv = $this->app['env'];
+        $this->app['env'] = 'production';
+
+        try {
+            config([
+                'services.recaptcha.site_key' => '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI',
+                'services.recaptcha.secret_key' => '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe',
+                'services.turnstile.site_key' => '1x00000000000000000000AA',
+                'services.turnstile.secret_key' => '1x0000000000000000000000000000000AA',
+            ]);
+
+            $service = new CaptchaService;
+
+            $this->assertFalse($service->verify('recaptcha_v2', 'qa-token-0001'));
+            $this->assertFalse($service->verify('turnstile', 'qa-token-0001'));
+        } finally {
+            $this->app['env'] = $originalEnv;
+        }
+    }
 }

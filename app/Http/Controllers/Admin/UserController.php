@@ -57,6 +57,10 @@ class UserController extends Controller
         ]);
 
         if (! empty($validated['roles'])) {
+            if (! auth()->user()?->isSuperAdmin() && ! auth()->user()?->hasPermission('roles.assign-permissions')) {
+                abort(403, 'Missing permission to assign user roles.');
+            }
+
             $selectedRole = Role::findOrFail($validated['roles']);
             if ($selectedRole->is_super_admin && ! auth()->user()?->isSuperAdmin()) {
                 abort(403, 'Only Super Admins can assign a Super Admin role.');
@@ -137,6 +141,15 @@ class UserController extends Controller
         ]);
 
         if (isset($validated['roles']) && ! auth()->user()?->isSuperAdmin()) {
+            $currentRoleIds = array_map('intval', $user->roles->pluck('id')->all());
+            $incomingRoleIds = array_map('intval', $validated['roles']);
+            sort($currentRoleIds);
+            sort($incomingRoleIds);
+
+            if ($currentRoleIds !== $incomingRoleIds && ! auth()->user()?->hasPermission('roles.assign-permissions')) {
+                abort(403, 'Missing permission to modify user roles.');
+            }
+
             $hasSuperAdminRole = Role::whereIn('id', $validated['roles'])
                 ->where('is_super_admin', true)
                 ->exists();
