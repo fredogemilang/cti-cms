@@ -2,19 +2,24 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\PageController;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Plugin;
+use App\Models\Setting;
 use App\Models\Theme;
 use App\Models\User;
 use App\Services\ThemeLoader;
 use Database\Seeders\ContactPageSeeder;
 use Database\Seeders\FormsSeeder;
+use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Plugins\CsiMenus\Models\NavMenu;
 use Plugins\CsiMenus\Models\NavMenuItem;
+use Plugins\CsiMenus\Providers\CsiMenusServiceProvider;
 use Tests\TestCase;
 
 class ContactPageTest extends TestCase
@@ -41,12 +46,12 @@ class ContactPageTest extends TestCase
             [
                 'name' => 'CSI Menus',
                 'version' => '1.0.0',
-                'provider' => \Plugins\CsiMenus\Providers\CsiMenusServiceProvider::class,
+                'provider' => CsiMenusServiceProvider::class,
                 'is_active' => true,
             ]
         );
-        if (class_exists(\Plugins\CsiMenus\Providers\CsiMenusServiceProvider::class)) {
-            app()->register(\Plugins\CsiMenus\Providers\CsiMenusServiceProvider::class);
+        if (class_exists(CsiMenusServiceProvider::class)) {
+            app()->register(CsiMenusServiceProvider::class);
         }
 
         $theme = Theme::firstOrCreate(
@@ -137,12 +142,12 @@ class ContactPageTest extends TestCase
 
         // Verify ID localized rendering via PageController directly (matches production /{locale}/{slug} dispatch)
         app()->setLocale('id');
-        \App\Models\Setting::set('default_locale', 'en');
-        \App\Models\Setting::set('available_locales', 'en,id');
-        $idRequest = \Illuminate\Http\Request::create('/id/hubungi-kami', 'GET');
+        Setting::set('default_locale', 'en');
+        Setting::set('available_locales', 'en,id');
+        $idRequest = Request::create('/id/hubungi-kami', 'GET');
         $this->app->instance('request', $idRequest);
-        $idView = app(\App\Http\Controllers\PageController::class)->show('id', 'hubungi-kami');
-        $idHtml = $idView instanceof \Illuminate\Contracts\View\View ? $idView->render() : (string) $idView;
+        $idView = app(PageController::class)->show('id', 'hubungi-kami');
+        $idHtml = $idView instanceof View ? $idView->render() : (string) $idView;
 
         $this->assertStringContainsString('Mari Terhubung dan Bertumbuh Bersama', $idHtml);
         $this->assertStringContainsString('Telepon', $idHtml);
@@ -153,5 +158,37 @@ class ContactPageTest extends TestCase
         $robots = $this->get('/robots.txt');
         $robots->assertStatus(200);
         $robots->assertSee('Disallow: /cdn-cgi/', false);
+    }
+
+    public function test_csi_tailwind_form_renders_captcha_widget_only_when_configured(): void
+    {
+        $form = Form::create([
+            'name' => 'Contact Consultation',
+            'slug' => 'contact-consultation',
+            'is_active' => true,
+            'form_type' => 'standard',
+            'spam_protection' => [
+                'honeypot' => true,
+                'captcha_provider' => 'none',
+            ],
+        ]);
+
+        // Default (captcha_provider = none): zero external captcha widget markup
+        $defaultHtml = view('csi::partials.tailwind-form', ['form' => $form->load('fields')])->render();
+        $this->assertStringNotContainsString('class="cf-turnstile"', $defaultHtml);
+        $this->assertStringNotContainsString('class="g-recaptcha"', $defaultHtml);
+
+        // When Turnstile is configured on the form, widget renders in CSI tailwind-form partial
+        config(['services.turnstile.site_key' => '0x4AAAAAAATestProdKey']);
+        $form->update([
+            'spam_protection' => [
+                'honeypot' => true,
+                'captcha_provider' => 'turnstile',
+            ],
+        ]);
+
+        $captchaHtml = view('csi::partials.tailwind-form', ['form' => $form->fresh('fields')])->render();
+        $this->assertStringContainsString('class="cf-turnstile"', $captchaHtml);
+        $this->assertStringContainsString('data-sitekey="0x4AAAAAAATestProdKey"', $captchaHtml);
     }
 }

@@ -1,5 +1,12 @@
 @php
     $honeypot = $form->spam_protection['honeypot'] ?? false;
+    $captchaProvider = (string) ($form->spam_protection['captcha_provider'] ?? 'none');
+    $captchaHtml = $captchaProvider !== 'none'
+        ? (new \App\Services\CaptchaService)->renderWidget($captchaProvider)
+        : '';
+    $recaptchaSiteKey = $captchaProvider === 'recaptcha_v3'
+        ? (string) config('services.recaptcha.site_key', '')
+        : '';
 
     $fieldConfig = $form->fields->map(fn ($f) => [
         'field_id' => $f->field_id,
@@ -31,6 +38,8 @@
         'fields' => $fieldConfig,
         'serverErrors' => $fieldErrors,
         'ajaxUrl' => route('forms.submit.ajax', $form->slug),
+        'captchaProvider' => $captchaProvider,
+        'recaptchaSiteKey' => $recaptchaSiteKey,
     ]) }})">
 
   <form method="POST" action="{{ route('forms.submit', $form->slug) }}" class="mt-8 space-y-4" novalidate @submit.prevent="validateAndSubmit">
@@ -146,8 +155,8 @@
                      name="{{ $field->field_id }}"
                      @if($field->is_required) required @endif
                      placeholder="{{ $field->localizedPlaceholder() }}"
-                     @input="delete errors['{{ $field->field_id }}']"
-                     :class="errors['{{ $field->field_id }}'] ? 'border-red-500' : 'border-slate-200'"
+                     @input="delete errors[{{ \Illuminate\Support\Js::from($field->field_id) }}]"
+                     :class="errors[{{ \Illuminate\Support\Js::from($field->field_id) }}] ? 'border-red-500' : 'border-slate-200'"
                      class="w-full px-4 py-2.5 rounded-lg border bg-white text-sm focus:outline-none focus:border-[#04B1C7] transition" />
             @endif
           @endif
@@ -156,6 +165,15 @@
         </div>
       @endforeach
     </div>
+
+    @if($captchaHtml !== '')
+      <div class="pt-1">
+        {!! $captchaHtml !!}
+        <p x-show="errors.captcha" x-cloak x-text="errors.captcha" class="text-xs text-red-500 mt-1 font-medium"></p>
+      </div>
+    @endif
+
+    <p x-show="errors.general || errors.spam" x-cloak x-text="errors.general || errors.spam" class="text-xs text-red-500 mt-1 font-medium"></p>
 
     <button type="submit"
             id="contact-submit-btn"
@@ -199,7 +217,18 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    validateAndSubmit(e) {
+    resetCaptchaWidget() {
+      try {
+        if (config.captchaProvider === 'recaptcha_v2' && window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
+          window.grecaptcha.reset();
+        }
+        if (config.captchaProvider === 'turnstile' && window.turnstile && typeof window.turnstile.reset === 'function') {
+          window.turnstile.reset();
+        }
+      } catch (err) {}
+    },
+
+    async validateAndSubmit(e) {
       this.errors = {};
       let valid = true;
       const formEl = e.target;
@@ -256,6 +285,17 @@ document.addEventListener('alpine:init', () => {
 
       if (config.ajaxUrl) {
         this.submitting = true;
+
+        if (config.captchaProvider === 'recaptcha_v3' && config.recaptchaSiteKey && window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+          try {
+            const v3Token = await window.grecaptcha.execute(config.recaptchaSiteKey, { action: 'submit' });
+            const v3Input = formEl.querySelector('input[name="g-recaptcha-response"]');
+            if (v3Input && v3Token) {
+              v3Input.value = v3Token;
+            }
+          } catch (err) {}
+        }
+
         const formData = new FormData(formEl);
 
         fetch(config.ajaxUrl, {
@@ -283,14 +323,17 @@ document.addEventListener('alpine:init', () => {
               this.isSubmitted = true;
               this.successMessage = data.message || 'Thank you for contacting Converion! Our team will get back to you shortly.';
               try { formEl.reset(); } catch (err) {}
+              this.resetCaptchaWidget();
             } else if (data.errors) {
               const normalized = {};
               Object.entries(data.errors).forEach(([k, v]) => {
                 normalized[k] = Array.isArray(v) ? v[0] : v;
               });
               this.errors = normalized;
+              this.resetCaptchaWidget();
             } else {
               this.errors.general = 'Submission failed. Please try again.';
+              this.resetCaptchaWidget();
             }
           })
           .catch(() => {
