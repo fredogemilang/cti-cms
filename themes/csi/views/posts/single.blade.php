@@ -12,7 +12,7 @@
     $publishedDate = $post->published_at ? $post->published_at->translatedFormat($dateFormat) : null;
     $authorName = $post->author?->name ?? 'Converion Editorial Team';
     $authorBio = trim((string) ($post->author?->bio ?? ''));
-    $authorRole = $authorBio !== '' ? $authorBio : t('blog_page.author_role', 'CSI Editorial Team');
+    $authorRole = $authorBio !== '' ? $authorBio : t('blog_page.author_role', 'Converion Editorial Team');
     $authorAvatar = ! empty($post->author?->avatar) ? resolve_block_asset((string) $post->author->avatar, 'thumb') : null;
     $authorInitials = collect(preg_split('/\s+/', trim($authorName)) ?: [])
         ->filter()

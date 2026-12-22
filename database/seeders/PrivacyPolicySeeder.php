@@ -291,7 +291,7 @@ class PrivacyPolicySeeder extends Seeder
                 'cards' => '',
                 'items' => implode("\n", [
                     'Konsultasi Bisnis: Menanggapi pertanyaan dan permintaan proposal (RFP), menyiapkan daftar kebutuhan perangkat keras dan perangkat lunak (BOM) yang disesuaikan dengan kebutuhan bisnis, serta menindaklanjuti permintaan melalui WhatsApp atau telepon.',
-                    'Keamanan dan Pencegahan Penipuan: Menjaga keamanan jaringan dan sistem CSI, melakukan audit log infrastruktur, mengantisipasi ancaman siber, serta memverifikasi kredensial partner bisnis.',
+                    'Keamanan dan Pencegahan Penipuan: Menjaga keamanan jaringan dan sistem Converion, melakukan audit log infrastruktur, mengantisipasi ancaman siber, serta memverifikasi kredensial partner bisnis.',
                     'Informasi dan Insight Teknologi: Mendistribusikan informasi pembaruan produk, undangan seminar teknis, dan buletin kerentanan keamanan, dengan menyediakan opsi untuk berhenti berlangganan.',
                     'Kepatuhan terhadap Regulasi: Memenuhi kewajiban berdasarkan peraturan perundang-undangan di Indonesia, persyaratan pelaporan pajak, standar tata kelola perusahaan, serta permintaan resmi dari pemerintah atau otoritas yang berwenang.',
                 ]),

@@ -393,9 +393,9 @@ class StringTranslationsSeeder extends Seeder
             'blog_page.author_role' => [
                 'group' => 'blog_page',
                 'key' => 'author_role',
-                'default' => 'CSI Editorial Team',
-                'en' => 'CSI Editorial Team',
-                'id' => 'Tim Editorial CSI',
+                'default' => 'Converion Editorial Team',
+                'en' => 'Converion Editorial Team',
+                'id' => 'Tim Editorial Converion',
             ],
         ];
 
