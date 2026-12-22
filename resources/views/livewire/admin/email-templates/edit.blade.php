@@ -69,14 +69,14 @@
             <ul class="text-xs space-y-2 font-mono text-gray-700 dark:text-gray-300">
                 @forelse ((array) $template->variables as $k => $label)
                     <li class="flex items-start gap-1">
-                        <code class="text-xs bg-gray-100 dark:bg-[#272B30] text-[#2563EB] px-1.5 py-0.5 rounded font-mono shrink-0">{{ '{{ '.$k.' }}' }}</code>
+                        <code class="text-xs bg-gray-100 dark:bg-[#272B30] text-[#2563EB] px-1.5 py-0.5 rounded font-mono shrink-0">&#123;&#123; {{ $k }} &#125;&#125;</code>
                         <span class="text-[#6F767E]">— {{ $label }}</span>
                     </li>
                 @empty
                     <li class="text-[#6F767E]">No variables defined.</li>
                 @endforelse
-                <li><code class="text-xs bg-gray-100 dark:bg-[#272B30] text-[#2563EB] px-1.5 py-0.5 rounded font-mono">{{ '{{ site.name }}' }}</code></li>
-                <li><code class="text-xs bg-gray-100 dark:bg-[#272B30] text-[#2563EB] px-1.5 py-0.5 rounded font-mono">{{ '{{ site.url }}' }}</code></li>
+                <li><code class="text-xs bg-gray-100 dark:bg-[#272B30] text-[#2563EB] px-1.5 py-0.5 rounded font-mono">&#123;&#123; site.name &#125;&#125;</code></li>
+                <li><code class="text-xs bg-gray-100 dark:bg-[#272B30] text-[#2563EB] px-1.5 py-0.5 rounded font-mono">&#123;&#123; site.url &#125;&#125;</code></li>
             </ul>
         </x-admin.ui.card>
 

@@ -113,9 +113,12 @@ class FormController extends Controller
      */
     public function show(Form $form)
     {
-        $form->load(['fields', 'entries']);
+        $user = auth()->user();
+        if ($user && ($user->isSuperAdmin() || $user->hasPermission('forms.edit'))) {
+            return redirect()->route('admin.forms.studio', [$form->id, 'fields']);
+        }
 
-        return view('admin.forms.show', compact('form'));
+        return redirect()->route('admin.forms.entries', $form->id);
     }
 
     /**
