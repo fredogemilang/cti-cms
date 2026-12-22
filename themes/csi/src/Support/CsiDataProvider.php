@@ -6,7 +6,9 @@ use App\Models\CptEntry;
 use App\Models\CustomPostType;
 use App\Models\Media;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Plugins\CsiMenus\Models\NavMenu;
+use Plugins\PartnerStories\Support\PartnerStoriesStore;
 
 class CsiDataProvider
 {
@@ -138,9 +140,9 @@ class CsiDataProvider
         if (
             function_exists('is_plugin_active')
             && is_plugin_active('partner-stories')
-            && class_exists(\Plugins\PartnerStories\Support\PartnerStoriesStore::class)
+            && class_exists(PartnerStoriesStore::class)
         ) {
-            return \Plugins\PartnerStories\Support\PartnerStoriesStore::publishedStories(app()->getLocale());
+            return PartnerStoriesStore::publishedStories(app()->getLocale());
         }
 
         return collect();
@@ -383,7 +385,7 @@ class CsiDataProvider
             foreach ($entries as $entry) {
                 $rawMeta = is_array($entry->meta) ? $entry->meta : [];
                 $defaultIndustry = trim((string) ($rawMeta['industry_category'] ?? '')) ?: 'General';
-                $catKey = \Illuminate\Support\Str::slug($defaultIndustry) ?: 'general';
+                $catKey = Str::slug($defaultIndustry) ?: 'general';
                 $localizedIndustry = trim((string) $entry->getMeta('industry_category', $defaultIndustry)) ?: $defaultIndustry;
 
                 $labels[$catKey] ??= $localizedIndustry;
@@ -457,8 +459,8 @@ class CsiDataProvider
                         ? 'Meningkatkan Produktivitas Akademik bagi Lebih dari 40.000 Sivitas Akademika'
                         : 'Accelerating Academic Productivity for 40,000+ Campus Community Members',
                     'quote' => $isId
-                        ? '"Solusi enterprise networking dari Converion Informatica membantu mengatasi bottleneck dan area dengan jangkauan Wi-Fi terbatas di seluruh lingkungan kampus. Dengan konektivitas yang lancar melalui lebih dari 788 access point, sivitas akademika dapat mengakses sistem informasi akademik, platform penelitian, dan berbagai kebutuhan administrasi sehari-hari dengan lebih mudah dan tanpa gangguan."'
-                        : '"Our enterprise networking solutions from Converion Informatica eliminate bottlenecks and Wi-Fi dead zones across the entire campus environment. Seamless connectivity powered by 788+ access points ensures smooth and uninterrupted access to academic information systems, research platforms, and daily administrative operations."',
+                        ? '"Solusi enterprise networking dari Converion membantu mengatasi bottleneck dan area dengan jangkauan Wi-Fi terbatas di seluruh lingkungan kampus. Dengan konektivitas yang lancar melalui lebih dari 788 access point, sivitas akademika dapat mengakses sistem informasi akademik, platform penelitian, dan berbagai kebutuhan administrasi sehari-hari dengan lebih mudah dan tanpa gangguan."'
+                        : '"Our enterprise networking solutions from Converion eliminate bottlenecks and Wi-Fi dead zones across the entire campus environment. Seamless connectivity powered by 788+ access points ensures smooth and uninterrupted access to academic information systems, research platforms, and daily administrative operations."',
                     'author' => 'Saefuddin',
                     'role' => $isId
                         ? "Kepala Unit Penunjang Akademik (UPA)\nTeknologi Informasi dan Komunikasi"
@@ -485,8 +487,8 @@ class CsiDataProvider
                         ? 'Modernisasi Sistem Enterprise Tanpa Downtime untuk Menjamin Kelancaran Operasional'
                         : 'Zero Downtime & Uninterrupted Operations for Mission-Critical Enterprise Systems',
                     'quote' => $isId
-                        ? '"Sebagai perusahaan infrastruktur berskala besar, kami harus memastikan sistem tetap beroperasi 24/7. Bersama Converion Informatica, proses modernisasi dan upgrade storage controller berhasil diselesaikan di luar jam operasional tanpa downtime. Hal ini turut menjaga keamanan dan stabilitas seluruh data operasional serta backup ERP yang bersifat kritikal."'
-                        : '"As a large-scale infrastructure company, our systems must remain operational 24/7. With Converion Informatica, our storage controller modernization and upgrade process was successfully completed outside business hours with zero downtime, ensuring the security and stability of all operational data and critical ERP backups."',
+                        ? '"Sebagai perusahaan infrastruktur berskala besar, kami harus memastikan sistem tetap beroperasi 24/7. Bersama Converion, proses modernisasi dan upgrade storage controller berhasil diselesaikan di luar jam operasional tanpa downtime. Hal ini turut menjaga keamanan dan stabilitas seluruh data operasional serta backup ERP yang bersifat kritikal."'
+                        : '"As a large-scale infrastructure company, our systems must remain operational 24/7. With Converion, our storage controller modernization and upgrade process was successfully completed outside business hours with zero downtime, ensuring the security and stability of all operational data and critical ERP backups."',
                     'author' => 'Boggi Haryo',
                     'role' => 'Network Infrastructure & OM Manager, WIKA',
                     'logoImg' => $client2,
@@ -499,8 +501,8 @@ class CsiDataProvider
                         ? 'Menjaga Kesiapan Operasional IT 24/7 dan Memastikan Migrasi Data Berjalan Lancar'
                         : '24/7 IT Operational Readiness & Seamless Data Migration',
                     'quote' => $isId
-                        ? '"Sebagai rumah sakit rujukan yang beroperasi 24/7, keandalan sistem IT sangat penting untuk mendukung pelayanan dan keselamatan pasien. Solusi enterprise storage dari Converion Informatica memastikan ribuan rekam medis dan riwayat klinis dapat diakses secara cepat dan akurat oleh dokter serta tenaga medis tanpa gangguan."'
-                        : '"As a referral hospital operating 24/7, IT system reliability is critical to patient care and safety. Converion Informatica\'s enterprise storage solutions ensure that thousands of medical records and clinical histories can be accessed instantly by doctors and medical professionals, accurately and without disruption."',
+                        ? '"Sebagai rumah sakit rujukan yang beroperasi 24/7, keandalan sistem IT sangat penting untuk mendukung pelayanan dan keselamatan pasien. Solusi enterprise storage dari Converion memastikan ribuan rekam medis dan riwayat klinis dapat diakses secara cepat dan akurat oleh dokter serta tenaga medis tanpa gangguan."'
+                        : '"As a referral hospital operating 24/7, IT system reliability is critical to patient care and safety. Converion\'s enterprise storage solutions ensure that thousands of medical records and clinical histories can be accessed instantly by doctors and medical professionals, accurately and without disruption."',
                     'author' => 'Heru Eko Susanto',
                     'role' => 'Sub-Coordinator of Analysis & Monitoring, RSUD dr. Iskak Tulungagung',
                     'logoImg' => $client3,

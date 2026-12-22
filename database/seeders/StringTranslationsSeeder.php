@@ -288,9 +288,9 @@ class StringTranslationsSeeder extends Seeder
             'contact.subtitle' => [
                 'group' => 'contact',
                 'key' => 'subtitle',
-                'default' => 'Planning an IT project? Our team at Converion Informatica can help find the right technology to support it.',
-                'en' => 'Planning an IT project? Our team at Converion Informatica can help find the right technology to support it.',
-                'id' => 'Tim Converion Informatica siap membantu Anda memilih teknologi yang sesuai dengan kebutuhan dan rencana bisnis.',
+                'default' => 'Planning an IT project? Our team at Converion can help find the right technology to support it.',
+                'en' => 'Planning an IT project? Our team at Converion can help find the right technology to support it.',
+                'id' => 'Tim Converion siap membantu Anda memilih teknologi yang sesuai dengan kebutuhan dan rencana bisnis.',
             ],
             'blog_page.hero_title' => [
                 'group' => 'blog_page',

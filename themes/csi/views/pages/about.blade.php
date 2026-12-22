@@ -7,7 +7,7 @@
         'main' => 'Connecting Business',
     ]);
 
-    $introHeading = $page->block('intro_heading', 'Converion Informatica, Established in 2026');
+    $introHeading = $page->block('intro_heading', 'Converion, Established in 2026');
     $introBody = $page->block('intro_body', '');
     $introPrimaryCta = $page->buttonBlock('intro_primary_cta', [
         'text' => app()->getLocale() === 'id' ? 'Solusi Kami' : 'Our Solutions',

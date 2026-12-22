@@ -209,7 +209,7 @@
                     "name": "intro_heading",
                     "type": "text",
                     "label": "Intro Heading",
-                    "default": "Converion Informatica, Established in 2026"
+                    "default": "Converion, Established in 2026"
                 },
                 {
                     "name": "intro_body",
