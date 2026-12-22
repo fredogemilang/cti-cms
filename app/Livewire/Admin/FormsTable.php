@@ -50,6 +50,10 @@ class FormsTable extends Component
 
     public function sortBy($field)
     {
+        if (! in_array($field, ['name', 'slug', 'is_active', 'created_at', 'entries_count'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -69,6 +73,11 @@ class FormsTable extends Component
 
     public function getFormsProperty()
     {
+        $sortField = in_array($this->sortField, ['name', 'slug', 'is_active', 'created_at', 'entries_count'], true)
+            ? $this->sortField
+            : 'created_at';
+        $sortDirection = strtolower((string) $this->sortDirection) === 'asc' ? 'asc' : 'desc';
+
         return Form::query()
             ->withCount('entries')
             ->when($this->search, function ($query) {
@@ -84,7 +93,7 @@ class FormsTable extends Component
                     $query->where('is_active', $this->statusFilter === 'active');
                 }
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->orderBy($sortField, $sortDirection)
             ->paginate($this->perPage);
     }
 
@@ -121,6 +130,8 @@ class FormsTable extends Component
 
     public function deleteForm($formId)
     {
+        abort_unless(auth()->user()?->hasPermission('forms.delete'), 403);
+
         $form = Form::find($formId);
 
         if ($form) {
@@ -133,6 +144,8 @@ class FormsTable extends Component
 
     public function deleteSelected()
     {
+        abort_unless(auth()->user()?->hasPermission('forms.delete'), 403);
+
         $count = Form::whereIn('id', $this->selectedForms)->delete();
 
         $this->clearSelection();
@@ -142,6 +155,8 @@ class FormsTable extends Component
 
     public function toggleStatus($formId)
     {
+        abort_unless(auth()->user()?->hasPermission('forms.edit'), 403);
+
         $form = Form::find($formId);
 
         if ($form) {
@@ -152,6 +167,8 @@ class FormsTable extends Component
 
     public function activateSelected()
     {
+        abort_unless(auth()->user()?->hasPermission('forms.edit'), 403);
+
         $count = Form::whereIn('id', $this->selectedForms)
             ->update(['is_active' => true]);
 
@@ -162,6 +179,8 @@ class FormsTable extends Component
 
     public function deactivateSelected()
     {
+        abort_unless(auth()->user()?->hasPermission('forms.edit'), 403);
+
         $count = Form::whereIn('id', $this->selectedForms)
             ->update(['is_active' => false]);
 
@@ -172,6 +191,8 @@ class FormsTable extends Component
 
     public function restore($formId)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['forms.delete', 'content.trash.manage']), 403);
+
         $form = Form::onlyTrashed()->find($formId);
 
         if ($form) {
@@ -182,6 +203,8 @@ class FormsTable extends Component
 
     public function forceDelete($formId)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['forms.delete', 'content.trash.manage']), 403);
+
         $form = Form::onlyTrashed()->find($formId);
 
         if ($form) {
@@ -192,6 +215,8 @@ class FormsTable extends Component
 
     public function restoreSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['forms.delete', 'content.trash.manage']), 403);
+
         $count = Form::onlyTrashed()->whereIn('id', $this->selectedForms)->restore();
 
         $this->clearSelection();
@@ -201,6 +226,8 @@ class FormsTable extends Component
 
     public function forceDeleteSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['forms.delete', 'content.trash.manage']), 403);
+
         $count = Form::onlyTrashed()->whereIn('id', $this->selectedForms)->forceDelete();
 
         $this->clearSelection();

@@ -146,8 +146,7 @@ class NotFoundLog extends Model
      */
     public static function prune(int $days = 90): int
     {
-        return static::where('is_resolved', true)
-            ->where('last_seen_at', '<', now()->subDays($days))
+        return static::where('last_seen_at', '<', now()->subDays($days))
             ->delete();
     }
 }

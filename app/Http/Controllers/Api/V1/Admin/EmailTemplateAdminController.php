@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\EmailTemplate;
+use App\Models\EmailTemplateVersion;
 use Illuminate\Http\Request;
 
 class EmailTemplateAdminController extends Controller
@@ -49,16 +50,15 @@ class EmailTemplateAdminController extends Controller
             'change_summary' => 'nullable|string',
         ]);
 
-        $changeSummary = $validated['change_summary'] ?? 'Updated via API';
         unset($validated['change_summary']);
 
         // Save current version before updating
-        $template->versions()->create([
+        EmailTemplateVersion::create([
+            'template_id' => $template->id,
             'subject' => $template->subject,
             'body_html' => $template->body_html,
-            'body_text' => $template->body_text,
-            'change_summary' => $changeSummary,
-            'user_id' => auth()->id() ?? 1,
+            'edited_by' => auth()->id(),
+            'created_at' => now(),
         ]);
 
         $template->update($validated);

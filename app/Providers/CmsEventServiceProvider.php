@@ -20,6 +20,7 @@ use App\Observers\PageObserver;
 use App\Observers\PostObserver;
 use App\Observers\UserObserver;
 use App\Services\CacheManager;
+use App\Services\Sitemap\SitemapBuilder;
 use App\Services\WebhookDispatcher;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -101,6 +102,7 @@ class CmsEventServiceProvider extends ServiceProvider
         // Sitemap invalidation + search engine ping
         $invalidateSitemap = function ($model) {
             Cache::forget('sitemap.xml');
+            SitemapBuilder::clearCache();
             if (($model->status ?? null) === 'published') {
                 PingSitemap::dispatch(method_exists($model, 'getUrl') ? $model->getUrl() : null);
             }

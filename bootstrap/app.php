@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\CompressResponse;
 use App\Http\Middleware\EnforceTwoFactor;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleRedirects;
 use App\Http\Middleware\InjectSeoTags;
 use App\Http\Middleware\Log404;
@@ -42,18 +43,23 @@ return Application::configure(basePath: dirname(__DIR__))
         // - cms_logged_in: Tells LiteSpeed to bypass cache for logged-in admins
         $middleware->encryptCookies(['XSRF-TOKEN', 'cms_logged_in']);
 
+        if ($trustedProxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $trustedProxies);
+        }
+
         // Run redirect rules before route matching (so 404 paths can still redirect).
         $middleware->prepend(HandleRedirects::class);
 
         // Set app locale from query → session → cookie → setting.
         $middleware->web(append: [
             SetLocale::class,
-            InjectSeoTags::class,
-            OptimizeHtml::class,
+            EnsureUserIsActive::class,
             CompressResponse::class,
             SecurityHeaders::class,
             LSCacheHeaders::class,
             PageCache::class,
+            OptimizeHtml::class,
+            InjectSeoTags::class,
             Log404::class,
         ]);
 

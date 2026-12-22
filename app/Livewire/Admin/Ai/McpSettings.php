@@ -27,12 +27,18 @@ class McpSettings extends Component
 
     public function getTiersProperty(): array
     {
-        return ApiToken::mcpTiers();
+        $tiers = ApiToken::mcpTiers();
+
+        if (! auth()->user()?->isSuperAdmin()) {
+            unset($tiers['admin']);
+        }
+
+        return $tiers;
     }
 
     public function updatedTokenTier(string $value): void
     {
-        $tiers = ApiToken::mcpTiers();
+        $tiers = $this->getTiersProperty();
         if (isset($tiers[$value])) {
             $this->rateLimit = $tiers[$value]['rate_limit'];
         }
@@ -40,7 +46,12 @@ class McpSettings extends Component
 
     public function createToken(): void
     {
-        abort_unless(auth()->user()?->hasPermission('api-tokens.create'), 403);
+        $user = auth()->user();
+        abort_unless($user && ($user->is_active ?? true) && $user->hasPermission('api-tokens.create'), 403);
+
+        if ($this->tokenTier === 'admin' && ! $user->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can create admin-tier MCP tokens.');
+        }
 
         $tiers = ApiToken::mcpTiers();
 
@@ -55,7 +66,7 @@ class McpSettings extends Component
         $ips = array_filter(array_map('trim', explode(',', $this->allowedIps)));
 
         $result = ApiToken::generateFor(
-            auth()->user(),
+            $user,
             "[MCP] {$this->tokenName}",
             $tier['abilities'],
             $ips,
@@ -67,26 +78,27 @@ class McpSettings extends Component
         $this->tokenTier = 'editor';
         $this->rateLimit = 120;
 
-        activity()->log('mcp-token.created', auth()->user(), "MCP token created: {$result['model']->name} (tier: {$chosenTier})");
+        activity()->log('mcp-token.created', $user, "MCP token created: {$result['model']->name} (tier: {$chosenTier})");
     }
 
     public function revokeToken(int $id): void
     {
-        abort_unless(auth()->user()?->hasPermission('api-tokens.revoke'), 403);
+        $user = auth()->user();
+        abort_unless($user && ($user->is_active ?? true) && $user->hasPermission('api-tokens.revoke'), 403);
 
         $query = ApiToken::where('name', 'like', '[MCP]%');
 
         // Prevent IDOR: non-superadmins can only revoke their own tokens
-        if (! auth()->user()->isSuperAdmin()) {
-            $query->where('tokenable_type', auth()->user()->getMorphClass())
-                ->where('tokenable_id', auth()->id());
+        if (! $user->isSuperAdmin()) {
+            $query->where('tokenable_type', $user->getMorphClass())
+                ->where('tokenable_id', $user->id);
         }
 
         $token = $query->findOrFail($id);
         $name = $token->name;
         $token->delete();
 
-        activity()->log('mcp-token.revoked', auth()->user(), "MCP token revoked: {$name}");
+        activity()->log('mcp-token.revoked', $user, "MCP token revoked: {$name}");
         session()->flash('success', "Token \"{$name}\" revoked.");
     }
 
@@ -97,14 +109,24 @@ class McpSettings extends Component
 
     public function render()
     {
-        // MCP tokens only (prefixed with [MCP])
-        $tokens = ApiToken::where('name', 'like', '[MCP]%')
-            ->latest()
-            ->get();
+        $user = auth()->user();
+        abort_unless($user && ($user->is_active ?? true) && $user->hasPermission('api-tokens.view'), 403);
+
+        // MCP tokens only (prefixed with [MCP]), scoped to owner unless Super Admin
+        $tokensQuery = ApiToken::where('name', 'like', '[MCP]%');
+        if (! $user->isSuperAdmin()) {
+            $tokensQuery->where('tokenable_type', $user->getMorphClass())
+                ->where('tokenable_id', $user->id);
+        }
+        $tokens = $tokensQuery->latest()->get();
 
         // High-performance SQL aggregates for 30-day activity stats
         $baseQuery = Activity::whereJsonContains('properties->source', 'mcp')
             ->where('created_at', '>=', now()->subDays(30));
+
+        if (! $user->isSuperAdmin()) {
+            $baseQuery->where('user_id', $user->id);
+        }
 
         $totalOps = (clone $baseQuery)->count();
         $byAction = (clone $baseQuery)->groupBy('action')
@@ -129,15 +151,19 @@ class McpSettings extends Component
         ];
 
         // Recent activity
-        $recentActivity = Activity::whereJsonContains('properties->source', 'mcp')
-            ->with('user')
+        $recentActivityQuery = Activity::whereJsonContains('properties->source', 'mcp')
+            ->with('user');
+        if (! $user->isSuperAdmin()) {
+            $recentActivityQuery->where('user_id', $user->id);
+        }
+        $recentActivity = $recentActivityQuery
             ->latest('created_at')
             ->take(20)
             ->get();
 
         return view('livewire.admin.ai.mcp-settings', [
             'tokens' => $tokens,
-            'tiers' => ApiToken::mcpTiers(),
+            'tiers' => $this->getTiersProperty(),
             'stats' => $stats,
             'recentActivity' => $recentActivity,
         ]);

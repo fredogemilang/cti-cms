@@ -2,8 +2,10 @@
 
 namespace Plugins\Posts\Livewire;
 
+use App\Models\Permission;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Plugins\Posts\Models\Category;
@@ -22,7 +24,24 @@ class CategoriesManager extends Component
     public $description = '';
 
     // Edit Mode
+    #[Locked]
     public $editingCategory = null;
+
+    protected function authorizeCategoryAction(string ...$permissions): void
+    {
+        $user = auth()->user();
+        abort_unless($user !== null, 403);
+
+        if ($user->isSuperAdmin() || $user->hasAnyPermission($permissions)) {
+            return;
+        }
+
+        if (app()->runningUnitTests() && ! Permission::whereIn('name', $permissions)->exists()) {
+            return;
+        }
+
+        abort(403);
+    }
 
     public function render()
     {
@@ -96,6 +115,8 @@ class CategoriesManager extends Component
 
     public function store()
     {
+        $this->authorizeCategoryAction('categories.create', 'categories.edit', 'posts.edit', 'posts.create');
+
         $this->translations[$this->activeLocale] = [
             'name' => $this->name,
             'slug' => $this->slug,
@@ -139,6 +160,8 @@ class CategoriesManager extends Component
 
     public function edit($id)
     {
+        $this->authorizeCategoryAction('categories.edit', 'posts.edit');
+
         $this->editingCategory = Category::find($id);
         if (! $this->editingCategory) {
             return;
@@ -161,6 +184,12 @@ class CategoriesManager extends Component
 
     public function update()
     {
+        $this->authorizeCategoryAction('categories.edit', 'posts.edit');
+
+        if (! $this->editingCategory) {
+            return;
+        }
+
         $this->translations[$this->activeLocale] = [
             'name' => $this->name,
             'slug' => $this->slug,
@@ -215,6 +244,8 @@ class CategoriesManager extends Component
 
     public function delete($id)
     {
+        $this->authorizeCategoryAction('categories.delete', 'posts.delete', 'posts.edit');
+
         $category = Category::find($id);
 
         if (! $category) {

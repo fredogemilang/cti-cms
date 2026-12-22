@@ -35,9 +35,18 @@ class IconLibraryService
                 $files = File::files($customPath);
                 foreach ($files as $file) {
                     if ($file->getExtension() === 'json') {
+                        $fileStem = pathinfo($file->getFilename(), PATHINFO_FILENAME);
+                        if (preg_match('/^[a-z0-9\-]+$/', $fileStem) !== 1 || $fileStem === 'lucide') {
+                            continue;
+                        }
+
                         $content = json_decode(File::get($file), true);
-                        if (is_array($content) && isset($content['prefix'], $content['icons'])) {
-                            $prefix = $content['prefix'];
+                        if (is_array($content) && isset($content['prefix'], $content['icons']) && is_array($content['icons'])) {
+                            $prefix = (string) $content['prefix'];
+                            if (preg_match('/^[a-z0-9\-]+$/', $prefix) !== 1 || $prefix !== $fileStem) {
+                                continue;
+                            }
+
                             $libraries[$prefix] = [
                                 'name' => $content['name'] ?? Str::title($prefix),
                                 'prefix' => $prefix,
@@ -59,6 +68,10 @@ class IconLibraryService
      */
     public function searchIcons(?string $query = null, ?string $libraryPrefix = null): array
     {
+        if ($libraryPrefix && $libraryPrefix !== 'all' && preg_match('/^[a-z0-9\-]+$/', $libraryPrefix) !== 1) {
+            return [];
+        }
+
         $libraries = $this->getLibraries();
         $results = [];
 
@@ -118,6 +131,10 @@ class IconLibraryService
         } else {
             $prefix = 'lucide';
             $name = $parts[0];
+        }
+
+        if (preg_match('/^[a-z0-9\-]+$/', $prefix) !== 1 || preg_match('/^[a-zA-Z0-9_-]+$/', $name) !== 1) {
+            return '';
         }
 
         $libraries = $this->getLibraries();

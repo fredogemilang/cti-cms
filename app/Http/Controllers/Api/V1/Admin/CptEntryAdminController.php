@@ -26,8 +26,10 @@ class CptEntryAdminController extends Controller
             $q->where('status', $status);
         }
 
-        if ($search = $request->query('q')) {
-            $q->where('title', 'like', "%{$search}%");
+        if (($search = trim((string) $request->query('q', ''))) !== '') {
+            $search = mb_substr($search, 0, 100);
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $q->where('title', 'like', "%{$escaped}%");
         }
 
         $entries = $q->latest()->paginate($perPage);

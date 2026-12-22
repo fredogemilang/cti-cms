@@ -66,7 +66,7 @@ class LlmsTxtController extends Controller
 
         // Key pages
         $lines[] = '## Key Pages';
-        $pages = Page::where('status', 'published')
+        $pages = Page::published()
             ->orderBy('menu_order')
             ->take(20)
             ->get(['title', 'slug']);
@@ -76,8 +76,10 @@ class LlmsTxtController extends Controller
         }
         $lines[] = '';
 
-        // Custom Post Types
-        $cpts = CustomPostType::where('is_active', true)->get();
+        // Custom Post Types (only active post types with public archives)
+        $cpts = CustomPostType::where('is_active', true)
+            ->where('has_archive', true)
+            ->get();
         foreach ($cpts as $cpt) {
             $lines[] = "## {$cpt->name}";
             $lines[] = '- Archive: '.url('/'.$cpt->slug);

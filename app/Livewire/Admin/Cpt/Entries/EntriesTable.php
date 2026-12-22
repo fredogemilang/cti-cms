@@ -5,8 +5,10 @@ namespace App\Livewire\Admin\Cpt\Entries;
 use App\Models\CptEntry;
 use App\Models\CustomPostType;
 use App\Models\CustomTaxonomy;
+use App\Services\EditorialWorkflowService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,6 +19,7 @@ class EntriesTable extends Component
 {
     use WithPagination;
 
+    #[Locked]
     public CustomPostType $postType;
 
     public string $search = '';
@@ -61,6 +64,10 @@ class EntriesTable extends Component
 
     public function sortBy(string $field)
     {
+        if (! in_array($field, ['title', 'slug', 'status', 'created_at', 'updated_at', 'published_at', 'menu_order'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -112,6 +119,8 @@ class EntriesTable extends Component
 
     public function deleteSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.delete', 'cpt.entries.delete']), 403);
+
         $count = count($this->selectedEntries);
 
         CptEntry::whereIn('id', $this->selectedEntries)
@@ -128,6 +137,8 @@ class EntriesTable extends Component
 
     public function restoreSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.delete', 'cpt.entries.delete', 'content.trash.manage']), 403);
+
         $count = count($this->selectedEntries);
 
         CptEntry::withTrashed()
@@ -145,6 +156,8 @@ class EntriesTable extends Component
 
     public function forceDeleteSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.delete', 'cpt.entries.delete', 'content.trash.manage']), 403);
+
         $count = count($this->selectedEntries);
 
         CptEntry::withTrashed()
@@ -162,11 +175,17 @@ class EntriesTable extends Component
 
     public function publishSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.edit', 'cpt.entries.edit']), 403);
+        abort_unless(app(EditorialWorkflowService::class)->canApprove(), 403);
+
         $count = count($this->selectedEntries);
 
         CptEntry::whereIn('id', $this->selectedEntries)
             ->where('post_type_id', $this->postType->id)
-            ->update(['status' => 'published']);
+            ->update([
+                'status' => 'published',
+                'published_at' => now(),
+            ]);
 
         $this->dispatch('notify', [
             'type' => 'success',
@@ -178,6 +197,8 @@ class EntriesTable extends Component
 
     public function draftSelected()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.edit', 'cpt.entries.edit']), 403);
+
         $count = count($this->selectedEntries);
 
         CptEntry::whereIn('id', $this->selectedEntries)
@@ -194,6 +215,8 @@ class EntriesTable extends Component
 
     public function delete(int $id)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.delete', 'cpt.entries.delete']), 403);
+
         $entry = CptEntry::where('post_type_id', $this->postType->id)->findOrFail($id);
         $title = $entry->title;
         $entry->delete();
@@ -206,6 +229,8 @@ class EntriesTable extends Component
 
     public function restore(int $id)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.delete', 'cpt.entries.delete', 'content.trash.manage']), 403);
+
         $entry = CptEntry::withTrashed()->where('post_type_id', $this->postType->id)->findOrFail($id);
         $entry->restore();
 
@@ -217,6 +242,8 @@ class EntriesTable extends Component
 
     public function forceDelete(int $id)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['cpt.delete', 'cpt.entries.delete', 'content.trash.manage']), 403);
+
         $entry = CptEntry::withTrashed()->where('post_type_id', $this->postType->id)->findOrFail($id);
         $title = $entry->title;
         $entry->forceDelete();
@@ -327,7 +354,12 @@ class EntriesTable extends Component
                 ['path' => request()->url(), 'query' => request()->query()]
             );
         } else {
-            $entries = $query->orderBy($this->sortField, $this->sortDirection)
+            $sortField = in_array($this->sortField, ['title', 'slug', 'status', 'created_at', 'updated_at', 'published_at', 'menu_order'], true)
+                ? $this->sortField
+                : 'created_at';
+            $sortDirection = strtolower($this->sortDirection) === 'asc' ? 'asc' : 'desc';
+
+            $entries = $query->orderBy($sortField, $sortDirection)
                 ->paginate($this->perPage);
         }
 

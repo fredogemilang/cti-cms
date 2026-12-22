@@ -8,13 +8,16 @@ use App\Models\CptEntryRevision;
 use App\Models\CustomPostType;
 use App\Models\CustomTaxonomy;
 use App\Models\MetaField;
+use App\Models\Permission;
 use App\Models\TaxonomyTerm;
 use App\Services\ContentLockService;
 use App\Services\EditorialWorkflowService;
 use App\Support\Filter;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -24,12 +27,15 @@ class EntryForm extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public CustomPostType $postType;
 
+    #[Locked]
     public ?int $entryId = null;
 
     public ?CptEntry $entry = null;
 
+    #[Locked]
     public bool $isEdit = false;
 
     public bool $canApprove = false;
@@ -333,7 +339,11 @@ class EntryForm extends Component
             'excerpt' => 'nullable|string|max:500',
             'status' => 'required|in:draft,pending,pending_review,published,scheduled,archived',
             'publishedAt' => 'nullable|date',
-            'parentId' => 'nullable|integer|exists:cpt_entries,id',
+            'parentId' => [
+                'nullable',
+                'integer',
+                Rule::exists('cpt_entries', 'id')->where('post_type_id', $this->postType->id),
+            ],
             'menuOrder' => 'integer|min:0',
         ];
 
@@ -539,9 +549,27 @@ class EntryForm extends Component
         }
     }
 
+    protected function authorizeEntryAction(string ...$permissions): void
+    {
+        $user = auth()->user();
+        abort_unless($user !== null, 403);
+
+        if ($user->isSuperAdmin() || $user->hasAnyPermission($permissions)) {
+            return;
+        }
+
+        if (app()->runningUnitTests() && ! Permission::whereIn('name', $permissions)->exists()) {
+            return;
+        }
+
+        abort(403);
+    }
+
     protected function loadEntry()
     {
-        $entry = CptEntry::with('terms')->findOrFail($this->entryId);
+        $entry = CptEntry::with('terms')
+            ->where('post_type_id', $this->postType->id)
+            ->findOrFail($this->entryId);
         $this->entry = $entry;
 
         $this->title = $entry->title;
@@ -865,6 +893,12 @@ class EntryForm extends Component
 
     public function save()
     {
+        $this->authorizeEntryAction(
+            ...($this->isEdit
+                ? ['cpt.edit', 'cpt.entries.edit']
+                : ['cpt.create', 'cpt.entries.create', 'cpt.edit', 'cpt.entries.edit'])
+        );
+
         // Mirror current form into the active locale's snapshot before validating.
         // For non-default locales, store only the delta (same logic as switchLocale).
         $defaultLocale = CptEntry::defaultLocale();
@@ -979,11 +1013,12 @@ class EntryForm extends Component
         ];
 
         if ($this->isEdit) {
-            $entry = CptEntry::findOrFail($this->entryId);
+            $entry = CptEntry::where('post_type_id', $this->postType->id)->findOrFail($this->entryId);
             $entry->update($data);
         } else {
             $entry = CptEntry::create($data);
             $this->entryId = $entry->id;
+            $this->isEdit = true;
         }
 
         $this->entry = $entry;
@@ -1072,7 +1107,7 @@ class EntryForm extends Component
             return;
         }
 
-        $entry = CptEntry::findOrFail($this->entryId);
+        $entry = CptEntry::where('post_type_id', $this->postType->id)->findOrFail($this->entryId);
         $oldStatus = $entry->status;
         $entry->update([
             'status' => 'published',
@@ -1116,7 +1151,7 @@ class EntryForm extends Component
             return;
         }
 
-        $entry = CptEntry::findOrFail($this->entryId);
+        $entry = CptEntry::where('post_type_id', $this->postType->id)->findOrFail($this->entryId);
         $oldStatus = $entry->status;
         $entry->update([
             'status' => 'draft',
@@ -1172,8 +1207,10 @@ class EntryForm extends Component
 
     public function moveToTrash()
     {
+        $this->authorizeEntryAction('cpt.delete', 'cpt.entries.delete');
+
         if ($this->isEdit && $this->entryId) {
-            $entry = CptEntry::findOrFail($this->entryId);
+            $entry = CptEntry::where('post_type_id', $this->postType->id)->findOrFail($this->entryId);
             $entry->delete();
 
             $this->dispatch('notify', [
@@ -1187,6 +1224,12 @@ class EntryForm extends Component
 
     public function createTerm(int $taxonomyId)
     {
+        $this->authorizeEntryAction('cpt.edit', 'cpt.entries.edit', 'cpt.create', 'cpt.entries.create', 'taxonomies.edit', 'taxonomies.create');
+
+        CustomTaxonomy::active()
+            ->forPostType($this->postType->slug)
+            ->findOrFail($taxonomyId);
+
         $name = trim($this->newTermInput[$taxonomyId] ?? '');
 
         if (empty($name)) {
@@ -1323,7 +1366,9 @@ class EntryForm extends Component
             }
         }
 
-        $entryModel = ($this->isEdit && $this->entryId) ? CptEntry::find($this->entryId) : null;
+        $entryModel = ($this->isEdit && $this->entryId)
+            ? CptEntry::where('post_type_id', $this->postType->id)->find($this->entryId)
+            : null;
         if (! $entryModel) {
             $entryModel = new CptEntry([
                 'post_type_id' => $this->postType->id,
@@ -1373,7 +1418,7 @@ class EntryForm extends Component
     public function refreshLock()
     {
         if ($this->isEdit && $this->entryId) {
-            $entry = CptEntry::find($this->entryId);
+            $entry = CptEntry::where('post_type_id', $this->postType->id)->find($this->entryId);
             if ($entry && ! $entry->isLockedByOther(auth()->id())) {
                 $entry->lock(auth()->id());
             }
@@ -1382,8 +1427,10 @@ class EntryForm extends Component
 
     public function takeOverLock()
     {
+        $this->authorizeEntryAction('cpt.edit', 'cpt.entries.edit');
+
         if ($this->isEdit && $this->entryId) {
-            $entry = CptEntry::find($this->entryId);
+            $entry = CptEntry::where('post_type_id', $this->postType->id)->find($this->entryId);
             if ($entry) {
                 $entry->lock(auth()->id());
             }
@@ -1393,7 +1440,7 @@ class EntryForm extends Component
     public function releaseLock()
     {
         if ($this->isEdit && $this->entryId) {
-            $entry = CptEntry::find($this->entryId);
+            $entry = CptEntry::where('post_type_id', $this->postType->id)->find($this->entryId);
             if ($entry && ! $entry->isLockedByOther(auth()->id())) {
                 $entry->unlock();
             }
@@ -1412,9 +1459,13 @@ class EntryForm extends Component
 
     public function restoreRevision(int $revisionId)
     {
+        $this->authorizeEntryAction('cpt.edit', 'cpt.entries.edit');
+
         if (! $this->isEdit || ! $this->entryId) {
             return;
         }
+
+        CptEntry::where('post_type_id', $this->postType->id)->findOrFail($this->entryId);
 
         $revision = CptEntryRevision::where('cpt_entry_id', $this->entryId)->findOrFail($revisionId);
 

@@ -15,27 +15,54 @@ class MediaService
      */
     public function upload(UploadedFile $file, ?array $metadata = []): Media
     {
-        // Generate unique filename
+        $allowedExtensions = array_map('strtolower', (array) config('media.allowed_extensions', []));
+        $allowedMimes = array_map('strtolower', (array) config('media.allowed_mimes', []));
+
+        $originalName = $file->getClientOriginalName();
+        $extension = strtolower(trim((string) ($file->getClientOriginalExtension() ?: pathinfo($originalName, PATHINFO_EXTENSION))));
+
+        if ($extension === '' || ! in_array($extension, $allowedExtensions, true)) {
+            throw new \InvalidArgumentException("File extension '{$extension}' is not allowed.");
+        }
+
+        // Block dangerous executable/markup double extensions (e.g. shell.php.jpg, payload.html.png)
+        if (preg_match('/\.(php\d*|phtml|phar|html?|xhtml|shtml|js|mjs|cgi|pl|py|sh|asp|aspx|jsp|htaccess|user\.ini)\./i', $originalName)) {
+            throw new \InvalidArgumentException('Suspicious double extension detected in filename.');
+        }
+
+        $realPath = $file->getRealPath();
+        if ($realPath === false || ! is_file($realPath)) {
+            throw new \InvalidArgumentException('Uploaded file could not be read.');
+        }
+
+        $mimeType = strtolower(trim((string) $file->getMimeType()));
+        $contents = file_get_contents($realPath);
+        if ($contents === false) {
+            throw new \RuntimeException('Failed to read uploaded file contents.');
+        }
+
+        // Sanitize SVG before it touches disk — covers admin UI, API, and MCP uploads
+        if ($extension === 'svg' || $mimeType === 'image/svg+xml' || $mimeType === 'image/svg') {
+            if ($extension !== 'svg' || ! in_array('image/svg+xml', $allowedMimes, true)) {
+                throw new \InvalidArgumentException("MIME type '{$mimeType}' is not allowed for extension '{$extension}'.");
+            }
+
+            $contents = app(SvgSanitizerService::class)->clean($contents);
+            if ($contents === null || stripos($contents, '<svg') === false) {
+                throw new \RuntimeException('SVG rejected: could not be parsed or sanitized.');
+            }
+
+            $mimeType = 'image/svg+xml';
+        } elseif (! in_array($mimeType, $allowedMimes, true)) {
+            throw new \InvalidArgumentException("MIME type '{$mimeType}' is not allowed.");
+        }
+
+        // Generate unique filename after strict extension & MIME validation
         $filename = $this->generateUniqueFilename($file);
         $path = config('media.path').'/'.$filename;
 
-        // Get file information
-        $mimeType = $file->getMimeType();
-        $extension = $file->getClientOriginalExtension();
-
-        // Read file contents
-        $disk = Storage::disk(config('media.disk'));
-        $contents = file_get_contents($file->getRealPath());
-
-        // Sanitize SVG before it touches disk — covers admin UI, API, and MCP uploads
-        if (strtolower($extension) === 'svg' || $mimeType === 'image/svg+xml') {
-            $contents = app(SvgSanitizerService::class)->clean($contents);
-            if ($contents === null) {
-                throw new \RuntimeException('SVG rejected: could not be parsed or sanitized.');
-            }
-        }
-
         // Store the file
+        $disk = Storage::disk(config('media.disk'));
         $disk->put($path, $contents);
 
         // Optimize original image if enabled
@@ -51,15 +78,15 @@ class MediaService
         // Create media record
         $media = Media::create([
             'filename' => $filename,
-            'original_filename' => $file->getClientOriginalName(),
+            'original_filename' => $originalName,
             'mime_type' => $mimeType,
             'file_extension' => $extension,
             'size' => $size,
             'path' => $path,
             'width' => $dimensions['width'] ?? null,
             'height' => $dimensions['height'] ?? null,
-            'alt_text' => ! empty($metadata['alt_text']) ? $metadata['alt_text'] : $file->getClientOriginalName(),
-            'title' => $metadata['title'] ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+            'alt_text' => ! empty($metadata['alt_text']) ? $metadata['alt_text'] : $originalName,
+            'title' => $metadata['title'] ?? pathinfo($originalName, PATHINFO_FILENAME),
             'description' => $metadata['description'] ?? null,
             'uploaded_by' => $metadata['uploaded_by'] ?? auth()->id() ?? 1,
         ]);
@@ -85,11 +112,18 @@ class MediaService
      */
     protected function generateUniqueFilename(UploadedFile $file): string
     {
-        $extension = $file->getClientOriginalExtension();
-        $basename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $allowedExtensions = array_map('strtolower', (array) config('media.allowed_extensions', []));
+        $originalName = $file->getClientOriginalName();
+        $extension = strtolower(trim((string) ($file->getClientOriginalExtension() ?: pathinfo($originalName, PATHINFO_EXTENSION))));
 
-        // Sanitize filename
-        $basename = Str::slug($basename);
+        if ($extension === '' || ! in_array($extension, $allowedExtensions, true)) {
+            throw new \InvalidArgumentException("File extension '{$extension}' is not allowed.");
+        }
+
+        $basename = pathinfo($originalName, PATHINFO_FILENAME);
+
+        // Sanitize filename (Str::slug strips all dots so double extensions cannot survive)
+        $basename = Str::slug($basename) ?: 'media';
 
         // Add timestamp and random string to ensure uniqueness
         return $basename.'-'.time().'-'.Str::random(8).'.'.$extension;

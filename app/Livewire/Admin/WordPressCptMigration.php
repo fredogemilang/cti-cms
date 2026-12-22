@@ -4,18 +4,22 @@ namespace App\Livewire\Admin;
 
 use App\Models\CptEntry;
 use App\Models\CustomPostType;
-use App\Models\Media;
 use App\Models\MetaField;
+use App\Services\MediaService;
 use App\Services\MediaUsageService;
+use App\Services\SvgSanitizerService;
+use App\Support\SafeUrlValidator;
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Plugins\Posts\Models\Category;
 use Plugins\Posts\Models\Post;
 use Plugins\Posts\Models\PostAuthor;
+use Plugins\Posts\Models\Tag;
 
 class WordPressCptMigration extends Component
 {
@@ -25,7 +29,8 @@ class WordPressCptMigration extends Component
     public $isValidUrl = false;
 
     // WordPress CPT Discovery
-    public $availableCpts = []; // List of CPTs from WordPress
+    #[Locked]
+    public array $availableCpts = []; // List of CPTs from WordPress
 
     public $selectedWpCpt = ''; // Selected WordPress CPT slug
 
@@ -115,8 +120,26 @@ class WordPressCptMigration extends Component
 
     public $errorMessage = '';
 
+    protected function authorizeMigration(): void
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->isSuperAdmin() || $user->hasPermission('cpt.create')), 403);
+    }
+
+    protected function resolveSafeRestBase(?string $restBase): string
+    {
+        $restBase = trim((string) $restBase);
+        if (! preg_match('/^[a-zA-Z0-9_-]+$/', $restBase)) {
+            throw new \InvalidArgumentException('Invalid WordPress REST base identifier.');
+        }
+
+        return $restBase;
+    }
+
     public function mount()
     {
+        $this->authorizeMigration();
+
         // Load available CMS CPTs
         $this->cmsCpts = CustomPostType::active()->get()->map(function ($cpt) {
             return [
@@ -141,6 +164,8 @@ class WordPressCptMigration extends Component
 
     public function validateUrl()
     {
+        $this->authorizeMigration();
+
         $this->validate([
             'wpUrl' => 'required|url',
         ]);
@@ -153,12 +178,17 @@ class WordPressCptMigration extends Component
             $url = Str::before($url, '/wp-json');
         }
 
+        // SSRF check against internal/private/CGNAT hosts
+        SafeUrlValidator::validate($url);
+
         $this->wpUrl = $url;
         $this->isValidUrl = true;
     }
 
     public function fetchCptTypes()
     {
+        $this->authorizeMigration();
+
         $this->isLoading = true;
         $this->errorMessage = '';
 
@@ -166,7 +196,8 @@ class WordPressCptMigration extends Component
             $this->validateUrl();
 
             // Fetch WordPress REST API index to detect namespaces (JetEngine, Polylang, etc.)
-            $indexResponse = Http::timeout(30)->get($this->wpUrl.'/wp-json/');
+            $indexUrl = $this->wpUrl.'/wp-json/';
+            $indexResponse = SafeUrlValidator::httpClient($indexUrl, 20)->get($indexUrl);
             if ($indexResponse->successful()) {
                 $index = $indexResponse->json();
                 $namespaces = $index['namespaces'] ?? [];
@@ -174,7 +205,8 @@ class WordPressCptMigration extends Component
             }
 
             // Fetch available post types from WordPress
-            $response = Http::timeout(30)->get($this->wpUrl.'/wp-json/wp/v2/types');
+            $typesUrl = $this->wpUrl.'/wp-json/wp/v2/types';
+            $response = SafeUrlValidator::httpClient($typesUrl, 20)->get($typesUrl);
 
             if ($response->failed()) {
                 throw new \Exception('Failed to fetch post types from WordPress API.');
@@ -183,16 +215,18 @@ class WordPressCptMigration extends Component
             $types = $response->json();
             $this->availableCpts = [];
 
-            // Filter out built-in types, keep only custom ones
-            $builtInTypes = ['post', 'page', 'attachment', 'revision', 'nav_menu_item', 'wp_block', 'wp_template', 'wp_template_part', 'wp_navigation'];
-
             foreach ($types as $slug => $type) {
+                $candidateRestBase = (string) ($type['rest_base'] ?? $slug);
+                if (! preg_match('/^[a-zA-Z0-9_-]+$/', (string) $slug) || ! preg_match('/^[a-zA-Z0-9_-]+$/', $candidateRestBase)) {
+                    continue;
+                }
+
                 // Include posts and pages too, plus any custom types
                 if (! in_array($slug, ['attachment', 'revision', 'nav_menu_item', 'wp_block', 'wp_template', 'wp_template_part', 'wp_navigation'])) {
                     $this->availableCpts[] = [
-                        'slug' => $slug,
+                        'slug' => (string) $slug,
                         'name' => $type['name'] ?? $slug,
-                        'rest_base' => $type['rest_base'] ?? $slug,
+                        'rest_base' => $candidateRestBase,
                         'description' => $type['description'] ?? '',
                     ];
                 }
@@ -218,6 +252,8 @@ class WordPressCptMigration extends Component
 
     public function selectWpCpt()
     {
+        $this->authorizeMigration();
+
         $this->isLoading = true;
         $this->errorMessage = '';
 
@@ -226,12 +262,18 @@ class WordPressCptMigration extends Component
                 throw new \Exception('Please select a WordPress post type.');
             }
 
+            SafeUrlValidator::validate($this->wpUrl);
+
             // Get the rest_base for the selected CPT
             $selectedCpt = collect($this->availableCpts)->firstWhere('slug', $this->selectedWpCpt);
-            $restBase = $selectedCpt['rest_base'] ?? $this->selectedWpCpt;
+            if (! $selectedCpt) {
+                throw new \Exception('Invalid WordPress post type selected.');
+            }
+            $restBase = $this->resolveSafeRestBase($selectedCpt['rest_base'] ?? $this->selectedWpCpt);
 
             // Fetch sample posts to discover fields
-            $response = Http::timeout(30)->get($this->wpUrl.'/wp-json/wp/v2/'.$restBase, [
+            $postsUrl = $this->wpUrl.'/wp-json/wp/v2/'.$restBase;
+            $response = SafeUrlValidator::httpClient($postsUrl, 20)->get($postsUrl, [
                 'per_page' => 10,
                 '_embed' => true,
             ]);
@@ -282,12 +324,17 @@ class WordPressCptMigration extends Component
 
     public function fetchAllPostsForPreview(string $restBase): void
     {
+        $this->authorizeMigration();
+        $restBase = $this->resolveSafeRestBase($restBase);
+
         $this->fetchAllDone = false;
         $this->previewPosts = [];
 
+        $postsUrl = $this->wpUrl.'/wp-json/wp/v2/'.$restBase;
+
         // Fetch all posts across all pages
         for ($page = 1; $page <= $this->totalPages; $page++) {
-            $response = Http::timeout(60)->get($this->wpUrl.'/wp-json/wp/v2/'.$restBase, [
+            $response = SafeUrlValidator::httpClient($postsUrl, 20)->get($postsUrl, [
                 'per_page' => $this->perPage,
                 'page' => $page,
                 '_embed' => true,
@@ -711,7 +758,8 @@ class WordPressCptMigration extends Component
     protected function checkJetEngineHelper(): void
     {
         try {
-            $response = Http::timeout(10)->get($this->wpUrl.'/wp-json/cms-migrate/v1/jet-fields');
+            $helperUrl = $this->wpUrl.'/wp-json/cms-migrate/v1/jet-fields';
+            $response = SafeUrlValidator::httpClient($helperUrl, 10)->get($helperUrl);
             $this->jetEngineHelperInstalled = $response->successful();
         } catch (\Exception $e) {
             $this->jetEngineHelperInstalled = false;
@@ -724,8 +772,11 @@ class WordPressCptMigration extends Component
     protected function fetchJetEngineFields(string $postType, array $samplePosts): void
     {
         try {
+            $postType = $this->resolveSafeRestBase($postType);
+            $fieldsUrl = $this->wpUrl.'/wp-json/cms-migrate/v1/jet-fields';
+
             // First, get field definitions from the helper
-            $response = Http::timeout(15)->get($this->wpUrl.'/wp-json/cms-migrate/v1/jet-fields', [
+            $response = SafeUrlValidator::httpClient($fieldsUrl, 15)->get($fieldsUrl, [
                 'post_type' => $postType,
             ]);
 
@@ -736,7 +787,8 @@ class WordPressCptMigration extends Component
                 $this->jetEngineFields = $fieldDefs;
 
                 // Now fetch a sample post with JetEngine meta included
-                $metaResponse = Http::timeout(15)->get($this->wpUrl.'/wp-json/cms-migrate/v1/jet-posts', [
+                $jetPostsUrl = $this->wpUrl.'/wp-json/cms-migrate/v1/jet-posts';
+                $metaResponse = SafeUrlValidator::httpClient($jetPostsUrl, 15)->get($jetPostsUrl, [
                     'post_type' => $postType,
                     'per_page' => 1,
                 ]);
@@ -779,6 +831,8 @@ class WordPressCptMigration extends Component
      */
     public function refreshJetEngineFields(): void
     {
+        $this->authorizeMigration();
+
         $this->checkJetEngineHelper();
 
         if ($this->jetEngineHelperInstalled) {
@@ -791,9 +845,10 @@ class WordPressCptMigration extends Component
 
             // Fetch fresh JetEngine fields
             $selectedCpt = collect($this->availableCpts)->firstWhere('slug', $this->selectedWpCpt);
-            $restBase = $selectedCpt['rest_base'] ?? $this->selectedWpCpt;
+            $restBase = $this->resolveSafeRestBase($selectedCpt['rest_base'] ?? $this->selectedWpCpt);
+            $postsUrl = $this->wpUrl.'/wp-json/wp/v2/'.$restBase;
 
-            $response = Http::timeout(30)->get($this->wpUrl.'/wp-json/wp/v2/'.$restBase, [
+            $response = SafeUrlValidator::httpClient($postsUrl, 20)->get($postsUrl, [
                 'per_page' => 10,
                 '_embed' => true,
             ]);
@@ -932,6 +987,8 @@ SNIPPET;
 
     public function importAllPosts()
     {
+        $this->authorizeMigration();
+
         $this->errorMessage = '';
 
         if (empty($this->selectedCmsCpt)) {
@@ -968,6 +1025,8 @@ SNIPPET;
 
     public function processNextBatch()
     {
+        $this->authorizeMigration();
+
         if (! $this->isBatchImporting || $this->currentBatchIndex >= $this->totalBatchCount) {
             $this->isBatchImporting = false;
             $this->importProgress = 100;
@@ -975,7 +1034,7 @@ SNIPPET;
             return;
         }
 
-        $batchIds = $this->selectedPostIdChunks[$this->currentBatchIndex] ?? [];
+        $batchIds = array_map('intval', (array) ($this->selectedPostIdChunks[$this->currentBatchIndex] ?? []));
         if (empty($batchIds)) {
             $this->currentBatchIndex++;
 
@@ -983,10 +1042,11 @@ SNIPPET;
         }
 
         $selectedCpt = collect($this->availableCpts)->firstWhere('slug', $this->selectedWpCpt);
-        $restBase = $selectedCpt['rest_base'] ?? $this->selectedWpCpt;
-
         try {
-            $response = Http::timeout(60)->get($this->wpUrl.'/wp-json/wp/v2/'.$restBase, [
+            $restBase = $this->resolveSafeRestBase($selectedCpt['rest_base'] ?? $this->selectedWpCpt);
+            $postsUrl = $this->wpUrl.'/wp-json/wp/v2/'.$restBase;
+
+            $response = SafeUrlValidator::httpClient($postsUrl, 20)->get($postsUrl, [
                 'include' => implode(',', $batchIds),
                 'per_page' => count($batchIds),
                 '_embed' => true,
@@ -1074,12 +1134,14 @@ SNIPPET;
 
     protected function importMonolingualPosts(string $restBase): void
     {
+        $restBase = $this->resolveSafeRestBase($restBase);
+        $postsUrl = $this->wpUrl.'/wp-json/wp/v2/'.$restBase;
         $selectedIds = array_flip($this->selectedPostIds);
 
         for ($page = 1; $page <= $this->totalPages; $page++) {
             $this->currentPageImporting = $page;
 
-            $response = Http::timeout(60)->get($this->wpUrl.'/wp-json/wp/v2/'.$restBase, [
+            $response = SafeUrlValidator::httpClient($postsUrl, 20)->get($postsUrl, [
                 'per_page' => $this->perPage,
                 'page' => $page,
                 '_embed' => true,
@@ -1109,12 +1171,14 @@ SNIPPET;
 
     protected function importPolylangPosts(string $restBase): void
     {
+        $restBase = $this->resolveSafeRestBase($restBase);
+        $postsUrl = $this->wpUrl.'/wp-json/wp/v2/'.$restBase;
         $selectedIds = array_flip($this->selectedPostIds);
 
         // Fetch ALL posts (filtered by selected IDs) to pair them by language
         $allPosts = [];
         for ($page = 1; $page <= $this->totalPages; $page++) {
-            $response = Http::timeout(60)->get($this->wpUrl.'/wp-json/wp/v2/'.$restBase, [
+            $response = SafeUrlValidator::httpClient($postsUrl, 20)->get($postsUrl, [
                 'per_page' => $this->perPage,
                 'page' => $page,
                 '_embed' => true,
@@ -1241,9 +1305,10 @@ SNIPPET;
         }
 
         try {
-            $response = Http::timeout(30)->get($this->wpUrl.'/wp-json/cms-migrate/v1/jet-posts', [
-                'post_type' => $this->selectedWpCpt,
-                'ids' => implode(',', $ids),
+            $jetUrl = $this->wpUrl.'/wp-json/cms-migrate/v1/jet-posts';
+            $response = SafeUrlValidator::httpClient($jetUrl, 20)->get($jetUrl, [
+                'post_type' => $this->resolveSafeRestBase($this->selectedWpCpt),
+                'ids' => implode(',', array_map('intval', $ids)),
                 'per_page' => count($ids),
             ]);
 
@@ -1849,7 +1914,9 @@ SNIPPET;
         // If no embedded media, try to fetch it
         if (! empty($wpPost['featured_media'])) {
             try {
-                $response = Http::timeout(10)->get($this->wpUrl.'/wp-json/wp/v2/media/'.$wpPost['featured_media']);
+                $mediaId = (int) $wpPost['featured_media'];
+                $mediaUrl = $this->wpUrl.'/wp-json/wp/v2/media/'.$mediaId;
+                $response = SafeUrlValidator::httpClient($mediaUrl, 10)->get($mediaUrl);
                 if ($response->successful()) {
                     $media = $response->json();
                     $imageUrl = $media['source_url'] ?? null;
@@ -1868,71 +1935,96 @@ SNIPPET;
 
     protected function downloadImage($imageUrl)
     {
+        $tmpPath = null;
+
         try {
+            if (! is_string($imageUrl) || trim($imageUrl) === '') {
+                return null;
+            }
+
             if (Str::startsWith($imageUrl, '//')) {
                 $imageUrl = 'https:'.$imageUrl;
             }
 
-            $response = Http::timeout(60)->withOptions([
-                'verify' => false,
-            ])->get($imageUrl);
+            $response = SafeUrlValidator::httpClient($imageUrl, 20)->get($imageUrl);
 
             if (! $response->successful()) {
                 return null;
             }
 
-            $urlPath = parse_url($imageUrl, PHP_URL_PATH);
-            $originalFilename = basename($urlPath);
-            $extension = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
-
-            if (empty($extension) || ! in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'])) {
-                $contentType = $response->header('Content-Type');
-                $extension = $this->getExtensionFromMimeType($contentType) ?? 'jpg';
-            }
-
-            $filename = 'wp-cpt-import-'.time().'-'.Str::random(8).'.'.$extension;
-            $path = config('media.path', 'media').'/'.$filename;
-
-            $disk = Storage::disk(config('media.disk', 'public'));
-
-            $directory = dirname($path);
-            if (! $disk->exists($directory)) {
-                $disk->makeDirectory($directory);
-            }
-
-            $disk->put($path, $response->body());
-
-            if (! $disk->exists($path)) {
+            $body = $response->body();
+            $maxBytes = (int) config('media.max_file_size', 10240) * 1024;
+            if ($body === '' || strlen($body) > $maxBytes) {
                 return null;
             }
 
-            $fullPath = $disk->path($path);
-            $imageInfo = @getimagesize($fullPath);
-            $fileSize = $disk->size($path);
+            $tmpPath = tempnam(sys_get_temp_dir(), 'wp_cpt_img_');
+            if ($tmpPath === false) {
+                return null;
+            }
+            file_put_contents($tmpPath, $body);
 
-            $mimeType = $imageInfo['mime'] ?? $this->getMimeTypeFromExtension($extension);
+            $urlPath = (string) (parse_url($imageUrl, PHP_URL_PATH) ?? '');
+            $originalFilename = basename($urlPath);
+            $urlExt = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
+            $contentTypeHeader = strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0] ?? ''));
 
-            Media::create([
-                'filename' => $filename,
-                'original_filename' => $originalFilename ?: $filename,
-                'mime_type' => $mimeType,
-                'file_extension' => $extension,
-                'size' => $fileSize,
-                'path' => $path,
-                'width' => $imageInfo[0] ?? null,
-                'height' => $imageInfo[1] ?? null,
-                'alt_text' => null,
-                'title' => pathinfo($originalFilename ?: $filename, PATHINFO_FILENAME),
+            $detectedMime = null;
+            $detectedExt = null;
+
+            // 1. Check real raster image bytes via getimagesize()
+            $imageInfo = @getimagesize($tmpPath);
+            if (is_array($imageInfo) && ! empty($imageInfo['mime'])) {
+                $rasterMap = [
+                    'image/jpeg' => 'jpg',
+                    'image/jpg' => 'jpg',
+                    'image/png' => 'png',
+                    'image/gif' => 'gif',
+                    'image/webp' => 'webp',
+                ];
+                $mime = strtolower((string) $imageInfo['mime']);
+                if (isset($rasterMap[$mime])) {
+                    $detectedMime = $mime === 'image/jpg' ? 'image/jpeg' : $mime;
+                    $detectedExt = $rasterMap[$mime];
+                }
+            }
+
+            // 2. Otherwise check if it is a genuine, sanitizable SVG
+            if ($detectedMime === null && ($contentTypeHeader === 'image/svg+xml' || $urlExt === 'svg')) {
+                $cleanSvg = app(SvgSanitizerService::class)->clean($body);
+                if ($cleanSvg !== null && stripos($cleanSvg, '<svg') !== false) {
+                    file_put_contents($tmpPath, $cleanSvg);
+                    $detectedMime = 'image/svg+xml';
+                    $detectedExt = 'svg';
+                }
+            }
+
+            if ($detectedMime === null || $detectedExt === null) {
+                Log::warning('Rejected non-image payload during WordPress CPT import', ['url' => $imageUrl]);
+
+                return null;
+            }
+
+            $baseTitle = pathinfo($originalFilename ?: 'wp-cpt-import', PATHINFO_FILENAME);
+            $safeName = (Str::slug($baseTitle) ?: 'wp-cpt-import').'.'.$detectedExt;
+
+            $uploadedFile = new UploadedFile($tmpPath, $safeName, $detectedMime, null, true);
+            $media = app(MediaService::class)->upload($uploadedFile, [
+                'title' => $baseTitle ?: 'Imported Image',
                 'description' => 'Imported from WordPress CPT',
-                'uploaded_by' => auth()->id(),
+                'uploaded_by' => auth()->id() ?? 1,
             ]);
 
-            return $path;
+            return $media->path;
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('WordPress CPT image download failed', ['url' => $imageUrl, 'error' => $e->getMessage()]);
 
             return null;
+        } finally {
+            if ($tmpPath && file_exists($tmpPath)) {
+                @unlink($tmpPath);
+            }
         }
     }
 
@@ -1966,10 +2058,13 @@ SNIPPET;
 
     public function fetchDiscoveredTaxonomies(): void
     {
+        $this->authorizeMigration();
+
         $this->discoveredTaxonomies = [];
 
         try {
-            $response = Http::timeout(15)->get($this->wpUrl.'/wp-json/wp/v2/taxonomies');
+            $taxUrl = $this->wpUrl.'/wp-json/wp/v2/taxonomies';
+            $response = SafeUrlValidator::httpClient($taxUrl, 15)->get($taxUrl);
             if ($response->successful()) {
                 $taxonomies = $response->json();
                 foreach ($taxonomies as $slug => $tax) {
@@ -2059,6 +2154,8 @@ SNIPPET;
 
     public function resetMigration()
     {
+        $this->authorizeMigration();
+
         $this->step = 1;
         $this->wpUrl = '';
         $this->availableCpts = [];
@@ -2102,6 +2199,8 @@ SNIPPET;
 
     public function continueToFieldMapping()
     {
+        $this->authorizeMigration();
+
         $this->step = 4;
     }
 

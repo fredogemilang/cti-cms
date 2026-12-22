@@ -12,15 +12,15 @@ class CptController extends Controller
 {
     public function index(Request $request, string $type)
     {
-        $postType = CustomPostType::where('slug', $type)->firstOrFail();
+        $postType = $this->resolvePublicPostType($type);
         $perPage = min(100, max(1, (int) $request->query('per_page', 20)));
 
-        $q = CptEntry::where('post_type_id', $postType->id)
-            ->where('status', 'published')
-            ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+        $q = CptEntry::where('post_type_id', $postType->id)->published();
 
-        if ($search = $request->query('q')) {
-            $q->where('title', 'like', "%{$search}%");
+        if (($search = trim((string) $request->query('q', ''))) !== '') {
+            $search = mb_substr($search, 0, 100);
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $q->where('title', 'like', "%{$escaped}%");
         }
 
         return CptEntryResource::collection($q->latest('published_at')->paginate($perPage));
@@ -28,12 +28,21 @@ class CptController extends Controller
 
     public function show(string $type, string $slug)
     {
-        $postType = CustomPostType::where('slug', $type)->firstOrFail();
+        $postType = $this->resolvePublicPostType($type);
         $entry = CptEntry::where('post_type_id', $postType->id)
-            ->where('status', 'published')
+            ->published()
             ->where('slug', $slug)
             ->firstOrFail();
 
         return (new CptEntryResource($entry->load('postType')))->response();
+    }
+
+    protected function resolvePublicPostType(string $type): CustomPostType
+    {
+        return CustomPostType::where('slug', $type)
+            ->where('is_active', true)
+            ->where('publicly_queryable', true)
+            ->where('show_in_rest', true)
+            ->firstOrFail();
     }
 }

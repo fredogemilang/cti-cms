@@ -11,7 +11,7 @@ use Plugins\Posts\Models\Tag;
 
 $adminPath = config('admin.path', config('cms.path', 'admin'));
 
-Route::middleware(['web', 'auth', 'permission:posts.view'])->prefix("{$adminPath}/posts")->name('admin.posts.')->group(function () {
+Route::middleware(['web', 'auth', 'enforce-2fa', 'permission:posts.view'])->prefix("{$adminPath}/posts")->name('admin.posts.')->group(function () {
 
     // Posts
     Route::get('/', function () {
@@ -105,6 +105,7 @@ Route::middleware(['web'])->group(function () {
                     $targetPath .= "/{$tagBase}/{$selectedTag}";
                 }
                 $qs = request()->getQueryString();
+
                 return redirect(trailing_slash_url(url($targetPath)).($qs ? '?'.$qs : ''), 302);
             }
         }

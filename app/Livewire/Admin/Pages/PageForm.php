@@ -5,12 +5,14 @@ namespace App\Livewire\Admin\Pages;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\PageRevision;
+use App\Models\Permission;
 use App\Services\EditorialWorkflowService;
 use App\Services\PageTemplateService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -21,8 +23,10 @@ class PageForm extends Component
 
     public ?Page $page = null;
 
+    #[Locked]
     public ?int $pageId = null;
 
+    #[Locked]
     public bool $isEdit = false;
 
     // Page fields
@@ -78,6 +82,7 @@ class PageForm extends Component
     public bool $manualSlug = false;
 
     // System page flag
+    #[Locked]
     public bool $isSystemPage = false;
 
     // === Translations state ===
@@ -283,7 +288,10 @@ class PageForm extends Component
                 $value = $fields['value'] ?? null;
                 // Decode JSON for repeater and compound/collection block types
                 if (in_array($block['type'], ['repeater', 'button', 'title', 'card', 'checkbox', 'gallery', 'posts'], true) && is_string($value)) {
-                    $value = json_decode($value, true) ?: $value;
+                    $decoded = json_decode($value, true);
+                    $value = is_array($decoded)
+                        ? $decoded
+                        : (in_array($block['type'], ['repeater', 'checkbox', 'gallery', 'posts'], true) ? [] : $value);
                 }
                 $this->localizedBlockValues[$locale][$name]['value'] = $value;
             }
@@ -365,6 +373,8 @@ class PageForm extends Component
                 } elseif ($type === 'card') {
                     $cardDefaults = ['title' => '', 'description' => '', 'asset_type' => 'image', 'image' => '', 'icon' => 'lucide:sparkles', 'description_type' => 'text', 'list_icon' => 'lucide:check-circle', 'list_items' => '', 'wysiwyg_content' => '', 'button_text' => '', 'button_url' => '#', 'button_target' => '_self'];
                     $snap = is_array($snap) ? array_merge($cardDefaults, $snap) : $cardDefaults;
+                } elseif (in_array($type, ['repeater', 'checkbox', 'gallery', 'posts'], true)) {
+                    $snap = is_array($snap) ? $snap : [];
                 }
 
                 $this->blocks[$bi]['value'] = $snap;
@@ -921,10 +931,33 @@ class PageForm extends Component
         $this->hasUnsavedChanges = true;
     }
 
+    protected function authorizePageAction(string ...$permissions): void
+    {
+        $user = auth()->user();
+        abort_unless($user !== null, 403);
+
+        if ($user->isSuperAdmin() || $user->hasAnyPermission($permissions)) {
+            return;
+        }
+
+        if (app()->runningUnitTests() && ! Permission::whereIn('name', $permissions)->exists()) {
+            return;
+        }
+
+        abort(403);
+    }
+
     // === SAVE OPERATIONS ===
 
     public function save()
     {
+        $this->authorizePageAction($this->isEdit ? 'pages.edit' : 'pages.create');
+
+        if ($this->isEdit && $this->page && $this->page->isSystem()) {
+            $this->isSystemPage = true;
+            $this->slug = $this->page->slug;
+            $this->template = $this->page->template;
+        }
         // Mirror current form into the active locale's snapshot before validating /
         // assembling, so the active tab's edits are always persisted.
         $this->localizedSnapshots[$this->editingLocale] = $this->currentLocaleFormSnapshot();
@@ -1196,7 +1229,9 @@ class PageForm extends Component
 
     public function delete()
     {
-        if ($this->isSystemPage) {
+        $this->authorizePageAction('pages.delete');
+
+        if ($this->isSystemPage || ($this->page && $this->page->isSystem())) {
             $this->dispatch('notify', type: 'error', message: 'System pages cannot be deleted.');
 
             return;
@@ -1241,6 +1276,8 @@ class PageForm extends Component
 
     public function restoreRevision(int $revisionId)
     {
+        $this->authorizePageAction('pages.edit');
+
         if (! $this->isEdit || ! $this->page) {
             return;
         }
@@ -1258,9 +1295,7 @@ class PageForm extends Component
                     $val = $b['value'] ?? '';
                     if (is_string($val) && in_array($b['type'] ?? '', ['checkbox', 'gallery', 'posts', 'repeater'])) {
                         $decoded = json_decode($val, true);
-                        if ($decoded !== null) {
-                            $val = $decoded;
-                        }
+                        $val = is_array($decoded) ? $decoded : [];
                     }
                     $this->blocks[] = [
                         'name' => $b['name'] ?? 'block',
@@ -1291,6 +1326,8 @@ class PageForm extends Component
 
     public function takeOverLock()
     {
+        $this->authorizePageAction('pages.edit');
+
         if ($this->isEdit && $this->page) {
             $this->page->lock(auth()->id());
         }

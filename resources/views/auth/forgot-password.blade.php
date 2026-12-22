@@ -1,39 +1,42 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lupa Password — {{ setting('site_name', config('app.name')) }}</title>
-    @if(setting('site_favicon'))
-        <link rel="icon" href="{{ resolve_block_asset(setting('site_favicon')) }}">
-    @endif
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-50 text-gray-900 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-lg shadow-md p-8">
-        <h1 class="text-2xl font-bold mb-2">Lupa Password</h1>
-        <p class="text-gray-600 text-sm mb-6">Masukkan email Anda. Kami akan mengirim link reset password.</p>
+@extends('layouts.auth')
 
-        @if (session('success'))
-            <div class="mb-4 p-3 bg-green-50 text-green-700 rounded">{{ session('success') }}</div>
-        @endif
+@section('title', 'Forgot Password — ' . setting('site_name', config('app.name')))
+@section('auth_icon', 'lock_reset')
+@section('auth_heading', 'Forgot Password')
+@section('auth_subheading', 'Enter your email address and we will send you a reset link.')
 
-        <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
-            @csrf
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required autofocus
-                       class="mt-1 w-full rounded border-gray-300">
-                @error('email') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-            </div>
-            <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                Kirim Link Reset
-            </button>
-        </form>
+@section('content')
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
+        @csrf
 
-        <p class="mt-6 text-sm text-center">
-            <a href="{{ route('login') }}" class="text-blue-600 hover:underline">← Kembali ke login</a>
-        </p>
-    </div>
-</body>
-</html>
+        <div>
+            <label class="block text-xs font-bold text-[#6F767E] uppercase tracking-wider mb-2" for="email">
+                Email Address
+            </label>
+            <input
+                class="input-field @error('email') border-red-500 focus:border-red-500 focus:ring-red-500 @enderror"
+                id="email"
+                name="email"
+                type="email"
+                value="{{ old('email') }}"
+                placeholder="name@company.com"
+                required
+                autofocus
+            >
+        </div>
+
+        <button
+            type="submit"
+            class="w-full bg-[#2563EB] hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-[#2563EB]/20 mt-4 active:scale-[0.98]"
+        >
+            Send Reset Link
+        </button>
+    </form>
+@endsection
+
+@section('footer')
+    <p class="mt-8 text-center text-sm text-[#6F767E] font-medium">
+        Remember your password?
+        <a class="text-[#111827] dark:text-white hover:underline font-bold" href="{{ route('login') }}">Back to Sign In</a>
+    </p>
+@endsection

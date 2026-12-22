@@ -18,30 +18,37 @@ class PageSchemaProvider implements SchemaProviderInterface
         return 'Published Pages';
     }
 
+    protected function parseSinceDate(string $since): Carbon
+    {
+        $cleanSince = str_replace(' ', '+', urldecode($since));
+
+        try {
+            return is_numeric($cleanSince)
+                ? Carbon::createFromTimestamp((int) $cleanSince)
+                : Carbon::parse($cleanSince);
+        } catch (\Throwable) {
+            abort(422, 'Invalid since date format.');
+        }
+    }
+
     public function getNodes(?string $since = null, int $page = 1, int $perPage = 50): array
     {
-        $query = Page::query()
-            ->where('status', 'published')
+        $query = Page::published()
             ->orderBy('updated_at', 'desc');
 
         if ($since !== null && $since !== '') {
-            $cleanSince = str_replace(' ', '+', urldecode($since));
-            $parsedDate = is_numeric($cleanSince)
-                ? Carbon::createFromTimestamp((int) $cleanSince)
-                : Carbon::parse($cleanSince);
-
-            $query->where('updated_at', '>=', $parsedDate);
+            $query->where('updated_at', '>=', $this->parseSinceDate($since));
         }
 
         $pages = $query->skip(($page - 1) * $perPage)->take($perPage)->get();
 
-        $baseUrl = config('app.url', 'http://localhost');
+        $baseUrl = rtrim((string) config('app.url', 'http://localhost'), '/');
         $orgId = $baseUrl.'/#organization';
         $websiteId = $baseUrl.'/#website';
 
         $nodes = [];
         foreach ($pages as $p) {
-            $pageUrl = url('/'.$p->slug);
+            $pageUrl = $baseUrl.'/'.ltrim((string) $p->slug, '/');
             $nodes[] = [
                 '@type' => 'WebPage',
                 '@id' => $pageUrl.'/#webpage',
@@ -64,15 +71,10 @@ class PageSchemaProvider implements SchemaProviderInterface
 
     public function getTotalCount(?string $since = null): int
     {
-        $query = Page::query()->where('status', 'published');
+        $query = Page::published();
 
         if ($since !== null && $since !== '') {
-            $cleanSince = str_replace(' ', '+', urldecode($since));
-            $parsedDate = is_numeric($cleanSince)
-                ? Carbon::createFromTimestamp((int) $cleanSince)
-                : Carbon::parse($cleanSince);
-
-            $query->where('updated_at', '>=', $parsedDate);
+            $query->where('updated_at', '>=', $this->parseSinceDate($since));
         }
 
         return $query->count();

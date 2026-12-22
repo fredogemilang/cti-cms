@@ -31,8 +31,13 @@ trait HasSanitizedContent
             if (! empty($model->translations) && is_array($model->translations)) {
                 $translations = $model->translations;
                 $changed = false;
+                $type = $model->type ?? null;
 
                 foreach ($translations as $locale => $fields) {
+                    if (! is_array($fields)) {
+                        continue;
+                    }
+
                     if (isset($fields['content']) && is_string($fields['content']) && ! empty($fields['content'])) {
                         $sanitized = $sanitizer->sanitize($fields['content']);
                         if ($sanitized !== $fields['content']) {
@@ -42,10 +47,12 @@ trait HasSanitizedContent
                     }
 
                     if (isset($fields['value']) && is_string($fields['value']) && ! empty($fields['value'])) {
-                        $sanitized = $sanitizer->sanitize($fields['value']);
-                        if ($sanitized !== $fields['value']) {
-                            $translations[$locale]['value'] = $sanitized;
-                            $changed = true;
+                        if (! $type || in_array($type, ['wysiwyg', 'textarea'], true)) {
+                            $sanitized = $sanitizer->sanitize($fields['value']);
+                            if ($sanitized !== $fields['value']) {
+                                $translations[$locale]['value'] = $sanitized;
+                                $changed = true;
+                            }
                         }
                     }
                 }

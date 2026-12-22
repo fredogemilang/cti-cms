@@ -3,6 +3,8 @@
 namespace App\Livewire\Admin\Pages;
 
 use App\Models\Page;
+use App\Services\EditorialWorkflowService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -33,6 +35,7 @@ class PagesTable extends Component
 
     public bool $showDeleteModal = false;
 
+    #[Locked]
     public ?int $pageToDelete = null;
 
     public bool $showBulkDeleteModal = false;
@@ -69,6 +72,10 @@ class PagesTable extends Component
 
     public function sortBy(string $field)
     {
+        if (! in_array($field, ['title', 'slug', 'status', 'created_at', 'updated_at', 'published_at', 'menu_order'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -102,13 +109,20 @@ class PagesTable extends Component
             });
         }
 
-        return $query->orderBy($this->sortField, $this->sortDirection);
+        $sortField = in_array($this->sortField, ['title', 'slug', 'status', 'created_at', 'updated_at', 'published_at', 'menu_order'], true)
+            ? $this->sortField
+            : 'created_at';
+        $sortDirection = strtolower($this->sortDirection) === 'asc' ? 'asc' : 'desc';
+
+        return $query->orderBy($sortField, $sortDirection);
     }
 
     // === DELETE OPERATIONS ===
 
     public function confirmDelete(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('pages.delete'), 403);
+
         $page = Page::find($id);
         if ($page && $page->isSystem()) {
             $this->dispatch('notify', type: 'error', message: 'System pages cannot be deleted.');
@@ -128,9 +142,17 @@ class PagesTable extends Component
 
     public function delete()
     {
+        abort_unless(auth()->user()?->hasPermission('pages.delete'), 403);
+
         if ($this->pageToDelete) {
             $page = Page::find($this->pageToDelete);
             if ($page) {
+                if ($page->isSystem()) {
+                    $this->dispatch('notify', type: 'error', message: 'System pages cannot be deleted.');
+                    $this->cancelDelete();
+
+                    return;
+                }
                 $page->delete();
                 $this->dispatch('notify', type: 'success', message: 'Page moved to trash!');
             }
@@ -141,6 +163,8 @@ class PagesTable extends Component
 
     public function confirmBulkDelete()
     {
+        abort_unless(auth()->user()?->hasPermission('pages.delete'), 403);
+
         if (count($this->selectedPages) > 0) {
             $this->showBulkDeleteModal = true;
         }
@@ -153,6 +177,8 @@ class PagesTable extends Component
 
     public function bulkDelete()
     {
+        abort_unless(auth()->user()?->hasPermission('pages.delete'), 403);
+
         // Filter out system pages
         $deletableIds = Page::whereIn('id', $this->selectedPages)
             ->where(function ($q) {
@@ -171,6 +197,8 @@ class PagesTable extends Component
 
     public function restore(int $id)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['pages.delete', 'content.trash.manage']), 403);
+
         $page = Page::onlyTrashed()->find($id);
         if ($page) {
             $page->restore();
@@ -180,8 +208,10 @@ class PagesTable extends Component
 
     public function forceDelete(int $id)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['pages.delete', 'content.trash.manage']), 403);
+
         $page = Page::onlyTrashed()->find($id);
-        if ($page) {
+        if ($page && ! $page->isSystem()) {
             $page->blocks()->delete();
             $page->forceDelete();
             $this->dispatch('notify', type: 'success', message: 'Page permanently deleted!');
@@ -190,8 +220,13 @@ class PagesTable extends Component
 
     public function emptyTrash()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['pages.delete', 'content.trash.manage']), 403);
+
         $trashedPages = Page::onlyTrashed()->get();
         foreach ($trashedPages as $page) {
+            if ($page->isSystem()) {
+                continue;
+            }
             $page->blocks()->delete();
             $page->forceDelete();
         }
@@ -201,6 +236,8 @@ class PagesTable extends Component
 
     public function bulkRestore()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['pages.delete', 'content.trash.manage']), 403);
+
         Page::onlyTrashed()->whereIn('id', $this->selectedPages)->restore();
         $this->selectedPages = [];
         $this->selectAll = false;
@@ -209,8 +246,13 @@ class PagesTable extends Component
 
     public function bulkForceDelete()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['pages.delete', 'content.trash.manage']), 403);
+
         $pages = Page::onlyTrashed()->whereIn('id', $this->selectedPages)->get();
         foreach ($pages as $page) {
+            if ($page->isSystem()) {
+                continue;
+            }
             $page->blocks()->delete();
             $page->forceDelete();
         }
@@ -225,6 +267,9 @@ class PagesTable extends Component
 
     public function bulkPublish()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['pages.edit', 'pages.publish']), 403);
+        abort_unless(app(EditorialWorkflowService::class)->canApprove(), 403);
+
         if (count($this->selectedPages) > 0) {
             Page::whereIn('id', $this->selectedPages)->update([
                 'status' => 'published',
@@ -238,6 +283,8 @@ class PagesTable extends Component
 
     public function bulkDraft()
     {
+        abort_unless(auth()->user()?->hasPermission('pages.edit'), 403);
+
         if (count($this->selectedPages) > 0) {
             Page::whereIn('id', $this->selectedPages)->update(['status' => 'draft']);
             $this->selectedPages = [];
@@ -250,6 +297,9 @@ class PagesTable extends Component
 
     public function quickPublish(int $id)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['pages.edit', 'pages.publish']), 403);
+        abort_unless(app(EditorialWorkflowService::class)->canApprove(), 403);
+
         $page = Page::find($id);
         if ($page) {
             $page->update([
@@ -262,6 +312,8 @@ class PagesTable extends Component
 
     public function quickDraft(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('pages.edit'), 403);
+
         $page = Page::find($id);
         if ($page) {
             $page->update(['status' => 'draft']);
@@ -271,6 +323,8 @@ class PagesTable extends Component
 
     public function duplicate(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('pages.create'), 403);
+
         $page = Page::with('allBlocks')->find($id);
         if ($page) {
             // Create duplicate page (always as non-system, user-created)
@@ -303,6 +357,7 @@ class PagesTable extends Component
 
     public bool $showQuickEditModal = false;
 
+    #[Locked]
     public ?int $quickEditId = null;
 
     public string $quickEditTitle = '';
@@ -313,6 +368,8 @@ class PagesTable extends Component
 
     public function openQuickEdit(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('pages.edit'), 403);
+
         $page = Page::findOrFail($id);
         $this->quickEditId = $page->id;
         $this->quickEditTitle = $page->title;
@@ -323,6 +380,8 @@ class PagesTable extends Component
 
     public function saveQuickEdit()
     {
+        abort_unless(auth()->user()?->hasPermission('pages.edit'), 403);
+
         if (! $this->quickEditId) {
             return;
         }
@@ -334,9 +393,13 @@ class PagesTable extends Component
             'quickEditStatus' => 'required|in:draft,pending,pending_review,published,scheduled,private',
         ]);
 
+        if (in_array($this->quickEditStatus, ['published', 'scheduled'], true)) {
+            abort_unless(app(EditorialWorkflowService::class)->canApprove(), 403);
+        }
+
         $page->update([
             'title' => $this->quickEditTitle,
-            'slug' => $this->quickEditSlug,
+            'slug' => $page->isSystem() ? $page->slug : $this->quickEditSlug,
             'status' => $this->quickEditStatus,
             'updated_by' => auth()->id(),
         ]);

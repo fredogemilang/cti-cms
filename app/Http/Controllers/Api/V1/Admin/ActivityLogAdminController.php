@@ -20,8 +20,10 @@ class ActivityLogAdminController extends Controller
             $q->where('log_name', $logName);
         }
 
-        if ($search = $request->query('q')) {
-            $q->where('description', 'like', "%{$search}%");
+        if (($search = trim((string) $request->query('q', ''))) !== '') {
+            $search = mb_substr($search, 0, 100);
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $q->where('description', 'like', "%{$escaped}%");
         }
 
         $activities = $q->latest()->paginate($perPage);

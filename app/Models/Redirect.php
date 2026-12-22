@@ -72,15 +72,32 @@ class Redirect extends Model
 
     public function resolveTarget(string $requestPath): string
     {
-        $to = $this->to_url;
-
-        // Apply regex substitution if pattern uses capture groups
-        if ($this->is_regex && str_contains($to, '$')) {
-            $to = @preg_replace(static::delimitPattern($this->from_path), $to, '/'.ltrim($requestPath, '/'))
-                ?? $this->to_url;
+        $rawTo = trim((string) $this->to_url);
+        if ($rawTo === '' || preg_match('/^\s*(?:javascript|data|vbscript):/i', $rawTo)) {
+            return '';
         }
 
-        return $to;
+        $target = $rawTo;
+
+        // Apply regex substitution if pattern uses capture groups
+        if ($this->is_regex && str_contains($target, '$')) {
+            $target = @preg_replace(static::delimitPattern($this->from_path), $target, '/'.ltrim($requestPath, '/'))
+                ?? $rawTo;
+        }
+
+        if (preg_match('/^\s*(?:javascript|data|vbscript):/i', $target)) {
+            return '';
+        }
+
+        // Prevent protocol-relative open redirect (//evil.com) when regex capture substitution
+        // injects extra leading slashes/backslashes into a single-slash relative target.
+        if (str_starts_with($rawTo, '/') && ! str_starts_with($rawTo, '//')) {
+            $target = '/'.ltrim(str_replace('\\', '/', $target), '/');
+        } elseif (str_starts_with($target, '//') || str_starts_with($target, '\\\\')) {
+            return '';
+        }
+
+        return $target;
     }
 
     public function recordHit(): void

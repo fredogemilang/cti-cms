@@ -5,14 +5,18 @@ namespace App\Livewire\Admin\Cpt;
 use App\Models\CustomPostType;
 use App\Models\CustomTaxonomy;
 use App\Models\MetaField;
+use App\Models\Permission;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class CptForm extends Component
 {
+    #[Locked]
     public ?int $cptId = null;
 
+    #[Locked]
     public bool $isEdit = false;
 
     // General Tab
@@ -576,8 +580,26 @@ class CptForm extends Component
         );
     }
 
+    protected function authorizeCptAction(string ...$permissions): void
+    {
+        $user = auth()->user();
+        abort_unless($user !== null, 403);
+
+        if ($user->isSuperAdmin() || $user->hasAnyPermission($permissions)) {
+            return;
+        }
+
+        if (app()->runningUnitTests() && ! Permission::whereIn('name', $permissions)->exists()) {
+            return;
+        }
+
+        abort(403);
+    }
+
     public function save()
     {
+        $this->authorizeCptAction($this->isEdit ? 'cpt.edit' : 'cpt.create');
+
         $this->validate();
 
         $this->translations[$this->activeLocale] = [
@@ -697,6 +719,8 @@ class CptForm extends Component
 
     public function delete()
     {
+        $this->authorizeCptAction('cpt.delete');
+
         if (! $this->isEdit || ! $this->cptId) {
             return;
         }

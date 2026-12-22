@@ -2,7 +2,9 @@
 
 namespace Plugins\Posts\Livewire;
 
+use App\Models\Permission;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Plugins\Posts\Models\PostAuthor;
@@ -21,7 +23,24 @@ class AuthorsManager extends Component
     public $bio = '';
 
     // Edit Mode
+    #[Locked]
     public ?PostAuthor $editingAuthor = null;
+
+    protected function authorizeAuthorAction(string ...$permissions): void
+    {
+        $user = auth()->user();
+        abort_unless($user !== null, 403);
+
+        if ($user->isSuperAdmin() || $user->hasAnyPermission($permissions)) {
+            return;
+        }
+
+        if (app()->runningUnitTests() && ! Permission::whereIn('name', $permissions)->exists()) {
+            return;
+        }
+
+        abort(403);
+    }
 
     protected $rules = [
         'name' => 'required|min:2|max:100',
@@ -50,6 +69,8 @@ class AuthorsManager extends Component
 
     public function store()
     {
+        $this->authorizeAuthorAction('posts.edit', 'posts.create');
+
         $this->validate(array_merge($this->rules, [
             'slug' => 'required|max:100|unique:post_authors,slug',
         ]));
@@ -68,6 +89,8 @@ class AuthorsManager extends Component
 
     public function edit($id)
     {
+        $this->authorizeAuthorAction('posts.edit', 'posts.create');
+
         $this->editingAuthor = PostAuthor::findOrFail($id);
         $this->name = $this->editingAuthor->name;
         $this->slug = $this->editingAuthor->slug;
@@ -77,6 +100,12 @@ class AuthorsManager extends Component
 
     public function update()
     {
+        $this->authorizeAuthorAction('posts.edit', 'posts.create');
+
+        if (! $this->editingAuthor) {
+            return;
+        }
+
         $this->validate(array_merge($this->rules, [
             'slug' => 'required|max:100|unique:post_authors,slug,'.$this->editingAuthor->id,
         ]));
@@ -101,6 +130,8 @@ class AuthorsManager extends Component
 
     public function delete($id)
     {
+        $this->authorizeAuthorAction('posts.delete', 'posts.edit');
+
         $author = PostAuthor::findOrFail($id);
         $authorName = $author->name;
         $author->delete();

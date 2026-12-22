@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApiToken;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -18,8 +19,9 @@ class UserAdminController extends Controller
         $perPage = min(100, max(1, (int) $request->query('per_page', 20)));
         $q = User::with('roles');
 
-        if ($search = $request->query('q')) {
-            $escaped = str_replace(['%', '_'], ['\%', '\_'], $search);
+        if (($search = trim((string) $request->query('q', ''))) !== '') {
+            $search = mb_substr($search, 0, 100);
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
             $q->where(fn ($query) => $query->where('name', 'like', "%{$escaped}%")->orWhere('email', 'like', "%{$escaped}%"));
         }
 
@@ -48,8 +50,18 @@ class UserAdminController extends Controller
             'avatar' => 'nullable|string',
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
         $roleIds = $validated['role_ids'] ?? [];
+        if (! empty($roleIds) && ! $request->user()?->isSuperAdmin()) {
+            $assignsSuperAdmin = Role::whereIn('id', $roleIds)->where('is_super_admin', true)->exists();
+            if ($assignsSuperAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only Super Admins can assign Super Admin roles.',
+                ], 403);
+            }
+        }
+
+        $validated['password'] = Hash::make($validated['password']);
         unset($validated['role_ids']);
 
         $user = User::create($validated);
@@ -83,7 +95,14 @@ class UserAdminController extends Controller
      */
     public function update(Request $request, int $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::with('roles')->findOrFail($id);
+
+        if ($user->isSuperAdmin() && ! $request->user()?->isSuperAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only Super Admins can modify a Super Admin user.',
+            ], 403);
+        }
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
@@ -97,19 +116,33 @@ class UserAdminController extends Controller
             'avatar' => 'nullable|string',
         ]);
 
+        $roleIds = $validated['role_ids'] ?? null;
+        if ($roleIds !== null && ! empty($roleIds) && ! $request->user()?->isSuperAdmin()) {
+            $assignsSuperAdmin = Role::whereIn('id', $roleIds)->where('is_super_admin', true)->exists();
+            if ($assignsSuperAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only Super Admins can assign Super Admin roles.',
+                ], 403);
+            }
+        }
+
         if (! empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);
         }
 
-        $roleIds = $validated['role_ids'] ?? null;
         unset($validated['role_ids']);
 
         $user->update($validated);
 
         if ($roleIds !== null) {
             $user->roles()->sync($roleIds);
+        }
+
+        if (array_key_exists('is_active', $validated) && ! $validated['is_active']) {
+            $this->revokeUserTokens($user);
         }
 
         return response()->json([
@@ -122,22 +155,39 @@ class UserAdminController extends Controller
     /**
      * Delete a user
      */
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
-        $user = User::findOrFail($id);
-        if ($user->id === auth()->id()) {
+        $user = User::with('roles')->findOrFail($id);
+
+        if ($user->isSuperAdmin() && ! $request->user()?->isSuperAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only Super Admins can delete a Super Admin user.',
+            ], 403);
+        }
+
+        $actorId = $request->user()?->id ?? auth()->id();
+        if ($user->id === $actorId) {
             return response()->json([
                 'success' => false,
                 'message' => 'You cannot delete your own account via API.',
             ], 422);
         }
 
+        $this->revokeUserTokens($user);
         $user->delete();
 
         return response()->json([
             'success' => true,
             'message' => 'User deleted successfully.',
         ]);
+    }
+
+    protected function revokeUserTokens(User $user): void
+    {
+        ApiToken::whereIn('tokenable_type', array_unique([$user->getMorphClass(), User::class]))
+            ->where('tokenable_id', $user->id)
+            ->delete();
     }
 
     /**

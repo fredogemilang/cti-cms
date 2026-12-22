@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Admin\Profile;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -21,6 +24,8 @@ class ProfileForm extends Component
 
     public $avatar;
 
+    public $current_password = '';
+
     public $password;
 
     public $password_confirmation;
@@ -36,16 +41,39 @@ class ProfileForm extends Component
 
     public function updatePassword()
     {
+        $user = auth()->user();
+        abort_unless($user !== null, 403);
+
         $this->validate([
-            'password' => 'required|string|min:8|confirmed',
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        if (! Hash::check((string) $this->current_password, $user->password)) {
+            $this->addError('current_password', 'Current password is incorrect.');
+
+            return;
+        }
+
         try {
-            $user = auth()->user();
-            $user->password = $this->password; // Will be hashed by cast or mutator if set, but standard is to hash manually or let Laravel handle it if cast is 'hashed'
+            $user->password = $this->password;
             $user->password_changed_at = now();
+            $user->setRememberToken(Str::random(60));
             $user->save();
 
+            if (request()->hasSession()) {
+                request()->session()->put(['password_hash_web' => $user->password]);
+            }
+
+            try {
+                DB::table('sessions')
+                    ->where('user_id', $user->id)
+                    ->when(session()->getId(), fn ($q, $sid) => $q->where('id', '!=', $sid))
+                    ->delete();
+            } catch (\Throwable) {
+            }
+
+            $this->current_password = '';
             $this->password = '';
             $this->password_confirmation = '';
 
@@ -122,7 +150,7 @@ class ProfileForm extends Component
 
     public function updated($propertyName)
     {
-        if ($propertyName === 'avatar') {
+        if (! in_array($propertyName, ['name', 'username', 'email', 'bio'], true)) {
             return;
         }
 

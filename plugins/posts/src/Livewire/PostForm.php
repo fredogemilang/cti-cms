@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -43,7 +44,8 @@ class PostForm extends Component
 
     public ?Post $post = null;
 
-    public $postId = null;
+    #[Locked]
+    public ?int $postId = null;
 
     public $docxFile = null;
 
@@ -120,9 +122,9 @@ class PostForm extends Component
         $this->allowedStatuses = $workflow->allowedStatuses();
 
         $requestedLocale = request()->query('lang');
-        if ($postId) {
-            $this->postId = $postId;
-            $this->post = Post::findOrFail($postId);
+        if ($postId !== null && $postId !== '') {
+            $this->postId = (int) $postId;
+            $this->post = Post::findOrFail($this->postId);
 
             $this->title = $this->post->title;
             $this->slug = $this->post->slug;
@@ -187,6 +189,27 @@ class PostForm extends Component
                 'excerpt' => $fields['excerpt'] ?? '',
                 'content' => $fields['content'] ?? '',
             ];
+        }
+    }
+
+    /** Guard Livewire property updates to editingLocale against arbitrary/SQLi payloads. */
+    public function updatingEditingLocale($value): void
+    {
+        $locales = ! empty($this->availableLocales) ? $this->availableLocales : available_locales();
+        if (! is_string($value) || ! in_array($value, $locales, true)) {
+            $this->editingLocale = Post::defaultLocale();
+
+            throw ValidationException::withMessages([
+                'editingLocale' => 'Invalid locale selected.',
+            ]);
+        }
+    }
+
+    public function updatedEditingLocale($value): void
+    {
+        $locales = ! empty($this->availableLocales) ? $this->availableLocales : available_locales();
+        if (! is_string($value) || ! in_array($value, $locales, true)) {
+            $this->editingLocale = Post::defaultLocale();
         }
     }
 
@@ -275,7 +298,7 @@ class PostForm extends Component
     public function updatedDocxFile()
     {
         $this->validate([
-            'docxFile' => 'required|file|mimes:docx|max:10240', // 10MB
+            'docxFile' => 'required|file|mimes:docx|extensions:docx|max:10240', // 10MB
         ]);
 
         try {
@@ -304,9 +327,13 @@ class PostForm extends Component
 
     protected function ensureUniqueSlug($slug, ?string $locale = null)
     {
-        $originalSlug = Str::slug($slug);
+        $originalSlug = Str::slug((string) $slug);
         if (empty($originalSlug)) {
             return '';
+        }
+
+        if (! empty($locale) && ! preg_match('/^[a-zA-Z0-9_-]{2,10}$/', $locale)) {
+            throw new \InvalidArgumentException('Invalid locale identifier.');
         }
 
         $slug = $originalSlug;
@@ -324,8 +351,9 @@ class PostForm extends Component
             if ($isDefault) {
                 $slugQuery->where('slug', $slug);
             } else {
-                $slugQuery->where(function ($q) use ($locale, $slug) {
-                    $q->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(translations, '$.\"{$locale}\".slug')) = ?", [$slug])
+                $jsonPath = '$."'.$locale.'".slug';
+                $slugQuery->where(function ($q) use ($jsonPath, $slug) {
+                    $q->whereRaw('JSON_UNQUOTE(JSON_EXTRACT(translations, ?)) = ?', [$jsonPath, $slug])
                         ->orWhere('slug', $slug);
                 });
             }
@@ -658,6 +686,8 @@ class PostForm extends Component
 
     public function delete()
     {
+        abort_unless(auth()->user()?->hasPermission('posts.delete'), 403);
+
         if ($this->post) {
             $this->post->delete();
             session()->flash('success', 'Post moved to trash.');
@@ -675,6 +705,8 @@ class PostForm extends Component
 
     public function addCategory($name)
     {
+        abort_unless(auth()->user()?->hasPermission('categories.create'), 403);
+
         if (empty($name)) {
             return;
         }

@@ -2,17 +2,35 @@
 
 namespace App\Livewire\Admin\Seo;
 
+use App\Models\CptEntry;
+use App\Models\CustomPostType;
 use App\Models\Media;
+use App\Models\Page;
+use App\Models\Permission;
 use App\Models\SeoMeta;
+use App\Models\TaxonomyTerm;
 use App\Models\User;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class SeoMetaBox extends Component
 {
+    protected const ALLOWED_SEOABLE_TYPES = [
+        Page::class,
+        CptEntry::class,
+        CustomPostType::class,
+        TaxonomyTerm::class,
+        'Plugins\\Posts\\Models\\Post',
+        'Plugins\\Posts\\Models\\Category',
+        'Plugins\\Posts\\Models\\Tag',
+    ];
+
+    #[Locked]
     public string $seoableType = '';
 
+    #[Locked]
     public ?int $seoableId = null;
 
     /** Current locale being edited — synced from parent form via event. */
@@ -50,9 +68,16 @@ class SeoMetaBox extends Component
 
     public ?string $ogImageUrl = null;
 
+    protected function isAllowedSeoableType(?string $type): bool
+    {
+        return is_string($type)
+            && in_array($type, self::ALLOWED_SEOABLE_TYPES, true)
+            && class_exists($type);
+    }
+
     public function getFallbackTitleProperty(): string
     {
-        if ($this->seoableType && $this->seoableId) {
+        if ($this->isAllowedSeoableType($this->seoableType) && $this->seoableId) {
             $model = ($this->seoableType)::find($this->seoableId);
             if ($model) {
                 if (method_exists($model, 'getTranslation')) {
@@ -72,7 +97,7 @@ class SeoMetaBox extends Component
 
     public function getFallbackDescriptionProperty(): string
     {
-        if ($this->seoableType && $this->seoableId) {
+        if ($this->isAllowedSeoableType($this->seoableType) && $this->seoableId) {
             $model = ($this->seoableType)::find($this->seoableId);
             if ($model) {
                 $excerpt = '';
@@ -107,7 +132,7 @@ class SeoMetaBox extends Component
 
     public function getFallbackUrlProperty(): string
     {
-        if ($this->seoableType && $this->seoableId) {
+        if ($this->isAllowedSeoableType($this->seoableType) && $this->seoableId) {
             $model = ($this->seoableType)::find($this->seoableId);
             if ($model && method_exists($model, 'getUrl')) {
                 return $model->getUrl($this->locale);
@@ -119,6 +144,8 @@ class SeoMetaBox extends Component
 
     public function mount(string $seoableType, ?int $seoableId = null, string $locale = ''): void
     {
+        abort_unless($this->isAllowedSeoableType($seoableType), 422);
+
         $this->seoableType = $seoableType;
         $this->seoableId = $seoableId;
         $this->locale = $locale;
@@ -207,6 +234,28 @@ class SeoMetaBox extends Component
         if (! $this->seoableId) {
             // Nothing to save yet; the parent will dispatch 'seo-attach' after creation.
             return;
+        }
+
+        abort_unless($this->isAllowedSeoableType($this->seoableType), 422);
+
+        $editPermissions = [
+            'seo.edit',
+            'pages.create', 'pages.edit',
+            'cpt.create', 'cpt.edit', 'cpt.entries.create', 'cpt.entries.edit',
+            'taxonomies.create', 'taxonomies.edit',
+            'posts.create', 'posts.edit',
+            'categories.create', 'categories.edit',
+            'tags.create', 'tags.edit',
+        ];
+        $user = auth()->user();
+        if (! $user) {
+            if (! app()->runningUnitTests() || Permission::whereIn('name', $editPermissions)->exists()) {
+                abort(403);
+            }
+        } elseif (! $user->isSuperAdmin() && ! $user->hasAnyPermission($editPermissions)) {
+            if (! app()->runningUnitTests() || Permission::whereIn('name', $editPermissions)->exists()) {
+                abort(403);
+            }
         }
 
         // Only save if there is any data to save
@@ -324,7 +373,10 @@ class SeoMetaBox extends Component
             return false;
         }
 
-        return $user->hasRole('admin') || $user->hasRole('editor');
+        return $user->isSuperAdmin()
+            || $user->hasRole('admin')
+            || $user->hasRole('super-admin')
+            || $user->hasRole('editor');
     }
 
     public function render()

@@ -3,12 +3,13 @@
 namespace App\Jobs;
 
 use App\Models\WebhookDelivery;
+use App\Support\SafeUrlValidator;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Http;
+use InvalidArgumentException;
 
 class DeliverWebhook implements ShouldQueue
 {
@@ -29,18 +30,30 @@ class DeliverWebhook implements ShouldQueue
         }
 
         $webhook = $delivery->webhook;
-        $body = json_encode($delivery->payload);
-        $signature = hash_hmac('sha256', $body, $webhook->signing_secret);
+        $body = (string) json_encode($delivery->payload);
+        $secret = (string) ($webhook->signing_secret ?? '');
+        $signature = hash_hmac('sha256', $body, $secret);
 
-        $headers = array_merge([
+        $customHeaders = [];
+        foreach ((array) $webhook->headers as $hKey => $hVal) {
+            if (is_string($hKey) && ! in_array(strtolower($hKey), ['host', 'content-length', 'transfer-encoding'], true)) {
+                $customHeaders[$hKey] = $hVal;
+            }
+        }
+
+        $headers = array_merge($customHeaders, [
             'Content-Type' => 'application/json',
             'X-Webhook-Signature' => $signature,
             'X-Webhook-Event' => $delivery->event,
             'User-Agent' => 'WebCMS-Webhooks/1.0',
-        ], (array) $webhook->headers);
+        ]);
 
         try {
-            $response = Http::timeout(15)->withHeaders($headers)->withBody($body, 'application/json')->post($webhook->url);
+            $response = SafeUrlValidator::httpClient((string) $webhook->url, 10)
+                ->withHeaders($headers)
+                ->withBody($body, 'application/json')
+                ->post((string) $webhook->url);
+
             $code = $response->status();
             $delivery->response_code = $code;
             $delivery->response_body = mb_substr($response->body(), 0, 4000);
@@ -53,6 +66,12 @@ class DeliverWebhook implements ShouldQueue
             } else {
                 $this->scheduleRetryOrFail($delivery);
             }
+        } catch (InvalidArgumentException $e) {
+            $delivery->response_code = 0;
+            $delivery->response_body = mb_substr('Blocked unsafe webhook URL: '.$e->getMessage(), 0, 4000);
+            $delivery->attempts = $delivery->attempts + 1;
+            $delivery->status = 'failed';
+            $delivery->next_retry_at = null;
         } catch (\Throwable $e) {
             $delivery->response_code = 0;
             $delivery->response_body = mb_substr($e->getMessage(), 0, 4000);

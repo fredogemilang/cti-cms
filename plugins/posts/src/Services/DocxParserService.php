@@ -108,16 +108,22 @@ class DocxParserService
             $type = $node->getAttribute('Type');
 
             if (str_contains($type, '/image')) {
+                $normalizedTarget = str_replace('\\', '/', $target);
+                if (str_contains($normalizedTarget, '..')) {
+                    continue;
+                }
                 // Targets are relative to the word folder (e.g. media/image1.png)
                 $relations[$id] = [
                     'type' => 'image',
-                    'target' => 'word/'.ltrim($target, '/'),
+                    'target' => 'word/'.ltrim($normalizedTarget, '/'),
                 ];
             } elseif (str_contains($type, '/hyperlink')) {
-                $relations[$id] = [
-                    'type' => 'hyperlink',
-                    'target' => $target,
-                ];
+                if ($this->isSafeHyperlinkTarget($target)) {
+                    $relations[$id] = [
+                        'type' => 'hyperlink',
+                        'target' => trim($target),
+                    ];
+                }
             }
         }
 
@@ -284,20 +290,25 @@ class DocxParserService
                 $linkText = $this->parseParagraphRuns($child, $xpath, $zip, $relations);
 
                 if (! empty($linkText)) {
-                    if (! empty($url)) {
+                    if (! empty($url) && $this->isSafeHyperlinkTarget($url)) {
                         // Advanced content corrections: clean URL site prefix using domain parsing
                         $siteUrlParts = parse_url(url('/'));
                         $urlParts = parse_url($url);
+                        $scheme = isset($urlParts['scheme']) ? strtolower((string) $urlParts['scheme']) : '';
                         $isLocal = false;
 
-                        if (empty($urlParts['host'])) {
-                            $isLocal = true;
-                        } elseif (isset($urlParts['host'], $siteUrlParts['host'])) {
-                            if (strtolower($urlParts['host']) === strtolower($siteUrlParts['host'])) {
+                        if (in_array($scheme, ['http', 'https'], true)) {
+                            if (empty($urlParts['host'])) {
                                 $isLocal = true;
-                            } elseif (strtolower($urlParts['host']) === 'localhost') {
-                                $isLocal = true;
+                            } elseif (isset($urlParts['host'], $siteUrlParts['host'])) {
+                                if (strtolower($urlParts['host']) === strtolower($siteUrlParts['host'])) {
+                                    $isLocal = true;
+                                } elseif (strtolower($urlParts['host']) === 'localhost') {
+                                    $isLocal = true;
+                                }
                             }
+                        } elseif ($scheme === '' && str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
+                            $isLocal = true;
                         }
 
                         if ($isLocal) {
@@ -307,12 +318,16 @@ class DocxParserService
                             $url = '/'.ltrim($path, '/').$query.$fragment;
                         }
 
-                        // Determine if it is external link
-                        $isExternal = ! str_starts_with($url, '/');
-                        $targetAttr = $isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+                        if ($this->isSafeHyperlinkTarget($url)) {
+                            // Determine if it is external link
+                            $isExternal = (bool) preg_match('/^https?:\/\//i', $url);
+                            $targetAttr = $isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
 
-                        // Render clean a tag (strips extra word link attributes)
-                        $text .= '<a href="'.htmlspecialchars($url).'"'.$targetAttr.'>'.$linkText.'</a>';
+                            // Render clean a tag (strips extra word link attributes)
+                            $text .= '<a href="'.htmlspecialchars($url, ENT_QUOTES, 'UTF-8').'"'.$targetAttr.'>'.$linkText.'</a>';
+                        } else {
+                            $text .= $linkText;
+                        }
                     } else {
                         $text .= $linkText;
                     }
@@ -321,6 +336,37 @@ class DocxParserService
         }
 
         return $text;
+    }
+
+    /**
+     * Validate hyperlink target scheme against XSS vectors (javascript:, data:, vbscript:).
+     * Allows only http://, https://, mailto:, tel:, #, or / (non-protocol-relative).
+     */
+    protected function isSafeHyperlinkTarget(?string $url): bool
+    {
+        if ($url === null) {
+            return false;
+        }
+
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return false;
+        }
+
+        // Reject control characters or whitespace scheme obfuscation (e.g. jav\tascript:)
+        if (preg_match('/[\x00-\x1F\x7F]/', $trimmed)) {
+            return false;
+        }
+
+        if (str_starts_with($trimmed, '#')) {
+            return true;
+        }
+
+        if (str_starts_with($trimmed, '/') && ! str_starts_with($trimmed, '//') && ! str_starts_with($trimmed, '/\\')) {
+            return true;
+        }
+
+        return preg_match('/^(https?:\/\/|mailto:|tel:)/i', $trimmed) === 1;
     }
 
     /**
@@ -346,14 +392,23 @@ class DocxParserService
         }
 
         $zipPath = $relations[$rId]['target'];
+        if (str_contains(str_replace('\\', '/', $zipPath), '..')) {
+            return '';
+        }
+
+        // Restrict extracted embedded image extensions strictly to safe raster formats
+        $allowedExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
+        $ext = strtolower((string) pathinfo($zipPath, PATHINFO_EXTENSION));
+        if ($ext === '' || ! in_array($ext, $allowedExtensions, true)) {
+            return '';
+        }
+
         $binary = $zip->getFromName($zipPath);
 
         if (! $binary) {
             return '';
         }
 
-        // Determine file extension
-        $ext = pathinfo($zipPath, PATHINFO_EXTENSION) ?: 'png';
         $filename = 'post_'.uniqid().'.'.$ext;
         $savePath = 'uploads/posts/'.$filename;
 

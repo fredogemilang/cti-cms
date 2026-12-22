@@ -12,6 +12,10 @@ class Webhook extends Model
         'name', 'url', 'events', 'signing_secret', 'headers', 'is_active', 'created_by',
     ];
 
+    protected $hidden = [
+        'signing_secret',
+    ];
+
     protected $casts = [
         'events' => 'array',
         'headers' => 'array',

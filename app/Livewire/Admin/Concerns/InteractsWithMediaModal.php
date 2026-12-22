@@ -4,6 +4,8 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Models\Media;
 use App\Services\MediaService;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 trait InteractsWithMediaModal
 {
@@ -170,6 +172,12 @@ trait InteractsWithMediaModal
         }
 
         $maxKb = (int) config('media.max_file_size', 10240);
+        $configuredExtensions = array_map('strtolower', (array) config('media.allowed_extensions', []));
+        $requestedExtensions = array_filter(array_map(fn ($ext) => strtolower(trim($ext)), explode(',', $allowedMimes)));
+        $effectiveExtensions = ! empty($configuredExtensions)
+            ? array_values(array_intersect($requestedExtensions, $configuredExtensions))
+            : $requestedExtensions;
+        $allowedList = implode(',', $effectiveExtensions ?: $configuredExtensions);
 
         $this->uploading = true;
 
@@ -179,9 +187,9 @@ trait InteractsWithMediaModal
             $lastMedia = null;
 
             foreach ($filesToUpload as $file) {
-                $validator = \Illuminate\Support\Facades\Validator::make(
+                $validator = Validator::make(
                     ['file' => $file],
-                    ['file' => "required|file|max:{$maxKb}|mimes:{$allowedMimes}"]
+                    ['file' => "required|file|max:{$maxKb}|mimes:{$allowedList}|extensions:{$allowedList}"]
                 );
                 if ($validator->fails()) {
                     $this->addError('uploadFiles.*', $validator->errors()->first('file'));
@@ -216,7 +224,7 @@ trait InteractsWithMediaModal
             $this->reset(['uploadFile', 'uploadFiles', 'uploading']);
 
             session()->flash('picker-success', count($filesToUpload).' file(s) uploaded and selected.');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             $this->uploading = false;
             throw $e;
         } catch (\Throwable $e) {

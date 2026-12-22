@@ -6,7 +6,7 @@ use Plugins\GoogleSiteKit\Services\GoogleApiService;
 
 $adminPath = config('admin.path', config('cms.path', 'admin'));
 
-Route::middleware(['web', 'auth', 'permission:google-site-kit.view'])
+Route::middleware(['web', 'auth', 'enforce-2fa', 'permission:google-site-kit.view'])
     ->prefix("{$adminPath}/google-site-kit")
     ->name('admin.google-site-kit.')
     ->group(function () {
@@ -43,8 +43,17 @@ Route::middleware(['web', 'auth', 'permission:google-site-kit.view'])
         // OAuth Callback handler (public but within session/auth)
         Route::get('/oauth-callback', function (Request $request, GoogleApiService $api) {
             if ($request->has('error')) {
+                $request->session()->forget('gsk_oauth_state');
+
                 return redirect()->route('admin.google-site-kit.settings')
                     ->with('error', 'Access denied or error: '.$request->input('error'));
+            }
+
+            $expectedState = (string) $request->session()->pull('gsk_oauth_state', '');
+            $incomingState = (string) $request->input('state', '');
+            if ($expectedState === '' || $incomingState === '' || ! hash_equals($expectedState, $incomingState)) {
+                return redirect()->route('admin.google-site-kit.settings')
+                    ->with('error', 'Invalid OAuth state. Please try connecting again.');
             }
 
             $code = $request->input('code');

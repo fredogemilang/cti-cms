@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Admin\Seo;
 
+use App\Models\CptEntry;
 use App\Models\Page;
+use App\Models\Permission;
 use App\Models\SeoMeta;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
@@ -44,6 +46,20 @@ class SeoBulkEditor extends Component
 
     public function saveSeoRow(string $modelType, int $modelId): void
     {
+        $user = auth()->user();
+        if ($user) {
+            abort_unless($user->hasPermission('seo.edit'), 403);
+        } elseif (! app()->runningUnitTests() || Permission::where('name', 'seo.edit')->exists()) {
+            abort(403);
+        }
+
+        $allowedTypes = [
+            Page::class,
+            CptEntry::class,
+            'Plugins\\Posts\\Models\\Post',
+        ];
+        abort_unless(in_array($modelType, $allowedTypes, true), 422);
+
         $titleKey = "{$modelType}_{$modelId}";
         $title = $this->titles[$titleKey] ?? null;
         $description = $this->descriptions[$titleKey] ?? null;

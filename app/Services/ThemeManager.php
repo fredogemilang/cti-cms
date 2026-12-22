@@ -12,6 +12,32 @@ use ZipArchive;
 
 class ThemeManager
 {
+    /**
+     * Maximum cumulative uncompressed archive size (100 MB).
+     */
+    protected const MAX_UNCOMPRESSED_ZIP_BYTES = 104857600;
+
+    /**
+     * Strictly allowed static asset extensions that may be copied into public/themes/{slug}/assets/.
+     *
+     * @var array<int, string>
+     */
+    protected const SAFE_PUBLIC_ASSET_EXTENSIONS = [
+        'css', 'js', 'mjs', 'map',
+        'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico',
+        'woff', 'woff2', 'ttf', 'otf', 'eot',
+        'json', 'webm', 'mp4', 'pdf', 'txt',
+    ];
+
+    /**
+     * Allowed screenshot image extensions in theme root.
+     *
+     * @var array<int, string>
+     */
+    protected const SAFE_SCREENSHOT_EXTENSIONS = [
+        'png', 'jpg', 'jpeg', 'webp',
+    ];
+
     protected string $themePath;
 
     public function __construct()
@@ -42,13 +68,23 @@ class ThemeManager
             throw new Exception('Failed to open zip file.');
         }
 
-        // Validate zip structure and scan for malicious code
-        $this->validateThemeZip($zip);
+        // Validate zip structure, cumulative uncompressed size, path traversal, and malicious code
+        try {
+            $this->validateThemeZip($zip);
+        } catch (\Throwable $e) {
+            $zip->close();
+            throw $e;
+        }
 
         // Extract to temporary location to read manifest
-        $tempPath = storage_path('app/temp/themes/'.uniqid());
-        $zip->extractTo($tempPath);
+        $tempPath = storage_path('app/temp/themes/'.uniqid('', true));
+        $extracted = $zip->extractTo($tempPath);
         $zip->close();
+
+        if (! $extracted) {
+            File::deleteDirectory($tempPath);
+            throw new Exception('Failed to extract theme zip archive.');
+        }
 
         // Find theme.json
         $files = File::allFiles($tempPath);
@@ -66,16 +102,31 @@ class ThemeManager
         }
 
         $manifest = json_decode(file_get_contents($manifestFile->getPathname()), true);
-        if (! $manifest) {
+        if (! is_array($manifest)) {
             File::deleteDirectory($tempPath);
             throw new Exception('Invalid theme.json manifest.');
         }
 
         // Validate manifest
-        $this->validateManifest($manifest);
+        try {
+            $this->validateManifest($manifest);
+        } catch (\Throwable $e) {
+            File::deleteDirectory($tempPath);
+            throw $e;
+        }
 
-        $slug = $manifest['slug'];
-        $targetPath = $this->themePath.'/'.$slug;
+        $slug = (string) $manifest['slug'];
+        $realThemeRoot = realpath($this->themePath);
+        if ($realThemeRoot === false) {
+            File::deleteDirectory($tempPath);
+            throw new Exception('Themes root directory could not be resolved.');
+        }
+
+        $targetPath = $realThemeRoot.DIRECTORY_SEPARATOR.$slug;
+        if (dirname($targetPath) !== $realThemeRoot || basename($targetPath) !== $slug) {
+            File::deleteDirectory($tempPath);
+            throw new Exception('Invalid theme target directory.');
+        }
 
         if (File::exists($targetPath)) {
             File::deleteDirectory($tempPath);
@@ -87,6 +138,16 @@ class ThemeManager
         File::moveDirectory($sourceDir, $targetPath);
         File::deleteDirectory($tempPath);
 
+        // Sanitize screenshot metadata before storing in DB
+        $screenshot = null;
+        if (! empty($manifest['screenshot']) && is_string($manifest['screenshot'])) {
+            $cand = $manifest['screenshot'];
+            $candExt = strtolower(pathinfo($cand, PATHINFO_EXTENSION));
+            if (basename($cand) === $cand && in_array($candExt, self::SAFE_SCREENSHOT_EXTENSIONS, true)) {
+                $screenshot = $cand;
+            }
+        }
+
         // Create DB record
         return Theme::create([
             'name' => $manifest['name'],
@@ -95,14 +156,14 @@ class ThemeManager
             'description' => $manifest['description'] ?? null,
             'author' => $manifest['author'] ?? null,
             'author_url' => $manifest['author_url'] ?? null,
-            'screenshot' => $manifest['screenshot'] ?? null,
+            'screenshot' => $screenshot,
             'supports' => $manifest['supports'] ?? [],
             'installed_at' => now(),
         ]);
     }
 
     /**
-     * Validate theme ZIP file.
+     * Validate theme ZIP file against Zip Slip, ZIP bombs, and dangerous code patterns.
      */
     protected function validateThemeZip(ZipArchive $zip): void
     {
@@ -119,15 +180,44 @@ class ThemeManager
             'base64_decode(',
         ];
 
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $filename = $zip->getNameIndex($i);
-            $content = $zip->getFromIndex($i);
+        $totalUncompressed = 0;
 
-            // Only check PHP server-side execution files (.php, .phtml, .blade.php)
-            if (! preg_match('/\.p(hp|html)$/i', $filename)) {
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $stat = $zip->statIndex($i);
+            if ($stat === false) {
+                throw new Exception('Corrupted zip entry detected in theme archive.');
+            }
+
+            $filename = (string) ($stat['name'] ?? $zip->getNameIndex($i));
+            $normalized = str_replace('\\', '/', $filename);
+
+            if (
+                str_contains($normalized, "\0") ||
+                str_starts_with($normalized, '/') ||
+                preg_match('#^[a-zA-Z]:/#', $normalized) ||
+                str_contains($normalized, '../') ||
+                str_ends_with($normalized, '/..') ||
+                $normalized === '..'
+            ) {
+                throw new Exception("Unsafe path traversal entry detected in theme archive: {$filename}");
+            }
+
+            $entrySize = (int) ($stat['size'] ?? 0);
+            if ($entrySize < 0) {
+                throw new Exception('Invalid uncompressed entry size in theme archive.');
+            }
+
+            $totalUncompressed += $entrySize;
+            if ($totalUncompressed > self::MAX_UNCOMPRESSED_ZIP_BYTES) {
+                throw new Exception('Uncompressed theme archive exceeds maximum size of 100MB.');
+            }
+
+            // Only check PHP server-side execution files (.php, .phtml, .phar, .blade.php)
+            if (! preg_match('/\.p(hp\d*|html|har)$/i', $filename)) {
                 continue;
             }
 
+            $content = (string) $zip->getFromIndex($i);
             foreach ($dangerousPatterns as $pattern) {
                 if (stripos($content, $pattern) !== false) {
                     throw new Exception("Potentially dangerous code detected in {$filename}. Theme rejected for security reasons.");
@@ -216,44 +306,109 @@ class ThemeManager
 
     public function publishAssets(Theme $theme): void
     {
-        $sourcePath = $this->themePath.'/'.$theme->slug.'/assets';
-        $destPath = public_path('themes/'.$theme->slug.'/assets');
+        $slug = (string) $theme->slug;
+        if (preg_match('/^[a-z0-9\-]+$/', $slug) !== 1) {
+            throw new Exception("Invalid theme slug '{$slug}'.");
+        }
 
-        if (File::exists($sourcePath)) {
-            // Create destination directory if it doesn't exist
-            if (! File::exists(dirname($destPath))) {
-                File::makeDirectory(dirname($destPath), 0755, true);
-            }
+        $themeDirReal = realpath($this->themePath.'/'.$slug);
+        $themesRootReal = realpath($this->themePath);
+        if (
+            $themeDirReal === false ||
+            $themesRootReal === false ||
+            ! str_starts_with($themeDirReal.DIRECTORY_SEPARATOR, $themesRootReal.DIRECTORY_SEPARATOR)
+        ) {
+            return;
+        }
 
-            // Copy directory
-            // We use copyDirectory instead of symlink for better portability across environments
-            if (File::copyDirectory($sourcePath, $destPath)) {
-                // Delete source directory after successful copy as requested
-                File::deleteDirectory($sourcePath);
+        $sourcePath = $themeDirReal.DIRECTORY_SEPARATOR.'assets';
+        $destPath = public_path('themes/'.$slug.'/assets');
+
+        if (File::isDirectory($sourcePath) && ! is_link($sourcePath)) {
+            $sourceReal = realpath($sourcePath);
+            if ($sourceReal !== false && str_starts_with($sourceReal, $themeDirReal.DIRECTORY_SEPARATOR)) {
+                if (! File::exists($destPath)) {
+                    File::makeDirectory($destPath, 0755, true);
+                }
+
+                // Copy ONLY safe static asset extensions — never copy .php, .phtml, .phar, .htaccess, .user.ini into public/
+                foreach (File::allFiles($sourceReal) as $file) {
+                    if (is_link($file->getPathname())) {
+                        continue;
+                    }
+
+                    $realFile = $file->getRealPath();
+                    if ($realFile === false || ! str_starts_with($realFile, $sourceReal.DIRECTORY_SEPARATOR)) {
+                        continue;
+                    }
+
+                    $basename = $file->getFilename();
+                    if (str_starts_with($basename, '.')) {
+                        continue;
+                    }
+
+                    if (preg_match('/\.(php\d*|phtml|phar|shtml|cgi|pl|py|sh|asp|aspx|jsp|htaccess|user\.ini)(\.|$)/i', $basename)) {
+                        continue;
+                    }
+
+                    $ext = strtolower($file->getExtension());
+                    if ($ext === '' || ! in_array($ext, self::SAFE_PUBLIC_ASSET_EXTENSIONS, true)) {
+                        continue;
+                    }
+
+                    $relativePath = str_replace('\\', '/', $file->getRelativePathname());
+                    if (str_contains($relativePath, '..') || str_starts_with($relativePath, '/')) {
+                        continue;
+                    }
+
+                    $targetFile = $destPath.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+                    $targetDir = dirname($targetFile);
+                    if (! File::exists($targetDir)) {
+                        File::makeDirectory($targetDir, 0755, true);
+                    }
+
+                    File::copy($realFile, $targetFile);
+                }
+
+                File::deleteDirectory($sourceReal);
             }
         }
 
-        // Handle screenshot (Move to public for Admin Panel)
-        // Read theme.json to get the correct screenshot filename
-        $manifestPath = $this->themePath.'/'.$theme->slug.'/theme.json';
+        // Handle screenshot safely (prevent path traversal / .env exfiltration & deletion)
+        $manifestPath = $themeDirReal.DIRECTORY_SEPARATOR.'theme.json';
 
-        if (File::exists($manifestPath)) {
+        if (File::isFile($manifestPath) && ! is_link($manifestPath)) {
             $manifest = json_decode(file_get_contents($manifestPath), true);
-            $screenshotFile = $manifest['screenshot'] ?? null;
+            $screenshotFile = is_array($manifest) ? ($manifest['screenshot'] ?? null) : null;
 
-            if ($screenshotFile) {
-                $sourceScreenshot = $this->themePath.'/'.$theme->slug.'/'.$screenshotFile;
-                $destScreenshot = public_path('themes/'.$theme->slug.'/'.$screenshotFile);
+            if (is_string($screenshotFile) && $screenshotFile !== '') {
+                $screenshotExt = strtolower(pathinfo($screenshotFile, PATHINFO_EXTENSION));
 
-                if (File::exists($sourceScreenshot)) {
-                    // Create destination directory if it doesn't exist
-                    if (! File::exists(dirname($destScreenshot))) {
-                        File::makeDirectory(dirname($destScreenshot), 0755, true);
-                    }
+                if (
+                    basename($screenshotFile) === $screenshotFile &&
+                    ! str_contains($screenshotFile, '/') &&
+                    ! str_contains($screenshotFile, '\\') &&
+                    ! str_contains($screenshotFile, '..') &&
+                    in_array($screenshotExt, self::SAFE_SCREENSHOT_EXTENSIONS, true)
+                ) {
+                    $sourceScreenshot = $themeDirReal.DIRECTORY_SEPARATOR.$screenshotFile;
+                    $realSourceScreenshot = realpath($sourceScreenshot);
 
-                    // Copy and delete original as requested
-                    if (File::copy($sourceScreenshot, $destScreenshot)) {
-                        File::delete($sourceScreenshot);
+                    if (
+                        $realSourceScreenshot !== false &&
+                        is_file($realSourceScreenshot) &&
+                        ! is_link($sourceScreenshot) &&
+                        str_starts_with($realSourceScreenshot, $themeDirReal.DIRECTORY_SEPARATOR)
+                    ) {
+                        $destScreenshot = public_path('themes/'.$slug.'/'.$screenshotFile);
+
+                        if (! File::exists(dirname($destScreenshot))) {
+                            File::makeDirectory(dirname($destScreenshot), 0755, true);
+                        }
+
+                        if (File::copy($realSourceScreenshot, $destScreenshot)) {
+                            File::delete($realSourceScreenshot);
+                        }
                     }
                 }
             }
@@ -340,23 +495,46 @@ class ThemeManager
             throw new Exception('Cannot delete the active theme. Please activate a different theme first.');
         }
 
-        // Delete files
-        $path = $this->themePath.'/'.$theme->slug;
-        if (File::exists($path)) {
-            File::deleteDirectory($path);
+        $slug = (string) $theme->slug;
+        if (preg_match('/^[a-z0-9\-]+$/', $slug) !== 1) {
+            throw new Exception("Refusing to delete theme with invalid slug '{$slug}'.");
         }
 
-        // Delete public assets
-        $publicAssetsPath = public_path('themes/'.$theme->slug);
-        if (File::exists($publicAssetsPath)) {
-            File::deleteDirectory($publicAssetsPath);
+        // Delete files safely within themes root
+        $themesRootReal = realpath($this->themePath);
+        $path = $this->themePath.'/'.$slug;
+        if ($themesRootReal !== false && File::exists($path)) {
+            $realTarget = realpath($path);
+            if (
+                $realTarget !== false &&
+                $realTarget !== $themesRootReal &&
+                str_starts_with($realTarget.DIRECTORY_SEPARATOR, $themesRootReal.DIRECTORY_SEPARATOR)
+            ) {
+                File::deleteDirectory($realTarget);
+            }
+        }
+
+        // Delete public assets safely within public/themes
+        $publicThemesRoot = public_path('themes');
+        $publicAssetsPath = $publicThemesRoot.DIRECTORY_SEPARATOR.$slug;
+        if (File::exists($publicThemesRoot) && File::exists($publicAssetsPath)) {
+            $realPublicRoot = realpath($publicThemesRoot);
+            $realPublicTarget = realpath($publicAssetsPath);
+            if (
+                $realPublicRoot !== false &&
+                $realPublicTarget !== false &&
+                $realPublicTarget !== $realPublicRoot &&
+                str_starts_with($realPublicTarget.DIRECTORY_SEPARATOR, $realPublicRoot.DIRECTORY_SEPARATOR)
+            ) {
+                File::deleteDirectory($realPublicTarget);
+            }
         }
 
         // Delete DB record
         $theme->delete();
 
         // Clear theme cache
-        Cache::forget('theme.'.$theme->slug);
+        Cache::forget('theme.'.$slug);
     }
 
     /**

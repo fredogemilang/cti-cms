@@ -6,15 +6,19 @@ use App\Models\CustomTaxonomy;
 use App\Models\TaxonomyTerm;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class TermForm extends Component
 {
+    #[Locked]
     public CustomTaxonomy $taxonomy;
 
+    #[Locked]
     public ?int $termId = null;
 
+    #[Locked]
     public bool $isEdit = false;
 
     public bool $inline = false;
@@ -42,7 +46,11 @@ class TermForm extends Component
                     ->ignore($this->termId),
             ],
             'description' => 'nullable|string|max:500',
-            'parentId' => 'nullable|integer|exists:taxonomy_terms,id',
+            'parentId' => [
+                'nullable',
+                'integer',
+                Rule::exists('taxonomy_terms', 'id')->where('taxonomy_id', $this->taxonomy->id),
+            ],
             'order' => 'integer|min:0',
         ];
     }
@@ -78,6 +86,8 @@ class TermForm extends Component
 
     public function save()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['taxonomies.edit', 'taxonomies.create']), 403);
+
         $this->validate();
 
         $data = [
@@ -90,7 +100,7 @@ class TermForm extends Component
         ];
 
         if ($this->isEdit) {
-            $term = TaxonomyTerm::findOrFail($this->termId);
+            $term = TaxonomyTerm::where('taxonomy_id', $this->taxonomy->id)->findOrFail($this->termId);
             $term->update($data);
         } else {
             $term = TaxonomyTerm::create($data);
@@ -122,7 +132,9 @@ class TermForm extends Component
     #[On('edit-term')]
     public function editTerm(int $id)
     {
-        $term = TaxonomyTerm::findOrFail($id);
+        abort_unless(auth()->user()?->hasPermission('taxonomies.edit'), 403);
+
+        $term = TaxonomyTerm::where('taxonomy_id', $this->taxonomy->id)->findOrFail($id);
         $this->termId = $term->id;
         $this->name = $term->name;
         $this->slug = $term->slug;

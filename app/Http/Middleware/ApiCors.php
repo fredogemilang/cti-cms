@@ -24,7 +24,17 @@ class ApiCors
 
     protected function cors(Response $response, ?string $origin, array $allowed): Response
     {
-        if ($origin && ($allowed === ['*'] || in_array($origin, $allowed, true))) {
+        if ($allowed === ['*']) {
+            $response->headers->set('Access-Control-Allow-Origin', '*');
+            $response->headers->remove('Access-Control-Allow-Credentials');
+            $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+            $response->headers->set('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Requested-With');
+            $response->headers->set('Access-Control-Max-Age', '86400');
+
+            return $response;
+        }
+
+        if ($origin && $origin !== '*' && in_array($origin, $allowed, true)) {
             $response->headers->set('Access-Control-Allow-Origin', $origin);
             $response->headers->set('Vary', 'Origin');
             $response->headers->set('Access-Control-Allow-Credentials', 'true');
@@ -38,11 +48,16 @@ class ApiCors
 
     protected function allowedOrigins(): array
     {
-        $raw = (string) setting('api_cors_origins', '');
+        $raw = trim((string) setting('api_cors_origins', ''));
         if ($raw === '' || $raw === '*') {
             return ['*'];
         }
 
-        return array_filter(array_map('trim', explode(',', $raw)));
+        $origins = array_values(array_filter(array_map('trim', explode(',', $raw))));
+        if (empty($origins) || in_array('*', $origins, true)) {
+            return ['*'];
+        }
+
+        return $origins;
     }
 }

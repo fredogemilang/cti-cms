@@ -21,7 +21,10 @@ class EditorialWorkflowService
             return false;
         }
 
-        if (method_exists($user, 'hasRole') && $user->hasRole('super-admin')) {
+        if (
+            (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin())
+            || (method_exists($user, 'hasRole') && ($user->hasRole('admin') || $user->hasRole('super-admin')))
+        ) {
             return true;
         }
 

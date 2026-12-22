@@ -6,6 +6,7 @@ use App\Models\IndexingLog;
 use App\Models\Setting;
 use App\Services\GoogleIndexingService;
 use App\Services\IndexNowService;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -36,6 +37,9 @@ class SeoIndexNow extends Component
     public string $clientEmailInput = '';
 
     public string $privateKeyInput = '';
+
+    #[Locked]
+    public bool $hasPrivateKey = false;
 
     // Batch Submit
     public string $manualUrlsInput = '';
@@ -70,8 +74,14 @@ class SeoIndexNow extends Component
         $this->credentialMode = (string) setting('seo_google_indexing_credential_mode', 'json');
 
         $creds = $googleService->resolveCredentials();
-        $this->clientEmailInput = $creds['client_email'];
-        $this->privateKeyInput = $creds['private_key'];
+        $this->clientEmailInput = (string) ($creds['client_email'] ?? '');
+        $this->hasPrivateKey = ! empty($creds['private_key']);
+        $this->privateKeyInput = '';
+    }
+
+    protected function authorizeSeoEdit(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('seo.edit'), 403);
     }
 
     public function setTab(string $tab): void
@@ -82,6 +92,8 @@ class SeoIndexNow extends Component
 
     public function regenerateIndexNowKey(IndexNowService $service): void
     {
+        $this->authorizeSeoEdit();
+
         $this->indexNowKey = $service->generateKey();
 
         $this->dispatch('notify', [
@@ -92,6 +104,8 @@ class SeoIndexNow extends Component
 
     public function saveIndexNowSettings(): void
     {
+        $this->authorizeSeoEdit();
+
         Setting::set('seo_indexnow_enabled', $this->indexNowEnabled, 'seo', 'boolean');
         Setting::set('seo_indexnow_auto_ping', $this->indexNowAutoPing, 'seo', 'boolean');
         Setting::set('seo_indexnow_key', $this->indexNowKey, 'seo', 'text');
@@ -104,6 +118,8 @@ class SeoIndexNow extends Component
 
     public function saveGoogleSettings(GoogleIndexingService $service): void
     {
+        $this->authorizeSeoEdit();
+
         Setting::set('seo_google_indexing_enabled', $this->googleEnabled, 'seo', 'boolean');
         Setting::set('seo_google_indexing_auto_ping', $this->googleAutoPing, 'seo', 'boolean');
 
@@ -115,15 +131,28 @@ class SeoIndexNow extends Component
                 if ($savedCreds) {
                     $this->jsonInput = '';
                     $creds = $service->resolveCredentials();
-                    $this->clientEmailInput = $creds['client_email'];
-                    $this->privateKeyInput = $creds['private_key'];
+                    $this->clientEmailInput = (string) ($creds['client_email'] ?? '');
+                    $this->hasPrivateKey = ! empty($creds['private_key']);
+                    $this->privateKeyInput = '';
                 }
             } else {
                 $savedCreds = true; // No new JSON pasted, keep existing
             }
         } else {
-            if (! empty(trim($this->clientEmailInput)) && ! empty(trim($this->privateKeyInput))) {
-                $savedCreds = $service->saveFieldCredentials($this->clientEmailInput, $this->privateKeyInput);
+            $trimmedEmail = trim($this->clientEmailInput);
+            $trimmedKey = trim($this->privateKeyInput);
+
+            if ($trimmedEmail !== '' && $trimmedKey !== '') {
+                $savedCreds = $service->saveFieldCredentials($trimmedEmail, $trimmedKey);
+                if ($savedCreds) {
+                    $this->hasPrivateKey = true;
+                    $this->privateKeyInput = '';
+                }
+            } elseif ($trimmedEmail !== '' && $trimmedKey === '' && $this->hasPrivateKey) {
+                $existingKey = (string) ($service->resolveCredentials()['private_key'] ?? '');
+                $savedCreds = $existingKey !== ''
+                    ? $service->saveFieldCredentials($trimmedEmail, $existingKey)
+                    : true;
             } else {
                 $savedCreds = true;
             }
@@ -146,6 +175,8 @@ class SeoIndexNow extends Component
 
     public function submitManualBatch(IndexNowService $indexNow, GoogleIndexingService $google): void
     {
+        $this->authorizeSeoEdit();
+
         $split = preg_split('/\r\n|\r|\n/', $this->manualUrlsInput);
         $urls = array_values(array_filter(array_unique(array_map('trim', is_array($split) ? $split : []))));
 

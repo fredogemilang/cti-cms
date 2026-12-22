@@ -31,6 +31,8 @@ class ThemeManager extends Component
 
     public function mount()
     {
+        abort_unless(auth()->user()?->hasPermission('themes.view'), 403);
+
         $this->loadThemes();
     }
 
@@ -45,6 +47,8 @@ class ThemeManager extends Component
 
     public function activateTheme($themeId)
     {
+        abort_unless(auth()->user()?->hasPermission('themes.manage'), 403);
+
         try {
             $theme = Theme::findOrFail($themeId);
             $themeManager = app(ThemeManagerService::class);
@@ -63,6 +67,9 @@ class ThemeManager extends Component
 
     public function confirmDelete($themeId)
     {
+        $user = auth()->user();
+        abort_unless($user && $user->isSuperAdmin() && $user->hasPermission('themes.manage'), 403);
+
         $theme = Theme::find($themeId);
 
         if ($theme && $theme->is_active) {
@@ -77,6 +84,9 @@ class ThemeManager extends Component
 
     public function deleteTheme()
     {
+        $user = auth()->user();
+        abort_unless($user && $user->isSuperAdmin() && $user->hasPermission('themes.manage'), 403);
+
         try {
             if (! $this->themeToDelete) {
                 throw new \Exception('No theme selected for deletion.');
@@ -110,8 +120,11 @@ class ThemeManager extends Component
 
     public function uploadTheme()
     {
+        $user = auth()->user();
+        abort_unless($user && $user->isSuperAdmin() && $user->hasPermission('themes.manage'), 403);
+
         $this->validate([
-            'themeZip' => 'required|file|mimes:zip|max:102400', // 100MB
+            'themeZip' => 'required|file|mimes:zip|extensions:zip|max:102400', // 100MB
         ]);
 
         try {

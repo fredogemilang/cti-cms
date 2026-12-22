@@ -20,20 +20,15 @@ class SecurityHeaders
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
-
-        // Don't decorate downloads / streamed responses
-        if ($response instanceof BinaryFileResponse
-            || $response instanceof StreamedResponse) {
-            return $response;
-        }
-
         $headers = $response->headers;
 
-        // Always-on defensive headers
+        // Always-on defensive headers (including binary / streamed downloads)
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'SAMEORIGIN');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('X-XSS-Protection', '0'); // CSP is the modern replacement
+        $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $headers->set('X-Permitted-Cross-Domain-Policies', 'none');
 
         // Feature/permissions policy — disable surfaces we don't use
         $headers->set('Permissions-Policy', implode(', ', [
@@ -52,10 +47,31 @@ class SecurityHeaders
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        $trimmedPath = trim($request->path(), '/');
+        $isAdminPath = false;
+        foreach (array_unique(array_filter([
+            trim((string) config('admin.path', 'admin'), '/'),
+            trim((string) config('cms.path', 'ctrlpanel'), '/'),
+        ])) as $adminPath) {
+            if ($trimmedPath === $adminPath || str_starts_with($trimmedPath, $adminPath.'/')) {
+                $isAdminPath = true;
+                break;
+            }
+        }
+
+        if ($isAdminPath) {
+            $headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        // Skip HTML Cache-Control and CSP on file downloads / streamed responses
+        if ($response instanceof BinaryFileResponse
+            || $response instanceof StreamedResponse) {
+            return $response;
+        }
+
         // HTML caching: public pages allow bfcache + revalidation (`no-cache`);
         // admin responses must never be stored (`no-store`).
-        $adminPath = trim((string) config('admin.path', 'admin'), '/');
-        if ($adminPath !== '' && str_starts_with(ltrim($request->path(), '/'), $adminPath)) {
+        if ($isAdminPath) {
             $headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
             $headers->set('Pragma', 'no-cache');
         } else {

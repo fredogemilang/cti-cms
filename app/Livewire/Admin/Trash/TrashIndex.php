@@ -68,12 +68,25 @@ class TrashIndex extends Component
 
     protected function modelClass(): string
     {
-        return $this->resources[$this->resource]['model'] ?? Page::class;
+        if (! isset($this->resources[$this->resource])) {
+            $this->resource = 'pages';
+        }
+
+        return $this->resources[$this->resource]['model'];
     }
 
     protected function authorizeAccess(): void
     {
-        abort_unless(auth()->user()?->hasPermission('content.trash.manage') || auth()->user()?->hasRole('super-admin'), 403);
+        $user = auth()->user();
+        abort_unless(
+            $user && (
+                $user->isSuperAdmin()
+                || $user->hasRole('admin')
+                || $user->hasRole('super-admin')
+                || $user->hasPermission('content.trash.manage')
+            ),
+            403
+        );
     }
 
     public function render()

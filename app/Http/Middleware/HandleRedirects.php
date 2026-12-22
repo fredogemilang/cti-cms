@@ -16,10 +16,19 @@ class HandleRedirects
             return $next($request);
         }
 
-        // Skip admin path entirely so admin UX isn't accidentally redirected
-        $adminPath = trim(config('cms.path', 'admin'), '/');
-        if ($adminPath !== '' && str_starts_with(ltrim($request->path(), '/'), $adminPath)) {
-            return $next($request);
+        // Skip admin, API, and Livewire internal endpoints so admin UX isn't redirected
+        $trimmedPath = trim($request->path(), '/');
+        $protectedPrefixes = array_values(array_unique(array_filter([
+            trim((string) config('admin.path', 'admin'), '/'),
+            trim((string) config('cms.path', 'ctrlpanel'), '/'),
+            'api',
+            'livewire',
+        ])));
+
+        foreach ($protectedPrefixes as $prefix) {
+            if ($trimmedPath === $prefix || str_starts_with($trimmedPath, $prefix.'/')) {
+                return $next($request);
+            }
         }
 
         $path = '/'.ltrim($request->path(), '/');
@@ -30,6 +39,9 @@ class HandleRedirects
         }
 
         $target = $rule->resolveTarget($path);
+        if ($target === '' || preg_match('/^\s*(?:javascript|data|vbscript):/i', $target)) {
+            return $next($request);
+        }
 
         // Preserve query string unless target already has one
         if ($request->getQueryString() && ! str_contains($target, '?')) {

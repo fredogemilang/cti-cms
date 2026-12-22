@@ -28,6 +28,11 @@ class PluginManager
     }
 
     /**
+     * Maximum cumulative uncompressed archive size (100 MB).
+     */
+    protected const MAX_UNCOMPRESSED_ZIP_BYTES = 104857600;
+
+    /**
      * Scan /plugins directory for any un-registered plugins containing a plugin.json manifest.
      *
      * @return array<int, Plugin>
@@ -52,7 +57,11 @@ class PluginManager
                 continue;
             }
 
-            $slug = $manifest['slug'];
+            $slug = (string) $manifest['slug'];
+            if (preg_match('/^[a-z0-9\-]+$/', $slug) !== 1) {
+                continue;
+            }
+
             $plugin = Plugin::where('slug', $slug)->first();
 
             if (! $plugin) {
@@ -83,15 +92,31 @@ class PluginManager
             throw new Exception('The PHP Zip extension is not enabled. Please enable it in your php.ini configuration.');
         }
 
+        if (filesize($zipPath) > self::MAX_UNCOMPRESSED_ZIP_BYTES) {
+            throw new Exception('Plugin zip file exceeds maximum allowed size of 100MB.');
+        }
+
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true) {
             throw new Exception('Failed to open zip file.');
         }
 
+        try {
+            $this->validateZipEntries($zip);
+        } catch (\Throwable $e) {
+            $zip->close();
+            throw $e;
+        }
+
         // Extract to temporary location to read manifest
-        $tempPath = storage_path('app/temp/plugins/'.uniqid());
-        $zip->extractTo($tempPath);
+        $tempPath = storage_path('app/temp/plugins/'.uniqid('', true));
+        $extracted = $zip->extractTo($tempPath);
         $zip->close();
+
+        if (! $extracted) {
+            File::deleteDirectory($tempPath);
+            throw new Exception('Failed to extract plugin zip archive.');
+        }
 
         // Find plugin.json
         $files = File::allFiles($tempPath);
@@ -109,13 +134,28 @@ class PluginManager
         }
 
         $manifest = json_decode(file_get_contents($manifestFile->getPathname()), true);
-        if (! $manifest || ! isset($manifest['name'], $manifest['slug'], $manifest['provider'])) {
+        if (! is_array($manifest) || ! isset($manifest['name'], $manifest['slug'], $manifest['provider'])) {
             File::deleteDirectory($tempPath);
             throw new Exception('Invalid plugin.json manifest.');
         }
 
-        $slug = $manifest['slug'];
-        $targetPath = $this->pluginPath.'/'.$slug;
+        $slug = (string) $manifest['slug'];
+        if (preg_match('/^[a-z0-9\-]+$/', $slug) !== 1) {
+            File::deleteDirectory($tempPath);
+            throw new Exception('Plugin slug must contain only lowercase letters, numbers, and hyphens.');
+        }
+
+        $realPluginRoot = realpath($this->pluginPath);
+        if ($realPluginRoot === false) {
+            File::deleteDirectory($tempPath);
+            throw new Exception('Plugins root directory could not be resolved.');
+        }
+
+        $targetPath = $realPluginRoot.DIRECTORY_SEPARATOR.$slug;
+        if (dirname($targetPath) !== $realPluginRoot || basename($targetPath) !== $slug) {
+            File::deleteDirectory($tempPath);
+            throw new Exception('Invalid plugin target directory.');
+        }
 
         if (File::exists($targetPath)) {
             File::deleteDirectory($tempPath);
@@ -123,13 +163,20 @@ class PluginManager
         }
 
         // Move from temp to target
-        // We need to move the directory containing plugin.json to targetPath
-        // If plugin.json is in root of zip, move tempPath to targetPath
-        // If it's in a subdirectory, move that subdirectory.
-
         $sourceDir = $manifestFile->getPath();
         File::moveDirectory($sourceDir, $targetPath);
         File::deleteDirectory($tempPath);
+
+        $realTargetPath = realpath($targetPath);
+        if (
+            $realTargetPath === false ||
+            ! str_starts_with($realTargetPath.DIRECTORY_SEPARATOR, $realPluginRoot.DIRECTORY_SEPARATOR)
+        ) {
+            if ($realTargetPath !== false && File::exists($realTargetPath)) {
+                File::deleteDirectory($realTargetPath);
+            }
+            throw new Exception('Installed plugin directory escaped plugins root.');
+        }
 
         // Create DB record
         return Plugin::create([
@@ -141,6 +188,45 @@ class PluginManager
             'provider' => $manifest['provider'],
             'installed_at' => now(),
         ]);
+    }
+
+    /**
+     * Validate ZIP archive entries against Zip Slip path traversal and ZIP bomb decompression limits.
+     */
+    protected function validateZipEntries(ZipArchive $zip): void
+    {
+        $totalUncompressed = 0;
+
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $stat = $zip->statIndex($i);
+            if ($stat === false) {
+                throw new Exception('Corrupted zip entry detected.');
+            }
+
+            $entryName = (string) ($stat['name'] ?? $zip->getNameIndex($i));
+            $normalized = str_replace('\\', '/', $entryName);
+
+            if (
+                str_contains($normalized, "\0") ||
+                str_starts_with($normalized, '/') ||
+                preg_match('#^[a-zA-Z]:/#', $normalized) ||
+                str_contains($normalized, '../') ||
+                str_ends_with($normalized, '/..') ||
+                $normalized === '..'
+            ) {
+                throw new Exception("Unsafe path traversal entry detected in plugin archive: {$entryName}");
+            }
+
+            $entrySize = (int) ($stat['size'] ?? 0);
+            if ($entrySize < 0) {
+                throw new Exception('Invalid uncompressed entry size in plugin archive.');
+            }
+
+            $totalUncompressed += $entrySize;
+            if ($totalUncompressed > self::MAX_UNCOMPRESSED_ZIP_BYTES) {
+                throw new Exception('Uncompressed plugin archive exceeds the 100MB safety limit.');
+            }
+        }
     }
 
     /**
@@ -360,6 +446,16 @@ class PluginManager
      */
     public function uninstall(Plugin $plugin, bool $deleteData = false): void
     {
+        $slug = (string) $plugin->slug;
+        if (preg_match('/^[a-z0-9\-]+$/', $slug) !== 1) {
+            throw new Exception("Refusing to uninstall plugin with invalid slug '{$slug}'.");
+        }
+
+        $realPluginRoot = realpath($this->pluginPath);
+        if ($realPluginRoot === false) {
+            throw new Exception('Plugins root directory could not be resolved.');
+        }
+
         // Deactivate first if active
         if ($plugin->is_active) {
             $this->deactivate($plugin);
@@ -367,29 +463,36 @@ class PluginManager
 
         // Rollback migrations if data is being deleted
         if ($deleteData) {
-            $migrationPath = $this->pluginPath.'/'.$plugin->slug.'/database/migrations';
+            $migrationPath = $realPluginRoot.DIRECTORY_SEPARATOR.$slug.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
             if (File::exists($migrationPath)) {
                 try {
                     Artisan::call('migrate:rollback', [
-                        '--path' => "plugins/{$plugin->slug}/database/migrations",
+                        '--path' => "plugins/{$slug}/database/migrations",
                         '--force' => true,
                     ]);
                 } catch (Exception $e) {
                     // Log error but continue uninstall
-                    Log::error("Failed to rollback migrations for plugin {$plugin->slug}: ".$e->getMessage());
+                    Log::error("Failed to rollback migrations for plugin {$slug}: ".$e->getMessage());
                 }
             }
 
             // Delete all plugin permissions
-            $this->permissionRegistry->deleteByPlugin($plugin->slug, true);
+            $this->permissionRegistry->deleteByPlugin($slug, true);
         }
         // If not deleting data, permissions remain hidden (is_active = false)
 
-        // Delete files
-        // We delete files AFTER rollback because migration files are needed for rollback
-        $path = $this->pluginPath.'/'.$plugin->slug;
+        // Delete files safely inside plugins root AFTER rollback
+        $path = $realPluginRoot.DIRECTORY_SEPARATOR.$slug;
         if (File::exists($path)) {
-            File::deleteDirectory($path);
+            $realTarget = realpath($path);
+            if (
+                $realTarget === false ||
+                $realTarget === $realPluginRoot ||
+                ! str_starts_with($realTarget.DIRECTORY_SEPARATOR, $realPluginRoot.DIRECTORY_SEPARATOR)
+            ) {
+                throw new Exception('Refusing to delete directory outside plugins root.');
+            }
+            File::deleteDirectory($realTarget);
         }
 
         // Delete DB record

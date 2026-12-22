@@ -42,6 +42,10 @@ class TaxonomyTable extends Component
 
     public function sortBy(string $field)
     {
+        if (! in_array($field, ['name', 'singular_label', 'plural_label', 'slug', 'is_active', 'created_at'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -52,6 +56,8 @@ class TaxonomyTable extends Component
 
     public function toggleStatus(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('taxonomies.edit'), 403);
+
         $taxonomy = CustomTaxonomy::findOrFail($id);
         $taxonomy->update(['is_active' => ! $taxonomy->is_active]);
 
@@ -63,6 +69,8 @@ class TaxonomyTable extends Component
 
     public function delete(int $id)
     {
+        abort_unless(auth()->user()?->hasPermission('taxonomies.delete'), 403);
+
         $taxonomy = CustomTaxonomy::findOrFail($id);
         $name = $taxonomy->plural_label;
 
@@ -97,6 +105,11 @@ class TaxonomyTable extends Component
 
     public function render()
     {
+        $sortField = in_array($this->sortField, ['name', 'singular_label', 'plural_label', 'slug', 'is_active', 'created_at'], true)
+            ? $this->sortField
+            : 'created_at';
+        $sortDirection = strtolower($this->sortDirection) === 'asc' ? 'asc' : 'desc';
+
         $taxonomies = CustomTaxonomy::query()
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
@@ -109,7 +122,7 @@ class TaxonomyTable extends Component
             ->when($this->status !== '', function ($query) {
                 $query->where('is_active', $this->status === 'active');
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->orderBy($sortField, $sortDirection)
             ->paginate($this->perPage);
 
         return view('livewire.admin.taxonomies.taxonomy-table', [

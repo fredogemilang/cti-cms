@@ -51,13 +51,18 @@
         }
     }
 
-    // Helper closure to format file URLs safely
+    // Helper closure to format file URLs safely (rejecting javascript:, data:, vbscript:, //)
     $resolveFileUrl = function ($path) {
         if (empty($path) || !is_string($path)) return '';
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) return $path;
-        if (str_starts_with($path, '/storage/') || str_starts_with($path, 'storage/')) return asset(ltrim($path, '/'));
-        if (str_starts_with($path, '/uploads/') || str_starts_with($path, 'uploads/')) return asset('storage/' . ltrim($path, '/'));
-        return asset($path);
+        $trimmed = trim($path);
+        if (preg_match('/^(javascript|data|vbscript):/i', preg_replace('/[\x00-\x20]+/', '', $trimmed))) return '';
+        if (str_starts_with($trimmed, '//')) return '';
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) return $trimmed;
+        if (str_starts_with($trimmed, '/storage/') || str_starts_with($trimmed, 'storage/')) return asset(ltrim($trimmed, '/'));
+        if (str_starts_with($trimmed, '/uploads/') || str_starts_with($trimmed, 'uploads/') || str_starts_with($trimmed, '/media/') || str_starts_with($trimmed, 'media/')) {
+            return asset('storage/' . ltrim($trimmed, '/'));
+        }
+        return asset(ltrim($trimmed, '/'));
     };
 
     // Calculate submission statistics
@@ -332,6 +337,20 @@ function formStudioController() {
         showFieldModal: false,
         settingsSubTab: 'general',
 
+        // URL scheme guard for dynamic href bindings (prevents javascript: and data: XSS)
+        safeHref(url) {
+            if (url === null || url === undefined) return '#';
+            const trimmed = String(url).trim();
+            if (
+                trimmed.startsWith('https://') ||
+                trimmed.startsWith('http://') ||
+                (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\'))
+            ) {
+                return trimmed;
+            }
+            return '#';
+        },
+
         // Notification helpers
         insertAdminPlaceholder(ph) {
             if (window.adminEmailEditor) {
@@ -354,7 +373,14 @@ function formStudioController() {
             }
         },
         insertDownloadBtn(url, text) {
-            const btnHtml = `<p style='margin-top: 15px; margin-bottom: 15px;'><a href='${url}' style='display: inline-block; background-color: #111827; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 9999px; font-weight: bold; text-transform: uppercase; font-size: 13px; letter-spacing: 1px;'>${text}</a></p>`;
+            const safeUrl = this.safeHref(url).replace(/'/g, '&#039;').replace(/"/g, '&quot;');
+            const safeText = String(text || 'Download')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+            const btnHtml = `<p style='margin-top: 15px; margin-bottom: 15px;'><a href='${safeUrl}' style='display: inline-block; background-color: #111827; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 9999px; font-weight: bold; text-transform: uppercase; font-size: 13px; letter-spacing: 1px;'>${safeText}</a></p>`;
             if (window.userEmailEditor) {
                 const range = window.userEmailEditor.getSelection();
                 const index = range ? range.index : 0;
@@ -1655,7 +1681,7 @@ document.addEventListener('alpine:init', () => {
 
                                         <div class="flex items-center gap-2 shrink-0">
                                             <a 
-                                                :href="file.url" 
+                                                :href="safeHref(file.url)" 
                                                 target="_blank" 
                                                 rel="noopener noreferrer"
                                                 class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all inline-flex items-center gap-1 shadow-sm"
@@ -1686,7 +1712,7 @@ document.addEventListener('alpine:init', () => {
                                     {{-- File link --}}
                                     <template x-if="field.is_file">
                                         <div class="pt-1">
-                                            <a :href="field.file_url" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
+                                            <a :href="safeHref(field.file_url)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
                                                 <span class="material-symbols-outlined text-sm">download</span>
                                                 <span x-text="field.file_name || 'Download Attachment'"></span>
                                             </a>
@@ -1696,7 +1722,7 @@ document.addEventListener('alpine:init', () => {
                                     {{-- Email link --}}
                                     <template x-if="!field.is_file && field.type === 'email'">
                                         <div class="pt-1">
-                                            <a :href="'mailto:' + field.value" class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                                            <a :href="'mailto:' + encodeURIComponent(String(field.value || '').trim())" class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
                                                 <span class="material-symbols-outlined text-[13px]">mail</span>
                                                 <span x-text="field.value"></span>
                                             </a>
@@ -1706,7 +1732,7 @@ document.addEventListener('alpine:init', () => {
                                     {{-- Phone link --}}
                                     <template x-if="!field.is_file && field.type === 'tel'">
                                         <div class="pt-1">
-                                            <a :href="'tel:' + field.value" class="inline-flex items-center gap-1 text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline">
+                                            <a :href="'tel:' + encodeURIComponent(String(field.value || '').trim())" class="inline-flex items-center gap-1 text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline">
                                                 <span class="material-symbols-outlined text-[13px]">call</span>
                                                 <span x-text="field.value"></span>
                                             </a>
@@ -1716,7 +1742,7 @@ document.addEventListener('alpine:init', () => {
                                     {{-- URL link --}}
                                     <template x-if="!field.is_file && field.type === 'url'">
                                         <div class="pt-1">
-                                            <a :href="field.value" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline break-all">
+                                            <a :href="safeHref(field.value)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline break-all">
                                                 <span class="material-symbols-outlined text-[13px]">link</span>
                                                 <span x-text="field.value"></span>
                                             </a>
@@ -1767,7 +1793,7 @@ document.addEventListener('alpine:init', () => {
                             <template x-if="activeEntry?.attribution?.submission_page">
                                 <div>
                                     <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-0.5">Submission Page</span>
-                                    <a :href="activeEntry?.attribution?.submission_page" target="_blank" class="font-mono text-[11px] text-blue-600 dark:text-blue-400 hover:underline break-all" x-text="activeEntry?.attribution?.submission_page"></a>
+                                    <a :href="safeHref(activeEntry?.attribution?.submission_page)" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] text-blue-600 dark:text-blue-400 hover:underline break-all" x-text="activeEntry?.attribution?.submission_page"></a>
                                 </div>
                             </template>
 

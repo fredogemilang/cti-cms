@@ -45,6 +45,37 @@ class SitemapBuilder
         }
     }
 
+    protected function appUrl(string $path = ''): string
+    {
+        $base = rtrim((string) config('app.url'), '/');
+        if ($base === '') {
+            return url($path);
+        }
+
+        $trimmed = ltrim($path, '/');
+
+        return $trimmed === '' ? $base : "{$base}/{$trimmed}";
+    }
+
+    protected function canonicalizeHost(string $targetUrl): string
+    {
+        $base = rtrim((string) config('app.url'), '/');
+        if ($base === '' || $targetUrl === '') {
+            return $targetUrl;
+        }
+
+        $parts = parse_url($targetUrl);
+        if (! is_array($parts) || empty($parts['host'])) {
+            return $this->appUrl($targetUrl);
+        }
+
+        $path = $parts['path'] ?? '';
+        $query = isset($parts['query']) ? '?'.$parts['query'] : '';
+        $fragment = isset($parts['fragment']) ? '#'.$parts['fragment'] : '';
+
+        return $base.$path.$query.$fragment;
+    }
+
     public function getIndexSitemaps(): array
     {
         $sitemaps = [];
@@ -55,7 +86,7 @@ class SitemapBuilder
             if (! empty($pageUrls)) {
                 $lastPageMod = Page::where('status', 'published')->max('updated_at');
                 $sitemaps[] = [
-                    'loc' => url('/page-sitemap.xml'),
+                    'loc' => $this->appUrl('/page-sitemap.xml'),
                     'lastmod' => $lastPageMod ? Carbon::parse($lastPageMod)->toAtomString() : now()->toAtomString(),
                     'type' => 'Pages',
                 ];
@@ -69,7 +100,7 @@ class SitemapBuilder
                 $postModel = $this->getPostModelClass();
                 $lastPostMod = $postModel::where('status', 'published')->max('updated_at');
                 $sitemaps[] = [
-                    'loc' => url('/post-sitemap.xml'),
+                    'loc' => $this->appUrl('/post-sitemap.xml'),
                     'lastmod' => $lastPostMod ? Carbon::parse($lastPostMod)->toAtomString() : now()->toAtomString(),
                     'type' => 'Posts',
                 ];
@@ -91,7 +122,7 @@ class SitemapBuilder
             }
             $lastCptMod = CptEntry::where('post_type_id', $cpt->id)->where('status', 'published')->max('updated_at');
             $sitemaps[] = [
-                'loc' => url("/{$cpt->slug}-sitemap.xml"),
+                'loc' => $this->appUrl("/{$cpt->slug}-sitemap.xml"),
                 'lastmod' => $lastCptMod ? Carbon::parse($lastCptMod)->toAtomString() : now()->toAtomString(),
                 'type' => $cpt->name,
             ];
@@ -102,7 +133,7 @@ class SitemapBuilder
         if (! empty($taxUrls)) {
             $lastTaxMod = TaxonomyTerm::max('updated_at');
             $sitemaps[] = [
-                'loc' => url('/taxonomy-sitemap.xml'),
+                'loc' => $this->appUrl('/taxonomy-sitemap.xml'),
                 'lastmod' => $lastTaxMod ? Carbon::parse($lastTaxMod)->toAtomString() : now()->toAtomString(),
                 'type' => 'Taxonomies',
             ];
@@ -139,7 +170,7 @@ class SitemapBuilder
                 }
 
                 $urls[] = [
-                    'loc' => $page->getUrl($loc),
+                    'loc' => $this->canonicalizeHost($page->getUrl($loc)),
                     'lastmod' => $page->updated_at ? $page->updated_at->toAtomString() : null,
                     'changefreq' => 'weekly',
                     'priority' => ($page->slug === 'home' && $loc === $defaultLocale) ? 1.0 : 0.8,
@@ -175,8 +206,8 @@ class SitemapBuilder
                 : (string) Setting::get('permalink_post_base', Setting::get('archive_slug', 'blog'));
 
             $archiveUrl = ($loc !== $defaultLocale && setting('locale_url_structure', 'prefix') === 'prefix')
-                ? trailing_slash_url(url('/'.$loc.'/'.$archiveSlug))
-                : trailing_slash_url(url('/'.$archiveSlug));
+                ? trailing_slash_url($this->appUrl('/'.$loc.'/'.$archiveSlug))
+                : trailing_slash_url($this->appUrl('/'.$archiveSlug));
 
             $urls[] = [
                 'loc' => $archiveUrl,
@@ -206,7 +237,7 @@ class SitemapBuilder
                     continue;
                 }
 
-                $postUrl = $post->getUrl($loc);
+                $postUrl = $this->canonicalizeHost($post->getUrl($loc));
                 if (isset($seenPostUrls[$postUrl])) {
                     continue;
                 }
@@ -255,7 +286,7 @@ class SitemapBuilder
         if ($cpt->has_archive) {
             foreach ($locales as $loc) {
                 $urls[] = [
-                    'loc' => $cpt->getArchiveUrl($loc),
+                    'loc' => $this->canonicalizeHost($cpt->getArchiveUrl($loc)),
                     'lastmod' => now()->toAtomString(),
                     'changefreq' => 'daily',
                     'priority' => 0.8,
@@ -285,7 +316,7 @@ class SitemapBuilder
                     }
 
                     $urls[] = [
-                        'loc' => $entry->getUrl($loc),
+                        'loc' => $this->canonicalizeHost($entry->getUrl($loc)),
                         'lastmod' => $entry->updated_at ? $entry->updated_at->toAtomString() : null,
                         'changefreq' => 'weekly',
                         'priority' => 0.6,
@@ -319,7 +350,7 @@ class SitemapBuilder
                     $prefix = ($loc !== $defaultLocale && setting('locale_url_structure', 'prefix') === 'prefix') ? '/'.$loc : '';
                     $tSlug = method_exists($term, 'getTranslation') ? ($term->getTranslation('slug', $loc, fallback: true) ?? $term->slug) : $term->slug;
                     $urls[] = [
-                        'loc' => trailing_slash_url(url($prefix.'/'.$term->taxonomy->slug.'/'.$tSlug)),
+                        'loc' => trailing_slash_url($this->appUrl($prefix.'/'.$term->taxonomy->slug.'/'.$tSlug)),
                         'lastmod' => $term->updated_at ? $term->updated_at->toAtomString() : null,
                         'changefreq' => 'monthly',
                         'priority' => 0.4,
@@ -353,7 +384,7 @@ class SitemapBuilder
                     }
 
                     $urls[] = [
-                        'loc' => trailing_slash_url(url($prefix.'/'.$archiveSlug.'/'.$categoryBase.'/'.$catSlug)),
+                        'loc' => trailing_slash_url($this->appUrl($prefix.'/'.$archiveSlug.'/'.$categoryBase.'/'.$catSlug)),
                         'lastmod' => $category->updated_at ? Carbon::parse($category->updated_at)->toAtomString() : null,
                         'changefreq' => 'weekly',
                         'priority' => 0.4,
@@ -387,7 +418,7 @@ class SitemapBuilder
                     }
 
                     $urls[] = [
-                        'loc' => trailing_slash_url(url($prefix.'/'.$archiveSlug.'/'.$tagBase.'/'.$tSlug)),
+                        'loc' => trailing_slash_url($this->appUrl($prefix.'/'.$archiveSlug.'/'.$tagBase.'/'.$tSlug)),
                         'lastmod' => $tag->updated_at ? Carbon::parse($tag->updated_at)->toAtomString() : null,
                         'changefreq' => 'weekly',
                         'priority' => 0.3,
@@ -539,10 +570,10 @@ class SitemapBuilder
         }
 
         if (str_starts_with($url, '/')) {
-            return url($url);
+            return $this->appUrl($url);
         }
 
-        return url('/'.$url);
+        return $this->appUrl('/'.$url);
     }
 
     /**

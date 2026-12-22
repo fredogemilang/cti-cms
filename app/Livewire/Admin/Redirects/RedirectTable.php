@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Redirects;
 
 use App\Models\Redirect;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -15,6 +16,7 @@ class RedirectTable extends Component
     public int $perPage = 15;
 
     /** id being edited (0 = adding new, null = not editing) */
+    #[Locked]
     public ?int $editingId = null;
 
     /** form payload used for both add & edit */
@@ -53,14 +55,21 @@ class RedirectTable extends Component
         $this->resetPage();
     }
 
+    protected function authorizeSeoEdit(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('seo.edit'), 403);
+    }
+
     public function add(): void
     {
+        $this->authorizeSeoEdit();
         $this->resetForm();
         $this->editingId = 0;
     }
 
     public function edit(int $id): void
     {
+        $this->authorizeSeoEdit();
         $row = Redirect::findOrFail($id);
         $this->form = [
             'from_path' => $row->from_path,
@@ -82,7 +91,15 @@ class RedirectTable extends Component
 
     public function save(): void
     {
+        $this->authorizeSeoEdit();
+
         $validated = $this->validate()['form'];
+
+        if (preg_match('/^\s*(?:javascript|data|vbscript):/i', (string) $validated['to_url'])) {
+            $this->addError('form.to_url', 'Unsafe target URL scheme is not allowed.');
+
+            return;
+        }
 
         // Normalize from_path: ensure leading slash for non-regex
         if (! $validated['is_regex'] && ! str_starts_with($validated['from_path'], '/')) {
@@ -127,6 +144,8 @@ class RedirectTable extends Component
 
     public function toggleActive(int $id): void
     {
+        $this->authorizeSeoEdit();
+
         $row = Redirect::find($id);
         if (! $row) {
             return;
@@ -141,6 +160,8 @@ class RedirectTable extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeSeoEdit();
+
         Redirect::find($id)?->delete();
         $this->dispatch('notify', ['type' => 'success', 'message' => 'Redirect deleted.']);
     }

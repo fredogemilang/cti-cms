@@ -66,6 +66,8 @@ class Settings extends Component
 
     public function save()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['posts.edit', 'settings.edit']), 403);
+
         $this->validate([
             'posts_per_page' => 'required|integer|min:1',
             'archive_slug' => 'required|string|max:255',
@@ -117,6 +119,8 @@ class Settings extends Component
 
     public function toggleCptPairing(string $slug)
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['posts.edit', 'settings.edit']), 403);
+
         if (in_array($slug, $this->paired_cpts)) {
             $this->paired_cpts = array_values(array_filter($this->paired_cpts, fn ($s) => $s !== $slug));
         } else {

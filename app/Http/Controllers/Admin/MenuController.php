@@ -25,6 +25,8 @@ class MenuController extends Controller
      */
     public function reorder(Request $request)
     {
+        abort_unless(auth()->user()?->hasPermission('menus.edit'), 403);
+
         if ($request->boolean('reset')) {
             Setting::set('admin_sidebar_custom_order', []);
 

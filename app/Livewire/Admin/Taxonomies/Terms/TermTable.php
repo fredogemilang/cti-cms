@@ -6,6 +6,7 @@ use App\Models\CustomTaxonomy;
 use App\Models\TaxonomyTerm;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -14,6 +15,7 @@ class TermTable extends Component
 {
     use WithPagination;
 
+    #[Locked]
     public CustomTaxonomy $taxonomy;
 
     public string $search = '';
@@ -50,6 +52,10 @@ class TermTable extends Component
 
     public function sortBy(string $field)
     {
+        if (! in_array($field, ['name', 'slug', 'order', 'created_at'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -58,13 +64,17 @@ class TermTable extends Component
         }
     }
 
+    #[Locked]
     public $targetDeleteId = null;
 
     public $showDeleteModal = false;
 
     public function confirmDelete(int $id)
     {
-        $this->targetDeleteId = $id;
+        abort_unless(auth()->user()?->hasAnyPermission(['taxonomies.delete', 'taxonomies.edit']), 403);
+
+        $term = TaxonomyTerm::where('taxonomy_id', $this->taxonomy->id)->findOrFail($id);
+        $this->targetDeleteId = $term->id;
         $this->showDeleteModal = true;
     }
 
@@ -76,11 +86,13 @@ class TermTable extends Component
 
     public function performDelete()
     {
+        abort_unless(auth()->user()?->hasAnyPermission(['taxonomies.delete', 'taxonomies.edit']), 403);
+
         if (! $this->targetDeleteId) {
             return;
         }
 
-        $term = TaxonomyTerm::findOrFail($this->targetDeleteId);
+        $term = TaxonomyTerm::where('taxonomy_id', $this->taxonomy->id)->findOrFail($this->targetDeleteId);
         $name = $term->name;
 
         $term->delete();
@@ -109,10 +121,15 @@ class TermTable extends Component
             });
         }
 
+        $sortField = in_array($this->sortField, ['name', 'slug', 'order', 'created_at'], true)
+            ? $this->sortField
+            : 'name';
+        $sortDirection = strtolower($this->sortDirection) === 'desc' ? 'desc' : 'asc';
+
         // If taxonomy is flat or searching, or sorting by a non-name field,
         // fallback to standard pagination (flat list)
-        if (! $this->taxonomy->is_hierarchical || $this->search || $this->sortField !== 'name') {
-            $terms = $query->orderBy($this->sortField, $this->sortDirection)
+        if (! $this->taxonomy->is_hierarchical || $this->search || $sortField !== 'name') {
+            $terms = $query->orderBy($sortField, $sortDirection)
                 ->paginate($this->perPage);
 
             // For searches on hierarchical taxonomies, we might want to flag they are not hierarchical view
@@ -122,7 +139,7 @@ class TermTable extends Component
         } else {
             // Get all terms to build hierarchy (Small to medium taxonomies)
             // For very large ones, this needs a different approach (like parent_id filtering)
-            $allTerms = $query->orderBy('name', $this->sortDirection)->get();
+            $allTerms = $query->orderBy('name', $sortDirection)->get();
             $hierarchicalTerms = $this->flattenTerms($allTerms);
 
             // Manual pagination for the hierarchical collection

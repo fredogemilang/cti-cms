@@ -10,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class SettingsAdminController extends Controller
 {
+    private const MASK = '********';
+
     /**
      * List all registered setting groups and their field schemas
      */
@@ -20,6 +22,7 @@ class SettingsAdminController extends Controller
 
         $result = [];
         foreach ($groups as $slug => $groupConfig) {
+            $fields = $this->sanitizeFieldSchemas($groupConfig['fields'] ?? []);
             $values = array_replace(
                 $registry->defaults($slug),
                 Setting::forGroup($slug)
@@ -30,8 +33,8 @@ class SettingsAdminController extends Controller
                 'label' => $groupConfig['label'],
                 'icon' => $groupConfig['icon'],
                 'description' => $groupConfig['description'] ?? null,
-                'fields' => $groupConfig['fields'],
-                'values' => $values,
+                'fields' => $fields,
+                'values' => $this->maskValues($values, $groupConfig['fields'] ?? []),
             ];
         }
 
@@ -54,15 +57,21 @@ class SettingsAdminController extends Controller
             ], 404);
         }
 
+        $groupConfig = $registry->group($group);
+        $fields = $groupConfig['fields'] ?? [];
         $values = array_replace(
             $registry->defaults($group),
             Setting::forGroup($group)
         );
 
+        if (isset($groupConfig['fields'])) {
+            $groupConfig['fields'] = $this->sanitizeFieldSchemas($groupConfig['fields']);
+        }
+
         return response()->json([
             'success' => true,
-            'group' => $registry->group($group),
-            'data' => $values,
+            'group' => $groupConfig,
+            'data' => $this->maskValues($values, $fields),
         ]);
     }
 
@@ -79,8 +88,22 @@ class SettingsAdminController extends Controller
             ], 404);
         }
 
+        $fields = $registry->fields($group);
+        $payload = $request->all();
+
+        // If client sent back the masked placeholder '********' for a sensitive field,
+        // omit it before regex/validation and preserve the existing stored secret.
+        $preservedKeys = [];
+        foreach ($fields as $field) {
+            $key = $field['key'] ?? null;
+            if ($key && ($payload[$key] ?? null) === self::MASK && $this->isSensitiveField($key, $field)) {
+                unset($payload[$key]);
+                $preservedKeys[$key] = true;
+            }
+        }
+
         try {
-            $validated = $registry->validate($group, $request->all());
+            $validated = $registry->validate($group, $payload);
         } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
@@ -89,8 +112,12 @@ class SettingsAdminController extends Controller
             ], 422);
         }
 
+        foreach (array_keys($preservedKeys) as $preservedKey) {
+            unset($validated[$preservedKey]);
+        }
+
         $types = [];
-        foreach ($registry->fields($group) as $field) {
+        foreach ($fields as $field) {
             $types[$field['key']] = $this->fieldStorageType($field['type'] ?? 'string');
         }
 
@@ -99,8 +126,78 @@ class SettingsAdminController extends Controller
         return response()->json([
             'success' => true,
             'message' => "Settings for group [{$group}] updated successfully.",
-            'data' => Setting::forGroup($group),
+            'data' => $this->maskValues(Setting::forGroup($group), $fields),
         ]);
+    }
+
+    /**
+     * Mask sensitive values in an associative settings array.
+     *
+     * @param  array<string, mixed>  $values
+     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<string, mixed>
+     */
+    protected function maskValues(array $values, array $fields): array
+    {
+        $fieldsByKey = [];
+        foreach ($fields as $field) {
+            if (! empty($field['key'])) {
+                $fieldsByKey[$field['key']] = $field;
+            }
+        }
+
+        foreach ($values as $key => $val) {
+            if ($this->isSensitiveField((string) $key, $fieldsByKey[$key] ?? null)) {
+                $values[$key] = self::MASK;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Sanitize default values on password/sensitive field definitions so secrets never leak via schema metadata.
+     *
+     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<int, array<string, mixed>>
+     */
+    protected function sanitizeFieldSchemas(array $fields): array
+    {
+        foreach ($fields as &$field) {
+            $key = (string) ($field['key'] ?? '');
+            if ($key !== '' && $this->isSensitiveField($key, $field) && ! empty($field['default'])) {
+                $field['default'] = self::MASK;
+            }
+        }
+        unset($field);
+
+        return $fields;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $field
+     */
+    protected function isSensitiveField(string $key, ?array $field = null): bool
+    {
+        $type = $field['type'] ?? null;
+        if ($type === 'password' || ! empty($field['encrypted'])) {
+            return true;
+        }
+
+        // Boolean and numeric toggles (e.g. auth_password_reset_enabled, auth_password_reset_expire_minutes)
+        // are configuration flags, not credential strings.
+        if (in_array($type, ['boolean', 'number'], true)) {
+            return false;
+        }
+
+        $lower = strtolower($key);
+        foreach (['secret', 'api_key', 'private_key', 'password'] as $needle) {
+            if (str_contains($lower, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function fieldStorageType(string $uiType): string
