@@ -40,7 +40,8 @@
 
         $headingCounter++;
         if (preg_match('/\bid=(["\'])([^"\']+)\1/i', $attrs, $idMatch)) {
-            $anchor = $idMatch[2];
+            $anchor = Str::slug($idMatch[2]) ?: 'section-'.$headingCounter;
+            $attrs = preg_replace('/\bid=(["\'])([^"\']+)\1/i', 'id="'.e($anchor).'"', $attrs, 1) ?? $attrs;
         } else {
             $baseSlug = Str::slug($label) ?: 'section-'.$headingCounter;
             $anchor = $baseSlug;
@@ -243,7 +244,7 @@
         <!-- 1. Table of Contents Card (Figma 496:9347) -->
         @if(count($tocItems) > 0)
           <div class="bg-[#F0F5FF] border border-white rounded-[10px] p-[21px] flex flex-col gap-[16px]"
-               x-data="{ activeToc: '{{ $tocItems[0]['id'] }}' }">
+               x-data="{ activeToc: {{ \Illuminate\Support\Js::from($tocItems[0]['id']) }} }">
             <h2 class="text-[16px] font-bold leading-snug text-black">
               {{ t('blog_page.contents', $isId ? 'Daftar Isi' : 'Contents') }}
             </h2>
@@ -252,9 +253,10 @@
               <div class="w-[2px] bg-[#E4EBFA] rounded-full shrink-0"></div>
               <nav class="flex-1 min-w-0 pl-[15px] flex flex-col gap-[8px]" aria-label="{{ t('blog_page.contents', $isId ? 'Daftar Isi' : 'Contents') }}">
                 @foreach($tocItems as $toc)
+                  @php $tocIdJs = \Illuminate\Support\Js::from($toc['id']); @endphp
                   <a href="#{{ $toc['id'] }}"
-                     @click="activeToc = '{{ $toc['id'] }}'"
-                     :class="activeToc === '{{ $toc['id'] }}' ? 'text-[#04B1C7] font-semibold' : 'text-[#213C41] hover:text-[#04B1C7] font-normal'"
+                     @click="activeToc = {{ $tocIdJs }}"
+                     :class="activeToc === {{ $tocIdJs }} ? 'text-[#04B1C7] font-semibold' : 'text-[#213C41] hover:text-[#04B1C7] font-normal'"
                      class="text-[13px] leading-[19px] transition-colors block {{ $toc['level'] === 3 ? 'pl-3 text-[12px]' : '' }}">
                     {{ $toc['text'] }}
                   </a>

@@ -50,14 +50,15 @@
     @foreach($channels as $channel)
       @php
           $iconType = strtolower((string) ($channel['icon_type'] ?? 'phone'));
-          $href = trim((string) ($channel['url'] ?? ''));
+          $rawHref = trim((string) ($channel['url'] ?? ''));
+          $href = preg_match('/^(https?:\/\/|mailto:|tel:|\/|#)/i', $rawHref) === 1 ? $rawHref : '';
           $val = (string) ($channel['value'] ?? '');
           $isEmailChannel = $iconType === 'email' || str_starts_with(strtolower($href), 'mailto:') || str_contains($val, '@');
           $isExternal = str_starts_with($href, 'http://') || str_starts_with($href, 'https://');
       @endphp
       @if($isEmailChannel)
         @php
-            $mailTarget = $href !== '' ? $href : 'mailto:'.$val;
+            $mailTarget = str_starts_with(strtolower($href), 'mailto:') ? $href : 'mailto:'.preg_replace('/[^a-zA-Z0-9._%+\-@]/', '', $val);
             $valB64 = base64_encode($val);
             $hrefB64 = base64_encode($mailTarget);
         @endphp

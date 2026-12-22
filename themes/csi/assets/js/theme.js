@@ -511,7 +511,15 @@ onReady(() => {
   function openHeroVideo() {
     if (!heroVideoModal || !heroVideoContainer) return;
     lenis.stop();
-    heroVideoContainer.innerHTML = `<iframe class="w-full h-full rounded-2xl" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeVideoId)}?autoplay=1&rel=0&modestbranding=1" title="${heroVideoModal.getAttribute('aria-label') || 'Converion Video Player'}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    heroVideoContainer.textContent = '';
+    const iframe = document.createElement('iframe');
+    iframe.className = 'w-full h-full rounded-2xl';
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeVideoId)}?autoplay=1&rel=0&modestbranding=1`;
+    iframe.title = heroVideoModal.getAttribute('aria-label') || 'Converion Video Player';
+    iframe.setAttribute('frameborder', '0');
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    iframe.allowFullscreen = true;
+    heroVideoContainer.appendChild(iframe);
     heroVideoModal.classList.remove('hidden');
     heroVideoModal.offsetHeight;
     heroVideoModal.classList.remove('opacity-0');

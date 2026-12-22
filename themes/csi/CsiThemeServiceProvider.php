@@ -27,7 +27,7 @@ class CsiThemeServiceProvider extends ServiceProvider
         });
 
         Action::add('routes.before_catch_all', function () {
-            Route::get('/_csi/search-suggest', function (Request $request) {
+            Route::middleware('throttle:60,1')->get('/_csi/search-suggest', function (Request $request) {
                 $locale = (string) $request->query('locale', app()->getLocale());
                 $available = function_exists('available_locales') ? available_locales() : ['en', 'id'];
                 if (! in_array($locale, $available, true)) {
@@ -35,7 +35,7 @@ class CsiThemeServiceProvider extends ServiceProvider
                 }
                 app()->setLocale($locale);
 
-                $q = (string) $request->query('q', '');
+                $q = mb_substr((string) $request->query('q', ''), 0, 100);
 
                 return response()->json(CsiSearchService::suggest($q, $locale));
             })->name('csi.search.suggest');

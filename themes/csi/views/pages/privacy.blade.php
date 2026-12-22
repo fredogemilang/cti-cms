@@ -305,7 +305,7 @@
             <button type="button"
                     @click="nextClause()"
                     class="bg-[#ED7F22] hover:bg-[#d86f1b] text-white inline-flex items-center justify-center gap-[12px] px-[18px] py-[10px] rounded-[6px] text-[14px] font-medium leading-[16px] transition-colors cursor-pointer min-w-[160px]">
-              <span x-text="activeClause === total - 1 ? '{{ t('privacy_page.back_to_first', 'Back to Clause 1') }}' : '{{ t('privacy_page.next_clause', 'Next Clause') }}'">
+              <span x-text="activeClause === total - 1 ? {{ \Illuminate\Support\Js::from(t('privacy_page.back_to_first', 'Back to Clause 1')) }} : {{ \Illuminate\Support\Js::from(t('privacy_page.next_clause', 'Next Clause')) }}">
                 {{ t('privacy_page.next_clause', 'Next Clause') }}
               </span>
               <img src="{{ theme_asset('images/privacy/chevron-next.svg') }}" alt="" class="w-[5px] h-[9px] rotate-180" />

@@ -43,7 +43,7 @@ class CsiSearchService
     public static function searchCategorized(string $rawQuery, ?string $locale = null): array
     {
         $locale ??= app()->getLocale();
-        $query = trim((string) preg_replace('/\s+/', ' ', $rawQuery));
+        $query = mb_substr(trim((string) preg_replace('/\s+/', ' ', $rawQuery)), 0, 100);
 
         if ($query === '' || mb_strlen($query) < 1) {
             return [
@@ -471,7 +471,11 @@ class CsiSearchService
     {
         $parts = preg_split('/[^\p{L}\p{N}_\-]+/u', mb_strtolower($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        return array_values(array_unique(array_filter($parts, fn (string $t) => mb_strlen($t) >= 2)));
+        return array_slice(
+            array_values(array_unique(array_filter($parts, fn (string $t) => mb_strlen($t) >= 2))),
+            0,
+            8
+        );
     }
 
     /**

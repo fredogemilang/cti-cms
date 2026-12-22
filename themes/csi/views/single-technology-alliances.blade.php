@@ -294,7 +294,7 @@
 @if(!empty($solutionsTabs) || !empty($solutionsItems))
 <section id="alliance-solutions" class="py-[60px] relative overflow-hidden"
          style="background: linear-gradient(116deg, #D3F5FA 0%, #FFFFFF 25%, #FFFFFF 75%, #FFEFE2 100%);"
-         x-data="{ activeTab: '{{ $defaultTabKey }}' }">
+         x-data="{ activeTab: {{ \Illuminate\Support\Js::from($defaultTabKey) }} }">
   <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-[120px] flex flex-col gap-[21px] items-start text-left">
     @if(!empty($solutionsHeading))
       <h2 id="alliance-solutions-heading" class="text-3xl sm:text-[32px] font-bold leading-[42px] text-black">
@@ -305,21 +305,24 @@
     @if(!empty($solutionsTabs))
     <div id="alliance-solutions-tabs" class="flex flex-wrap gap-[10px] items-center">
       @foreach($solutionsTabs as $tab)
-        @php $tKey = $tab['tab_key'] ?? ''; @endphp
+        @php
+          $tKey = $tab['tab_key'] ?? '';
+          $tKeyJs = \Illuminate\Support\Js::from($tKey);
+        @endphp
         <button type="button"
-                @click="activeTab = '{{ $tKey }}'"
-                :class="activeTab === '{{ $tKey }}'
+                @click="activeTab = {{ $tKeyJs }}"
+                :class="activeTab === {{ $tKeyJs }}
                   ? 'text-black font-bold text-[14px]'
                   : 'bg-[#F0F5FF] text-[#656F80] hover:text-black font-normal text-[13px]'"
-                :style="activeTab === '{{ $tKey }}'
+                :style="activeTab === {{ $tKeyJs }}
                   ? 'background: linear-gradient(115deg, #EFFDFF 0%, #FFFFFF 35%, #FFFFFF 70%, #FFF7F0 100%)'
                   : ''"
                 class="relative rounded-[10px] border border-white px-[21px] pt-[15px] pb-[20px] overflow-hidden cursor-pointer transition-colors">
           <span>{{ $tab['tab_label'] ?? $tKey }}</span>
-          <span :class="activeTab === '{{ $tKey }}' ? 'opacity-100' : 'opacity-0'"
+          <span :class="activeTab === {{ $tKeyJs }} ? 'opacity-100' : 'opacity-0'"
                 class="absolute bottom-0 inset-x-0 h-[5px] transition-opacity"
                 style="background: linear-gradient(90deg, #04B1C7 35%, #2296E4 70%);"></span>
-          <span :class="activeTab === '{{ $tKey }}' ? 'opacity-0' : 'opacity-100'"
+          <span :class="activeTab === {{ $tKeyJs }} ? 'opacity-0' : 'opacity-100'"
                 class="absolute bottom-0 inset-x-0 h-[5px] bg-[#D1DBE5] transition-opacity"></span>
         </button>
       @endforeach
@@ -331,12 +334,13 @@
       @foreach($solutionsTabs as $tab)
         @php
           $tKey = $tab['tab_key'] ?? 'default';
+          $tKeyJs = \Illuminate\Support\Js::from($tKey);
           $matchingItems = array_values(array_filter($solutionsItems, fn ($item) => ($item['tab_key'] ?? $defaultTabKey) === $tKey));
           if (empty($matchingItems)) {
               $matchingItems = array_slice($solutionsItems, 0, 5);
           }
         @endphp
-        <div x-show="activeTab === '{{ $tKey }}'"
+        <div x-show="activeTab === {{ $tKeyJs }}"
              @if($tKey !== $defaultTabKey) x-cloak @endif
              x-transition:enter="transition ease-out duration-250"
              x-transition:enter-start="opacity-0 translate-y-1"

@@ -42,7 +42,8 @@
     }
 
     $primaryMapOffice = collect($officesList)->first(fn ($item) => ! empty($item['embed_url'])) ?? ($officesList[0] ?? null);
-    $primaryMapEmbedUrl = (string) ($primaryMapOffice['embed_url'] ?? '');
+    $rawMapEmbedUrl = trim((string) ($primaryMapOffice['embed_url'] ?? ''));
+    $primaryMapEmbedUrl = str_starts_with(strtolower($rawMapEmbedUrl), 'https://') ? $rawMapEmbedUrl : '';
     $primaryMapTitle = (string) ($primaryMapOffice['name'] ?? 'Jakarta Office');
 
     $contactHighlights = array_values(array_filter(

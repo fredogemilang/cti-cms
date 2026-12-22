@@ -101,7 +101,7 @@
                      id="contact-{{ $field->field_id }}"
                      value="1"
                      @if($field->is_required) required @endif
-                     @change="delete errors['{{ $field->field_id }}']"
+                     @change="delete errors[{{ \Illuminate\Support\Js::from($field->field_id) }}]"
                      class="mt-1 rounded text-[#04B1C7] focus:ring-[#04B1C7] cursor-pointer" />
               <label for="contact-{{ $field->field_id }}" class="text-xs text-slate-600 leading-normal cursor-pointer">
                 {!! $consentText !!}
@@ -117,8 +117,8 @@
               <select id="contact-{{ $field->field_id }}"
                       name="{{ $field->field_id }}"
                       @if($field->is_required) required @endif
-                      @change="delete errors['{{ $field->field_id }}']"
-                      :class="errors['{{ $field->field_id }}'] ? 'border-red-500' : 'border-slate-200'"
+                      @change="delete errors[{{ \Illuminate\Support\Js::from($field->field_id) }}]"
+                      :class="errors[{{ \Illuminate\Support\Js::from($field->field_id) }}] ? 'border-red-500' : 'border-slate-200'"
                       class="w-full px-4 py-2.5 rounded-lg border bg-white text-sm text-slate-700 focus:outline-none focus:border-[#04B1C7] transition cursor-pointer">
                 @if($field->localizedPlaceholder())
                   <option value="" disabled selected>{{ $field->localizedPlaceholder() }}</option>
@@ -137,8 +137,8 @@
                         rows="4"
                         @if($field->is_required) required @endif
                         placeholder="{{ $field->localizedPlaceholder() }}"
-                        @input="delete errors['{{ $field->field_id }}']"
-                        :class="errors['{{ $field->field_id }}'] ? 'border-red-500' : 'border-slate-200'"
+                        @input="delete errors[{{ \Illuminate\Support\Js::from($field->field_id) }}]"
+                        :class="errors[{{ \Illuminate\Support\Js::from($field->field_id) }}] ? 'border-red-500' : 'border-slate-200'"
                         class="w-full px-4 py-2.5 rounded-lg border bg-white text-sm focus:outline-none focus:border-[#04B1C7] transition"></textarea>
             @else
               <input type="{{ $field->type === 'tel' ? 'tel' : ($field->type === 'email' ? 'email' : 'text') }}"
@@ -152,7 +152,7 @@
             @endif
           @endif
 
-          <p x-show="errors['{{ $field->field_id }}']" x-cloak x-text="errors['{{ $field->field_id }}']" class="text-xs text-red-500 mt-1 font-medium"></p>
+          <p x-show="errors[{{ \Illuminate\Support\Js::from($field->field_id) }}]" x-cloak x-text="errors[{{ \Illuminate\Support\Js::from($field->field_id) }}]" class="text-xs text-red-500 mt-1 font-medium"></p>
         </div>
       @endforeach
     </div>
@@ -271,9 +271,14 @@ document.addEventListener('alpine:init', () => {
             this.submitting = false;
 
             if (res.ok && data.success) {
-              if (data.redirect_url) {
-                window.location.href = data.redirect_url;
-                return;
+              if (typeof data.redirect_url === 'string' && data.redirect_url.trim() !== '') {
+                try {
+                  const candidate = new URL(data.redirect_url, window.location.origin);
+                  if ((candidate.protocol === 'https:' || candidate.protocol === 'http:') && candidate.origin === window.location.origin) {
+                    window.location.href = candidate.href;
+                    return;
+                  }
+                } catch (err) {}
               }
               this.isSubmitted = true;
               this.successMessage = data.message || 'Thank you for contacting Converion! Our team will get back to you shortly.';

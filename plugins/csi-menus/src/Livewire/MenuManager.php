@@ -3,6 +3,7 @@
 namespace Plugins\CsiMenus\Livewire;
 
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Plugins\CsiMenus\Models\NavMenu;
 use Plugins\CsiMenus\Models\NavMenuItem;
@@ -31,9 +32,36 @@ class MenuManager extends Component
 
     public function mount(): void
     {
+        $this->authorizeView();
         $first = NavMenu::query()->orderBy('id')->first();
         if ($first) {
             $this->selectedMenuId = $first->id;
+        }
+    }
+
+    protected function authorizeView(): void
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->isSuperAdmin() || $user->hasPermission('menus.view')), 403);
+    }
+
+    protected function authorizeEdit(string $permission = 'menus.edit'): void
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->isSuperAdmin() || $user->hasPermission($permission) || $user->hasPermission('menus.edit')), 403);
+    }
+
+    protected function assertSafeMenuUrl(?string $url, string $field): void
+    {
+        $trimmed = trim((string) $url);
+        if ($trimmed === '') {
+            return;
+        }
+
+        if (preg_match('/^(javascript|data|vbscript):/i', $trimmed) === 1) {
+            throw ValidationException::withMessages([
+                $field => 'Dangerous URL scheme is not permitted.',
+            ]);
         }
     }
 
@@ -59,6 +87,8 @@ class MenuManager extends Component
 
     public function saveItem(): void
     {
+        $this->authorizeEdit($this->editingItemId ? 'menus.edit' : 'menus.create');
+
         $this->validate([
             'selectedMenuId' => 'required|exists:csi_nav_menus,id',
             'titleEn' => 'required|string|max:120',
@@ -68,6 +98,9 @@ class MenuManager extends Component
             'target' => 'required|in:_self,_blank',
             'itemType' => 'required|in:link,mega_solutions,mega_alliances,button',
         ]);
+
+        $this->assertSafeMenuUrl($this->urlEn, 'urlEn');
+        $this->assertSafeMenuUrl($this->urlId, 'urlId');
 
         $translations = [];
         if (trim($this->titleId) !== '' || trim($this->urlId) !== '') {
@@ -113,6 +146,7 @@ class MenuManager extends Component
 
     public function deleteItem(int $itemId): void
     {
+        $this->authorizeEdit('menus.delete');
         NavMenuItem::where('id', $itemId)->delete();
         if ($this->editingItemId === $itemId) {
             $this->resetForm();
@@ -122,17 +156,20 @@ class MenuManager extends Component
 
     public function toggleActive(int $itemId): void
     {
+        $this->authorizeEdit('menus.edit');
         $item = NavMenuItem::findOrFail($itemId);
         $item->update(['is_active' => ! $item->is_active]);
     }
 
     public function moveUp(int $itemId): void
     {
+        $this->authorizeEdit('menus.edit');
         $this->swapOrder($itemId, 'up');
     }
 
     public function moveDown(int $itemId): void
     {
+        $this->authorizeEdit('menus.edit');
         $this->swapOrder($itemId, 'down');
     }
 
@@ -180,6 +217,7 @@ class MenuManager extends Component
 
     public function render()
     {
+        $this->authorizeView();
         $menus = NavMenu::query()->orderBy('id')->get();
         $selectedMenu = $menus->firstWhere('id', $this->selectedMenuId);
 
