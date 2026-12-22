@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\PageController;
+use App\Models\CptEntry;
+use App\Models\CustomPostType;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Plugin;
@@ -202,5 +204,88 @@ class ContactPageTest extends TestCase
             '<p>bringing together the<br> strengths of (BPT)<br /> and already spaced<br> words</p>',
             $formatted
         );
+    }
+
+    public function test_single_solutions_sorts_paired_vendor_logos_alphabetically_case_insensitively(): void
+    {
+        $alliancesCpt = CustomPostType::create([
+            'name' => 'Technology Alliances',
+            'singular_label' => 'Alliance',
+            'plural_label' => 'Alliances',
+            'slug' => 'technology-alliances',
+            'is_active' => true,
+            'publicly_queryable' => true,
+        ]);
+
+        $solutionsCpt = CustomPostType::create([
+            'name' => 'Solutions',
+            'singular_label' => 'Solution',
+            'plural_label' => 'Solutions',
+            'slug' => 'solutions',
+            'is_active' => true,
+            'publicly_queryable' => true,
+        ]);
+
+        $digitalOcean = CptEntry::create([
+            'post_type_id' => $alliancesCpt->id,
+            'title' => 'DigitalOcean',
+            'slug' => 'digitalocean',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $cPacket = CptEntry::create([
+            'post_type_id' => $alliancesCpt->id,
+            'title' => 'cPacket Networks',
+            'slug' => 'cpacket-networks',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $bytePlus = CptEntry::create([
+            'post_type_id' => $alliancesCpt->id,
+            'title' => 'BytePlus',
+            'slug' => 'byteplus',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $alibaba = CptEntry::create([
+            'post_type_id' => $alliancesCpt->id,
+            'title' => 'Alibaba Cloud',
+            'slug' => 'alibaba-cloud',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $cloudSolution = CptEntry::create([
+            'post_type_id' => $solutionsCpt->id,
+            'title' => 'Cloud',
+            'slug' => 'cloud',
+            'status' => 'published',
+            'published_at' => now(),
+            'meta' => [
+                'modules' => [
+                    [
+                        'title' => 'Model as a Services (MaaS)',
+                        'description' => 'Ready-to-use models.',
+                        // Intentionally out-of-order pairing: Alibaba, DigitalOcean, cPacket, BytePlus
+                        'related_products' => [$alibaba->id, $digitalOcean->id, $cPacket->id, $bytePlus->id],
+                    ],
+                ],
+            ],
+        ]);
+
+        $html = view('csi::single-solutions', ['entry' => $cloudSolution])->render();
+
+        $posAlibaba = strpos($html, 'title="Alibaba Cloud"');
+        $posBytePlus = strpos($html, 'title="BytePlus"');
+        $posCPacket = strpos($html, 'title="cPacket Networks"');
+        $posDigitalOcean = strpos($html, 'title="DigitalOcean"');
+
+        $this->assertNotFalse($posAlibaba);
+        $this->assertNotFalse($posBytePlus);
+        $this->assertNotFalse($posCPacket);
+        $this->assertNotFalse($posDigitalOcean);
+        $this->assertLessThan($posBytePlus, $posAlibaba);
+        $this->assertLessThan($posCPacket, $posBytePlus);
+        $this->assertLessThan($posDigitalOcean, $posCPacket);
     }
 }

@@ -155,10 +155,17 @@
 
         <!-- Right Frosted Glass Product Logos Showcase (3-Column Grid) -->
         @php
+          $sortVendorsAlphabetically = static fn (\Illuminate\Support\Collection $vendors): \Illuminate\Support\Collection => $vendors
+              ->sort(static fn (CptEntry $a, CptEntry $b): int => strnatcasecmp(
+                  trim((string) ($a->getTranslation('title', $currentLocale) ?? $a->title)),
+                  trim((string) ($b->getTranslation('title', $currentLocale) ?? $b->title))
+              ))
+              ->values();
+
           $logoPanels = [
               [
                   'key' => -1,
-                  'vendors' => ! empty($defaultModulesImage) ? collect() : $vendorsById->values(),
+                  'vendors' => ! empty($defaultModulesImage) ? collect() : $sortVendorsAlphabetically($vendorsById->values()),
                   'image' => $defaultModulesImage,
                   'alt' => $entryTitle,
               ],
@@ -166,7 +173,9 @@
           foreach ($modules as $idx => $mod) {
               $logoPanels[] = [
                   'key' => $idx,
-                  'vendors' => collect($mod['related_ids'])->map(fn ($vid) => $vendorsById->get($vid))->filter()->values(),
+                  'vendors' => $sortVendorsAlphabetically(
+                      collect($mod['related_ids'])->map(fn ($vid) => $vendorsById->get($vid))->filter()
+                  ),
                   'image' => $mod['image'] ?: $defaultModulesImage,
                   'alt' => $mod['title'],
               ];
