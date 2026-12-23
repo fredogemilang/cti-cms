@@ -17,7 +17,7 @@ If `$val` is a theme asset (`themes/cdt/assets/logo.webp`), hardcoding `storage/
 | Full URL | `https://example.com/img.png` | returned as-is |
 
 ### DB Storage Rules
-- **Never** store full domain URLs in DB (`http://cdt.devs/storage/...`)
+- **Never** store full domain URLs in DB (`http://cdt.test/storage/...`)
 - **Always** store relative paths: `media/photo.webp` or `themes/cdt/assets/logo.webp`
 
 ### Image Variants
