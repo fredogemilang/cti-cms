@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # verify-seo.sh — Verifikasi Metadata SEO & Paritas Produksi
 # Penggunaan: bash scripts/verify-seo.sh [BASE_URL]
-# Contoh: bash scripts/verify-seo.sh https://cdt.devs
+# Contoh: bash scripts/verify-seo.sh https://cdt.test
 
-BASE="${1:-https://cdt.devs}"
+BASE="${1:-https://cdt.test}"
 echo "========================================================"
 echo "Verifikasi SEO & Paritas Metadata untuk: $BASE"
 echo "========================================================"

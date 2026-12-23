@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # verify-trailing-slash.sh — Verifikasi Trailing Slash & Deteksi Loop
 # Penggunaan: bash scripts/verify-trailing-slash.sh [BASE_URL]
-# Contoh: bash scripts/verify-trailing-slash.sh https://cdt.devs
+# Contoh: bash scripts/verify-trailing-slash.sh https://cdt.test
 
-BASE="${1:-https://cdt.devs}"
+BASE="${1:-https://cdt.test}"
 echo "========================================================"
 echo "Verifikasi Trailing Slash & Web Server untuk: $BASE"
 echo "========================================================"
