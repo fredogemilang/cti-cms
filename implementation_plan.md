@@ -3,7 +3,7 @@
 **Project:** Kouventa Website  
 **CMS Path:** `C:\laragon\www\kouventa`  
 **Branch:** `project/kouventa`  
-**Local Domain:** `https://kouventa.devs`  
+**Local Domain:** `https://kouventa.test`  
 **Acuan Desain:** `c:\Users\fredo\Documents\data gilang\webdev\altia dev\kouventa-website\clean-html`  
 
 ---
@@ -124,4 +124,4 @@ Sesuai **Rule 3 & 4 (Form Translation & Compliance)**:
 - [ ] **Fase 5: Verifikasi & Audit Kualitas**
   - Mandatory Partials Audit (Header, Body, Footer) ter-diff 1-to-1 dengan file acuan.
   - Verifikasi responsivitas di desktop (1440px canvas) dan mobile (<1024px).
-  - Verifikasi fungsionalitas pengiriman form & perhitungan kalkulator WhatsApp di `https://kouventa.devs`.
+  - Verifikasi fungsionalitas pengiriman form & perhitungan kalkulator WhatsApp di `https://kouventa.test`.
