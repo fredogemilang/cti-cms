@@ -1,6 +1,6 @@
 # CLAUDE.md — CTI CMS
 
-> **CTI CMS** is a reusable, modular Laravel CMS core. Deployed as **CDT** at `cdt.devs`.
+> **CTI CMS** is a reusable, modular Laravel CMS core. Deployed as **CDT** at `cdt.test`.
 > Core = generic (`app/`, `database/`). Theme = client-specific (`themes/cdt/`). Plugin = domain extensions.
 
 ## Quick Reference

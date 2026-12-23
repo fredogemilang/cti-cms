@@ -57,7 +57,7 @@ class SitemapMultiLocaleTest extends TestCase
         $response = $this->get('/technology-alliance-sitemap.xml');
         $response->assertStatus(200);
 
-        // Should see both default EN URL (https://cdt.devs/akamai) and ID URL (https://cdt.devs/id/akamai)
+        // Should see both default EN URL (https://cdt.test/akamai) and ID URL (https://cdt.test/id/akamai)
         $response->assertSee(url('/akamai'));
         $response->assertSee(url('/id/akamai'));
     }
