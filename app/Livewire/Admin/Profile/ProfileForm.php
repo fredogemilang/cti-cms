@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Profile;
 
+use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -63,6 +64,7 @@ class ProfileForm extends Component
 
             if (request()->hasSession()) {
                 request()->session()->put(['password_hash_web' => $user->password]);
+                AuthController::establishSingleSession(request(), $user);
             }
 
             try {

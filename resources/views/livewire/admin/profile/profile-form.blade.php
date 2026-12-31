@@ -104,12 +104,12 @@
                     </div>
                     <div class="space-y-1">
                         <label class="form-label">New Password</label>
-                        <input wire:model="password" class="form-input-field @error('password') border-red-500 @enderror" type="password" placeholder="Min. 8 characters" />
+                        <input wire:model="password" class="form-input-field @error('password') border-red-500 @enderror" type="password" placeholder="Min. 8 characters" autocomplete="new-password" />
                         @error('password') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
                     </div>
                     <div class="space-y-1">
                         <label class="form-label">Confirm Password</label>
-                        <input wire:model="password_confirmation" class="form-input-field" type="password" placeholder="Confirm new password" />
+                        <input wire:model="password_confirmation" class="form-input-field" type="password" placeholder="Confirm new password" autocomplete="new-password" />
                     </div>
                     <div class="flex justify-end pt-2">
                         <button wire:click="updatePassword" class="px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-primary hover:bg-blue-600 rounded-xl transition-colors shadow-lg shadow-blue-500/20">

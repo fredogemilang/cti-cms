@@ -6,7 +6,7 @@
 @section('auth_subheading', 'Create a new password for your account.')
 
 @section('content')
-    <form method="POST" action="{{ route('password.update') }}" class="space-y-5">
+    <form method="POST" action="{{ route('password.update') }}" class="space-y-5" autocomplete="off">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
 
@@ -37,6 +37,7 @@
                     id="password"
                     name="password"
                     placeholder="••••••••"
+                    autocomplete="new-password"
                     required
                 >
                 <button
@@ -63,6 +64,7 @@
                     id="password_confirmation"
                     name="password_confirmation"
                     placeholder="••••••••"
+                    autocomplete="new-password"
                     required
                 >
                 <button

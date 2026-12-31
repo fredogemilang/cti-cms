@@ -70,35 +70,44 @@ class SecurityHeaders
         }
 
         // HTML caching: public pages allow bfcache + revalidation (`no-cache`);
-        // admin responses must never be stored (`no-store`).
+        // admin responses and explicit `no-store` endpoints must never be stored.
+        $existingCacheControl = strtolower((string) $headers->get('Cache-Control', ''));
         if ($isAdminPath) {
             $headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
             $headers->set('Pragma', 'no-cache');
-        } else {
+        } elseif (! str_contains($existingCacheControl, 'no-store')) {
             $headers->set('Cache-Control', 'no-cache');
         }
 
         // Conservative CSP — allow self + inline (Alpine/Livewire need 'unsafe-inline'),
-        // plus the fonts.googleapis CDN that the admin layout uses, plus storage img.
-        // Disabled by default; opt-in via env to avoid breaking existing themes.
-        if (config('security.csp_enabled', false)) {
-            $headers->set('Content-Security-Policy', $this->buildCsp());
+        // plus Google Fonts; admin-only CDNs (jsDelivr/Quill) are restricted to admin paths.
+        // Do not overwrite if a controller already set a stricter per-response CSP.
+        if (config('security.csp_enabled', false) && ! $headers->has('Content-Security-Policy')) {
+            $headers->set('Content-Security-Policy', $this->buildCsp($isAdminPath));
         }
 
         return $response;
     }
 
-    protected function buildCsp(): string
+    protected function buildCsp(bool $isAdminPath = false): string
     {
         $custom = trim((string) config('security.csp_policy', ''));
         if ($custom !== '') {
             return $custom;
         }
 
+        $scriptSrc = $isAdminPath
+            ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.quilljs.com https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com"
+            : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com";
+
+        $styleSrc = $isAdminPath
+            ? "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.quilljs.com"
+            : "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com";
+
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.quilljs.com https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.quilljs.com",
+            $scriptSrc,
+            $styleSrc,
             "font-src 'self' https://fonts.gstatic.com data:",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob: https:",

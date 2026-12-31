@@ -60,14 +60,14 @@ Route::middleware('api.cors')->prefix('v1')->group(function () {
         Route::get('/media', [MediaController::class, 'index']);
         Route::get('/media/{id}', [MediaController::class, 'show']);
 
-        // OpenAPI spec stub
+        // OpenAPI spec stub (restricted to authenticated API clients)
         Route::get('/openapi.json', function () {
             return response()->json([
                 'openapi' => '3.1.0',
                 'info' => [
                     'title' => setting('site_name', config('app.name')).' API',
                     'version' => '1.0.0',
-                    'description' => 'Public content + authenticated mutation surface. Partial specification. Full API docs at /docs/api-reference.md.',
+                    'description' => 'Public content + authenticated mutation surface.',
                 ],
                 'servers' => [['url' => url('/api/v1')]],
                 'paths' => [
@@ -82,7 +82,7 @@ Route::middleware('api.cors')->prefix('v1')->group(function () {
                     '/me' => ['get' => ['summary' => 'Get current authenticated user']],
                 ],
             ]);
-        });
+        })->middleware('api.auth');
     });
 
     // Form submission (public, with throttle)

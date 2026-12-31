@@ -48,7 +48,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-[#6F767E] uppercase tracking-wider mb-2">OAuth Client Secret</label>
-                    <input type="password" wire:model="clientSecret" class="w-full bg-[#111] border border-[#272B30] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500" placeholder="••••••••••••••••">
+                    <input type="password" wire:model="clientSecret" autocomplete="off" class="w-full bg-[#111] border border-[#272B30] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500" placeholder="••••••••••••••••">
                     @error('clientSecret') <span class="text-xs text-rose-500">{{ $message }}</span> @enderror
                 </div>
 

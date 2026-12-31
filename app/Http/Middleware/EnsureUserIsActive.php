@@ -36,7 +36,11 @@ class EnsureUserIsActive
             $activeToken = Cache::get("auth:active_session:{$user->id}");
 
             if (is_string($activeToken) && $activeToken !== '' && $sessionToken !== $activeToken) {
-                Auth::logout();
+                if (method_exists(Auth::guard(), 'logoutCurrentDevice')) {
+                    Auth::guard()->logoutCurrentDevice();
+                } else {
+                    Auth::logout();
+                }
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
                 cookie()->queue(cookie()->forget('cms_logged_in'));

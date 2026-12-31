@@ -4,7 +4,7 @@
 @section('page-title', 'Add New User')
 
 @section('content')
-<form id="create-user-form" action="{{ route('admin.users.store') }}" method="POST" enctype="multipart/form-data" novalidate>
+<form id="create-user-form" action="{{ route('admin.users.store') }}" method="POST" enctype="multipart/form-data" autocomplete="off" novalidate>
     @csrf
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div class="lg:col-span-8 space-y-8">
@@ -45,7 +45,7 @@
                         <div class="relative" x-data="{ show: false }">
                             <input name="password" type="password" :type="show ? 'text' : 'password'" 
                                 class="w-full px-4 py-3 rounded-2xl border border-gray-200 dark:border-[#272B30] bg-white dark:bg-[#0B0B0B] text-gray-900 dark:text-[#FCFCFC] focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-900/30 transition pr-12 @error('password') border-red-500 dark:border-red-500 focus:ring-red-500 @enderror" 
-                                placeholder="••••••••" required />
+                                placeholder="••••••••" autocomplete="new-password" required />
                             <button type="button" @click="show = !show"
                                 class="absolute right-4 top-1/2 -translate-y-1/2 text-[#6F767E] hover:text-[#111827] dark:hover:text-[#FCFCFC]">
                                 <span class="material-symbols-outlined text-[20px]" x-text="show ? 'visibility_off' : 'visibility'">visibility</span>

@@ -22,6 +22,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -51,13 +54,15 @@ return Application::configure(basePath: dirname(__DIR__))
         // Run redirect rules before route matching (so 404 paths can still redirect).
         $middleware->prepend(HandleRedirects::class);
 
+        // Apply defensive HTTP headers globally so 404/405/302 responses also carry CSP & HSTS.
+        $middleware->append(SecurityHeaders::class);
+
         // Set app locale from query → session → cookie → setting.
         $middleware->web(
             append: [
                 SetLocale::class,
                 EnsureUserIsActive::class,
                 CompressResponse::class,
-                SecurityHeaders::class,
                 LSCacheHeaders::class,
                 PageCache::class,
                 OptimizeHtml::class,
@@ -113,5 +118,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('queue:prune-failed', ['--hours=336'])->dailyAt('03:30')->onOneServer();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'Method Not Allowed.'], 405, $e->getHeaders());
+            }
+        });
+
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'Not Found.'], 404, $e->getHeaders());
+            }
+        });
     })->create();
