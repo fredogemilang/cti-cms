@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Admin\Users;
 
+use App\Http\Controllers\Auth\AuthController;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -205,7 +207,11 @@ class EditUser extends Component
 
             if ($this->user->id !== auth()->id()) {
                 DB::table('sessions')->where('user_id', $this->user->id)->delete();
+                Cache::forget("auth:active_session:{$this->user->id}");
             } elseif (session()->getId()) {
+                if (request()->hasSession()) {
+                    AuthController::establishSingleSession(request(), $this->user);
+                }
                 DB::table('sessions')
                     ->where('user_id', $this->user->id)
                     ->where('id', '!=', session()->getId())

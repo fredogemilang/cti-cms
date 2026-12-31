@@ -69,7 +69,7 @@
 
         <div class="space-y-3">
             <label class="block text-sm font-medium text-gray-700">Untuk menonaktifkan, masukkan password Anda:</label>
-            <input type="password" wire:model="currentPassword" class="w-64 rounded border-gray-300">
+            <input type="password" wire:model="currentPassword" class="w-64 rounded border-gray-300" autocomplete="off">
             @error('currentPassword') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             <div>
                 <button wire:click="disable" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">

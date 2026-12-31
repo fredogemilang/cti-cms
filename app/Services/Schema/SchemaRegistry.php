@@ -34,14 +34,14 @@ class SchemaRegistry
 
     public function getManifestData(): array
     {
-        $baseUrl = config('app.url', 'http://localhost');
+        $siteLabel = (string) (setting('site_title', setting('site_name', config('app.name', 'Website'))) ?: 'Website');
         $manifest = [
             '@context' => 'https://schema.org',
             '@type' => 'DataCatalog',
-            'name' => setting('site_title', config('app.name', 'CTI CMS')).' Schema Manifest',
-            'description' => 'AI Knowledge Graph Index & Manifest for CTI CMS',
+            'name' => $siteLabel.' Schema Manifest',
+            'description' => 'Structured Knowledge Graph Index & Schema Manifest',
             'generatedAt' => now()->toIso8601String(),
-            'generator' => 'CTI CMS 2.0 AI Engine',
+            'generator' => $siteLabel,
             'schemaVersion' => '2.0',
             'license' => 'CC BY 4.0',
             'collections' => [],

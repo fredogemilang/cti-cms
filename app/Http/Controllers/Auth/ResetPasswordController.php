@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -64,6 +65,7 @@ class ResetPasswordController extends Controller
 
         DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
         DB::table('sessions')->where('user_id', $user->id)->delete();
+        Cache::forget("auth:active_session:{$user->id}");
 
         activity()->log('auth.password_reset.completed', $user, "Password reset completed for {$user->email}");
 
