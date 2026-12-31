@@ -17,7 +17,9 @@ class FormSubmissionController extends Controller
             ->with('fields')
             ->firstOrFail();
 
-        return view('forms.show', compact('form'));
+        return response()
+            ->view('forms.show', compact('form'))
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     /**
@@ -73,7 +75,9 @@ class FormSubmissionController extends Controller
         $title = 'Thank You!';
         $message = $form->getConfirmationMessage();
 
-        return view('forms.success', compact('form', 'message', 'title'));
+        return response()
+            ->view('forms.success', compact('form', 'message', 'title'))
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     /**

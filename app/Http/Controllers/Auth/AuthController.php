@@ -8,7 +8,10 @@ use App\Services\LoginThrottle;
 use App\Services\TwoFactorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -105,11 +108,16 @@ class AuthController extends Controller
         }
 
         $this->throttle->clear($request);
-        Auth::login($user, $remember);
         $user->failed_login_attempts = 0;
         $user->locked_until = null;
+        if (config('security.single_session_enabled', true)) {
+            $user->setRememberToken(Str::random(60));
+        }
         $user->save();
+
+        Auth::login($user, $remember);
         $request->session()->regenerate();
+        self::establishSingleSession($request, $user);
 
         if ($enforceSetup) {
             return redirect()->route('admin.profile.index')
@@ -120,8 +128,39 @@ class AuthController extends Controller
             ->with('success', 'Selamat datang, '.$user->name.'!');
     }
 
+    public static function establishSingleSession(Request $request, User $user): void
+    {
+        if (! config('security.single_session_enabled', true)) {
+            return;
+        }
+
+        $token = Str::random(40);
+        $request->session()->put('auth.single_session_token', $token);
+        Cache::forever("auth:active_session:{$user->id}", $token);
+
+        if (config('session.driver') === 'database') {
+            try {
+                DB::table(config('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->where('id', '!=', $request->session()->getId())
+                    ->delete();
+            } catch (\Throwable) {
+                // Safely ignore when sessions table is absent in custom test setups
+            }
+        }
+    }
+
     public function logout(Request $request)
     {
+        $user = $request->user() ?? Auth::user();
+        if ($user && $request->hasSession()) {
+            $currentToken = $request->session()->get('auth.single_session_token');
+            $activeToken = Cache::get("auth:active_session:{$user->id}");
+            if (is_string($currentToken) && $currentToken !== '' && $currentToken === $activeToken) {
+                Cache::forget("auth:active_session:{$user->id}");
+            }
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

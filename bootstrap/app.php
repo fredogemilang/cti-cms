@@ -15,11 +15,13 @@ use App\Http\Middleware\OptimizeHtml;
 use App\Http\Middleware\PageCache;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\NotFoundLog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -27,7 +29,6 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         apiPrefix: 'api',
         commands: __DIR__.'/../routes/console.php',
-        health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
@@ -51,17 +52,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(HandleRedirects::class);
 
         // Set app locale from query → session → cookie → setting.
-        $middleware->web(append: [
-            SetLocale::class,
-            EnsureUserIsActive::class,
-            CompressResponse::class,
-            SecurityHeaders::class,
-            LSCacheHeaders::class,
-            PageCache::class,
-            OptimizeHtml::class,
-            InjectSeoTags::class,
-            Log404::class,
-        ]);
+        $middleware->web(
+            append: [
+                SetLocale::class,
+                EnsureUserIsActive::class,
+                CompressResponse::class,
+                SecurityHeaders::class,
+                LSCacheHeaders::class,
+                PageCache::class,
+                OptimizeHtml::class,
+                InjectSeoTags::class,
+                Log404::class,
+            ],
+            replace: [
+                PreventRequestForgery::class => VerifyCsrfToken::class,
+            ],
+        );
 
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })

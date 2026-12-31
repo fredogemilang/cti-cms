@@ -17,7 +17,7 @@ class RobotsController extends Controller
         if (! $allow) {
             $lines[] = 'Disallow: /';
         } else {
-            $lines[] = 'Disallow: /forms/';
+            $lines[] = 'Allow: /';
         }
 
         if ($extra !== '') {

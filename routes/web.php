@@ -47,6 +47,28 @@ $adminPath = config('admin.path', 'admin');
 // Public homepage
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Internal health-check endpoint — restricted to allowlisted loopback/monitoring IPs.
+// Non-allowlisted public visitors receive a standard 404 response to prevent fingerprinting.
+Route::get('/up', function (Request $request) {
+    $allowedIps = (array) config('security.health_check_ips', ['127.0.0.1', '::1']);
+    abort_unless(in_array($request->ip(), $allowedIps, true), 404);
+
+    return response()->json(['status' => 'ok'], 200, [
+        'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        'X-Robots-Tag' => 'noindex, nofollow',
+    ]);
+})->name('health.up');
+
+// Fresh CSRF token endpoint for cached public forms (bypasses LSCache/PageCache via /_deferred prefix)
+Route::get('/_deferred/csrf', function () {
+    return response()->json(['token' => csrf_token()], 200, [
+        'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma' => 'no-cache',
+        'X-LiteSpeed-Cache-Control' => 'no-cache',
+        'X-Robots-Tag' => 'noindex, nofollow',
+    ]);
+})->middleware('throttle:60,1')->name('deferred.csrf');
+
 // Deferred AJAX sections (loaded after initial page paint)
 Route::get('/_deferred/{section}', [DeferredSectionController::class, 'show'])->name('deferred.section');
 
