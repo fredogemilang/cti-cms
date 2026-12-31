@@ -38,6 +38,7 @@
         'fields' => $fieldConfig,
         'serverErrors' => $fieldErrors,
         'ajaxUrl' => route('forms.submit.ajax', $form->slug),
+        'csrfUrl' => route('deferred.csrf'),
         'captchaProvider' => $captchaProvider,
         'recaptchaSiteKey' => $recaptchaSiteKey,
     ]) }})">
@@ -233,17 +234,6 @@ document.addEventListener('alpine:init', () => {
       let valid = true;
       const formEl = e.target;
 
-      let xsrfToken = '';
-      try {
-        const cookieMatch = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-        if (cookieMatch) xsrfToken = decodeURIComponent(cookieMatch[1]);
-      } catch (err) {}
-
-      const tokenInput = formEl.querySelector('input[name="_token"]');
-      if (xsrfToken && tokenInput) {
-        tokenInput.value = xsrfToken;
-      }
-
       config.fields.forEach((f) => {
         const el = formEl.querySelector(`[name="${f.field_id}"]`);
         if (!el) return;
@@ -281,6 +271,27 @@ document.addEventListener('alpine:init', () => {
         const firstErr = formEl.querySelector('.border-red-500, [type="checkbox"]');
         if (firstErr) firstErr.focus();
         return;
+      }
+
+      const tokenInput = formEl.querySelector('input[name="_token"]');
+      if (config.csrfUrl && tokenInput) {
+        try {
+          const csrfRes = await fetch(config.csrfUrl, {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+          });
+          if (csrfRes.ok) {
+            const csrfJson = await csrfRes.json();
+            if (csrfJson && typeof csrfJson.token === 'string' && csrfJson.token !== '') {
+              tokenInput.value = csrfJson.token;
+            }
+          }
+        } catch (err) {}
       }
 
       if (config.ajaxUrl) {

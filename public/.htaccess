@@ -87,12 +87,25 @@ FileETag None
     AddType text/javascript .mjs
 </IfModule>
 
+# Block direct public HTTP access to Vite build metadata (Finding 3.3.1.1).
+# Laravel @vite() reads public/build/manifest.json directly from local disk.
+<FilesMatch "^manifest\.json$">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>
 
     RewriteEngine On
+
+    # Force HTTP (Port 80) to HTTPS (301 Permanent Redirect - Finding 3.3.1.7).
+    # Excludes /.well-known/ so Let's Encrypt AutoSSL HTTP-01 DCV continues uninterrupted.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
