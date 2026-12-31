@@ -37,8 +37,8 @@
 <div x-data="csiTailwindForm({{ json_encode([
         'fields' => $fieldConfig,
         'serverErrors' => $fieldErrors,
-        'ajaxUrl' => route('forms.submit.ajax', $form->slug),
-        'csrfUrl' => route('deferred.csrf'),
+        'ajaxUrl' => route('forms.submit.ajax', $form->slug, false),
+        'csrfUrl' => route('deferred.csrf', [], false),
         'captchaProvider' => $captchaProvider,
         'recaptchaSiteKey' => $recaptchaSiteKey,
     ]) }})">

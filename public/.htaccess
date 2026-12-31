@@ -101,10 +101,10 @@ FileETag None
     RewriteEngine On
 
     # Force HTTP (Port 80) to HTTPS (301 Permanent Redirect - Finding 3.3.1.7).
-    # Excludes /.well-known/ so Let's Encrypt AutoSSL HTTP-01 DCV continues uninterrupted.
+    # Do NOT trust client-supplied X-Forwarded-Proto on direct-origin LiteSpeed.
+    # Narrowly excludes ACME/PKI DCV paths so Let's Encrypt AutoSSL works uninterrupted.
     RewriteCond %{HTTPS} !=on
-    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
-    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteCond %{REQUEST_URI} !^/\.well-known/(acme-challenge|pki-validation)/
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Handle Authorization Header
