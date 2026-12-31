@@ -20,6 +20,8 @@ class RobotsTxtTest extends TestCase
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
         $response->assertSee('User-agent: *');
+        $response->assertSee('Allow: /');
+        $response->assertDontSee('Disallow: /forms/');
         $response->assertSee('Sitemap: '.url('/sitemap.xml'));
     }
 

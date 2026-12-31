@@ -111,7 +111,7 @@
             @endif
 
             <!-- Login Form -->
-            <form method="POST" action="{{ route('login') }}" class="space-y-5">
+            <form method="POST" action="{{ route('login') }}" class="space-y-5" autocomplete="off">
                 @csrf
 
                 <!-- Email Field -->
@@ -150,6 +150,7 @@
                             id="password" 
                             name="password"
                             placeholder="••••••••"
+                            autocomplete="off"
                             required
                         >
                         <button 

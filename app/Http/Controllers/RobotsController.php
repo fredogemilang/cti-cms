@@ -17,8 +17,7 @@ class RobotsController extends Controller
         if (! $allow) {
             $lines[] = 'Disallow: /';
         } else {
-            $lines[] = 'Disallow: /forms/';
-            $lines[] = 'Disallow: /cdn-cgi/';
+            $lines[] = 'Allow: /';
         }
 
         if ($extra !== '') {

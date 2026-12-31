@@ -8,6 +8,7 @@ use App\Services\TwoFactorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class TwoFactorController extends Controller
@@ -114,10 +115,14 @@ class TwoFactorController extends Controller
 
         $user->failed_login_attempts = 0;
         $user->locked_until = null;
+        if (config('security.single_session_enabled', true)) {
+            $user->setRememberToken(Str::random(60));
+        }
         $user->save();
 
         Auth::login($user, $remember);
         $request->session()->regenerate();
+        AuthController::establishSingleSession($request, $user);
 
         return redirect()->intended(route('admin.dashboard'));
     }
